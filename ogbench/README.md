@@ -134,3 +134,21 @@ Astra proposed three tests after seeing the 100k results. None is part of the 20
 3. **Can the critic tell which cube belongs where?** For 10% of all value goals, replace part of the original 30% random component with real frames from other episodes retrieved near the reversed pair of cube positions. Match against retrieval in the original order. Keep the TD target rule and actor sampler fixed. Measure the value gap between aligned and crossed assignments, neighbor coverage and swap success. A larger gap alone is insufficient if the policy still cannot swap the cubes.
 
 Prior work already uses [trajectory energy](https://proceedings.mlr.press/v87/zhao18a.html) and [contact plus object displacement](https://arxiv.org/abs/2312.02677) to prioritize replay. A useful comparison would hold the physical signal constant and change whether it selects a whole transition or only the actor's future goal.
+
+## Goal-arm interference study
+
+The [Cube observation](https://github.com/seohongpark/ogbench/blob/6eda27402c69681cfe584cc9f3a3fe2a24ec9163/ogbench/manipspace/envs/cube_env.py#L766-L795) contains 19 arm and gripper features followed by two 9-feature cube blocks. Future arm state may reveal a demonstrator's intentions in play data. At test time the goal arm is initialized separately. The intervention tests whether reducing this association improves task success.
+
+**Diagnostic.** Use deterministic actions from each of the eight 1M policies. Each policy sees 50 starts per task. Reassign arm features using a cyclic shift within each task, holding the current state and both target cube blocks fixed. The pose-only variant replaces joint positions and end effector position and yaw (indices 0–5 and 12–16). The full variant replaces all 19 features, including velocities, opening and contact. A separate first-action comparison replaces the two cube blocks with those of another task. These perturbations have different magnitudes. Action RMSE is computed over five normalized action components and 250 initial states per policy, then averaged across policies.
+
+Roll out the first ten starts per task in each condition, for 400 matched scenes across seeds. Seed both the environment and its two goal-stabilization actions, verify identical initial observations and clean goals after reset, and use the altered goal for the entire episode. Repeat two clean episodes per task and seed as a reproducibility check. A change in success under either intervention measures sensitivity. The alternative poses are arbitrary, so a net score difference between pose assignments does not estimate the benefit of training. Some hybrid inputs may be physically inconsistent.
+
+**Training.** Array 574667 uses seeds 1–8 and the same training and evaluation schedule as the eight controls in array 574223. Select 512 of 1,024 rows without replacement on each update, then cyclically permute their 19 goal-arm features in random order. The [patch](arm_shuffle.patch) changes only the actor input during optimization. The current observation, cube target, action, goal used by Q, value training, replay sampling and reward rule stay fixed. Evaluation uses unmodified observations and goals. There is no motion preference. The primary comparison uses the paired mean over 800k, 900k and 1M as above. Treatment and control mechanism checks use separate, identical diagnostic starts.
+
+To reproduce from the prepared Tillicum directory, substitute the new training array ID for 574667 in the last command. The initial baseline diagnostic (574657) measured only full-arm rollout changes. The expanded rerun (574679) includes the pose-only and repeated-clean checks. The treatment probe (574680) runs after its matching training task.
+
+```bash
+sbatch -J chr-pose-only --array=1-8 -t 00:10:00 cubes.sh double arm-probe 574223 control
+sbatch -t 02:30:00 --array=1-8 -J chr-arm-shuf cubes.sh double arm-shuffle
+sbatch -J chr-pose-post --dependency=aftercorr:574667 --kill-on-invalid-dep=yes --array=1-8 -t 00:10:00 cubes.sh double arm-probe 574667 arm-shuffle
+```

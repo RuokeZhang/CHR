@@ -22,6 +22,15 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 export XLA_PYTHON_CLIENT_PREALLOCATE=false WANDB_MODE=disabled TQDM_DISABLE=1
 export OGBENCH_DATA_DIR="$root/data" PYTHONDONTWRITEBYTECODE=1
 runner="${OG_PYTHON:-$root/../../cooking/env/bin/python3}"
+if [[ "${2:-}" == arm-probe ]]; then
+    [[ "$1" == double ]]
+    export PYTHONPATH="$root/upstream/impls:$PYTHONPATH" JAX_PLATFORMS=cpu
+    probe_dir="$root/runs/probe-$SLURM_ARRAY_JOB_ID"
+    mkdir -p "$probe_dir"
+    checkpoint=("$root/runs/confirm-$3/seed-$SLURM_ARRAY_TASK_ID/$4"/dummy/double/*/params_1000000.pkl)
+    [[ ${#checkpoint[@]} -eq 1 && -s "${checkpoint[0]}" ]]
+    exec "$runner" -u arm_probe.py "${checkpoint[0]}" "$probe_dir/seed-$SLURM_ARRAY_TASK_ID.json"
+fi
 cd "$root/upstream/impls"
 case "$1" in
     double|triple) cube="$1";;
@@ -58,14 +67,19 @@ case "${2:-full}" in
         sed 's/range(1, FLAGS.train_steps + 1)/range(FLAGS.restore_epoch + 1, FLAGS.train_steps + 1)/' main.py > "$entry"
         export PYTHONPATH="$PWD:$PYTHONPATH"
         ;;
-    screen|train-only|control|motion|candidate|confirm)
+    screen|train-only|control|motion|candidate|confirm|arm-shuffle)
         evaluation='i % FLAGS.eval_interval == 0'
         arm="$2"
-        if [[ "$2" == confirm ]]; then
-            [[ "$cube" == double && "$SLURM_ARRAY_TASK_ID" -lt 24 ]]
-            arms=(control 16 20)
-            arm="${arms[SLURM_ARRAY_TASK_ID % 3]}"
-            SEED=$((SLURM_ARRAY_TASK_ID / 3 + 1))
+        if [[ "$2" == confirm || "$2" == arm-shuffle ]]; then
+            [[ "$cube" == double ]]
+            if [[ "$2" == confirm ]]; then
+                [[ "$SLURM_ARRAY_TASK_ID" -lt 24 ]]
+                arms=(control 16 20)
+                arm="${arms[SLURM_ARRAY_TASK_ID % 3]}"
+                SEED=$((SLURM_ARRAY_TASK_ID / 3 + 1))
+            else
+                SEED="$SLURM_ARRAY_TASK_ID"
+            fi
             run_dir="$root/runs/confirm-$SLURM_ARRAY_JOB_ID/seed-$SEED/$arm"
             export JAX_COMPILATION_CACHE_DIR="$root/search/jax-cache"
             evaluation='i in (100000, 800000, 900000, 1000000)'
@@ -83,15 +97,19 @@ case "${2:-full}" in
             [[ "$cube" == double ]]
             echo "$2 arm=$arm seed=${SEED:-0}"
             eval_seed=20261206
-            if [[ "$2" == confirm ]]; then
+            if [[ "$2" == confirm || "$2" == arm-shuffle ]]; then
                 eval_seed='1000000 + 100 * FLAGS.seed + i // 100000'
-                if [[ "$arm" != control ]]; then
+                if [[ "$arm" == arm-shuffle ]]; then
+                    patch -s -o "$run_dir/gciql_arm.py" agents/gciql.py < "$root/arm_shuffle.patch"
+                    sed -i '/^    agent_class = agents/c\    from gciql_arm import GCIQLAgent as agent_class' "$entry"
+                    grep -Fq 'from gciql_arm import GCIQLAgent as agent_class' "$entry"
+                elif [[ "$arm" != control ]]; then
                     cp "$root/search/round-$arm/proposal.json" "$run_dir/proposal.json"
                 fi
             fi
             sed -i "/^            if FLAGS.eval_on_cpu:/i\\            env.reset(seed=$eval_seed)" "$entry"
             grep -Fq "env.reset(seed=$eval_seed)" "$entry"
-            if [[ "$arm" != control ]]; then
+            if [[ "$arm" != control && "$arm" != arm-shuffle ]]; then
                 cp "$root/motion_goals.py" "$(dirname "$entry")/"
                 sed -i '/^    train_dataset = dataset_class/a\    from motion_goals import prefer_motion\n    prefer_motion(train_dataset, FLAGS.seed)' "$entry"
                 grep -Fq 'prefer_motion(train_dataset, FLAGS.seed)' "$entry"

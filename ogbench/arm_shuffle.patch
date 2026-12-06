@@ -1,0 +1,11 @@
+--- agents/gciql.py
++++ gciql_arm.py
+@@ -96 +96,7 @@
+-            dist = self.network.select('actor')(batch['observations'], batch['actor_goals'], params=grad_params)
++            actor_goals = batch['actor_goals']
++            if grad_params is not None:
++                # Shuffle goal-arm features among half the rows. Q still uses each clean goal.
++                selected = jax.random.permutation(rng, actor_goals.shape[0])[: actor_goals.shape[0] // 2]
++                donors = jnp.roll(selected, 1)
++                actor_goals = actor_goals.at[selected, :19].set(actor_goals[donors, :19])
++            dist = self.network.select('actor')(batch['observations'], actor_goals, params=grad_params)
