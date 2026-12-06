@@ -1,0 +1,28 @@
+# OGBench state-based GCIQL pilot
+
+Codex owns the Cube Double and Cube Triple pilot. The runs use seed 0 and separate H200 MIG partitions under the Tillicum STF account. No other seeds or algorithm search are included.
+
+| Dataset | Slurm job | Paper reference, 8 seeds |
+|---|---:|---:|
+| cube-double-play-v0 | 572227 | 40% ± 5 pp |
+| cube-triple-play-v0 | 572228 | 3% ± 1 pp |
+
+Reference scores are means and between-seed standard deviations from [OGBench Table 2](https://arxiv.org/pdf/2410.20092). Each evaluation uses 50 simulated episodes per goal across all five goals. Appendix E averages the 800k, 900k and 1M checkpoints, giving 750 rollouts per seed. The evaluation immediately after the first update is an initialization check. It should not be used to rank algorithms.
+
+## Reproduction on Tillicum
+
+Use `/gpfs/projects/stf/cutecat/chr/ogbench` as the working directory. The script expects a source checkout under `upstream/` at [6eda274](https://github.com/seohongpark/ogbench/tree/6eda27402c69681cfe584cc9f3a3fe2a24ec9163), matching the [official hyperparameters](https://github.com/seohongpark/ogbench/blob/6eda27402c69681cfe584cc9f3a3fe2a24ec9163/impls/hyperparameters.sh). Both use alpha 1.0, batch size 1,024, two 3×512 actor and value MLPs, and one million gradient updates. The CPU runs the state-based MuJoCo rollouts. The GPU handles training. Videos are disabled and checkpoints saved every 100k updates.
+
+The staged environment layers support/ and extra/ over the existing cooking/env Python 3.12.15 environment. Key versions include JAX 0.5.3 with CUDA 12, Flax 0.10.6, Optax 0.2.9, Distrax 0.1.5, TFP 0.25.0, NumPy 2.2.6, MuJoCo 3.3.7, dm-control 1.0.34, Gymnasium 1.1.1 and W&B 0.21.4. Use `OG_PYTHON` to specify an equivalent interpreter. Keep the four official [training and validation NPZ files](https://rail.eecs.berkeley.edu/datasets/ogbench/) in data/ and create logs/ and runs/ before submitting.
+
+The staged source has two local configuration changes. In ogbench/utils.py set DEFAULT_DATASET_DIR to `os.environ["OGBENCH_DATA_DIR"]`. In impls/utils/log_utils.py set the setup_wandb mode default to disabled. The launcher exports the dataset path. The learning rule and environment rewards are unchanged.
+
+Run these commands only to start new jobs from the prepared directory. The smoke check performs ten updates, a single episode and a checkpoint write.
+
+```bash
+sbatch --qos=debug -t 00:08:00 cubes.sh double smoke
+sbatch --job-name=chr-double cubes.sh double
+sbatch --job-name=chr-triple cubes.sh triple
+```
+
+Inspect progress with `squeue -u cutecat` and logs/cube-JOBID.log. After evaluation files exist, use `python3 score.py runs/57222[78]/*/*/*/eval.csv`. Keep raw data and checkpoint files on the cluster. Archive the small CSV metrics and flags separately. A single seed is a pilot and cannot establish a replicated difference.
