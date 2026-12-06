@@ -46,3 +46,16 @@ sbatch cpu_eval.sh weights/runs/572227/*/*/*/params_100000.pkl
 The evaluator restores the model, checks the complete GCIQL config against the saved flags, and uses the upstream rollout function. Ten processes cover five tasks, two processes of 25 episodes per task. Seeds 20261206–20261215 define a new set of starts. These scores measure a fresh sample of the same policy. Do not pool them as additional independent training seeds. Use `python3 cpu_summary.py metrics/JOBID` to validate coverage and compute success. For runtime, use Slurm elapsed time including startup and model loading. Report queue and checkpoint-transfer time separately. No live training jobs are modified by this check.
 
 Triple contingency job 572390 depends on failure of 572228. It requires a 900k checkpoint and skips training if a final evaluation exists. If triggered, it restores Flax model and optimizer state and trains steps 900001 through 1000000. The saved agent does not include the host NumPy sampler state or simulator RNG, so a resumed run must be labeled and its last evaluation reported separately from an uninterrupted run. The last 100k steps may use different minibatches. The recovery job has a separate output directory.
+
+## Seed 0 parallel evaluation check
+
+Both runs use upstream GCIQL with its original loss and reward rule. Actor goals come from the same trajectory via future sampling. Value goals use the current index (20%), a future index in the trajectory (50%), or a random dataset index (30%). The training reward is zero when the sampled value goal index matches the current index and −1 otherwise. This baseline includes hindsight goal sampling. No separate HER or CHR intervention was added.
+
+Each row evaluates the same 100k checkpoint twice, with 50 episodes per task across five tasks in each evaluation. The CPU jobs each queued for 3m 51s. Elapsed time includes startup and loading and excludes queueing and checkpoint transfer. Transfer time was not measured.
+
+| Environment | Original success | Klone success | Klone elapsed | Slurm job |
+| --- | ---: | ---: | ---: | ---: |
+| Cube Double | 25/250 | 26/250 | 1m 43s | 43887897 |
+| Cube Triple | 1/250 | 1/250 | 2m 24s | 43887898 |
+
+Triple logged 33 MuJoCo line search warnings. All ten workers completed and reported 25 episodes each. The independent starts provide a consistency check, not a test of exact trajectory equivalence. Recompute the scores from the repository root with `python3 ogbench/cpu_summary.py ogbench/results/klone/43887897 ogbench/results/klone/43887898`.

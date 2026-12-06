@@ -1,0 +1,1 @@
+{"dataset": "cube-double-play-v0", "step": 100000, "task": 2, "rank": 6, "seed": 20261212, "episodes": 25, "successes": 1, "transitions": 12166, "seconds": 24.497530519030988}
