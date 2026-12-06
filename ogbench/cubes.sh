@@ -10,6 +10,13 @@
 #SBATCH -o logs/cube-%j.log
 set -euo pipefail
 root="$PWD"
+run_dir="$root/runs/$SLURM_JOB_ID"
+if [[ "${2:-}" == search ]]; then
+    exec python3 -u search.py
+fi
+if [[ "${2:-}" == candidate ]]; then
+    run_dir="$root/search/round-$3"
+fi
 export PYTHONPATH="$root/upstream:$root/support:$root/extra"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 export XLA_PYTHON_CLIENT_PREALLOCATE=false WANDB_MODE=disabled TQDM_DISABLE=1
@@ -26,6 +33,12 @@ for suffix in "" "-val"; do
 done
 echo "Starting $dataset on $(hostname) at $(date +%Y-%m-%dT%H:%M:%S%z)"
 "$runner" -u -c 'import jax; print(jax.devices()); assert jax.default_backend()=="gpu"'
+alpha=1.0
+expectile=0.9
+if [[ "${2:-}" == candidate ]]; then
+    alpha="$4"
+    expectile="$5"
+fi
 args=(--train_steps=1000000 --eval_episodes=50 --eval_interval=100000 --save_interval=100000)
 entry=main.py
 case "${2:-full}" in
@@ -39,27 +52,38 @@ case "${2:-full}" in
         fi
         test -s "$previous/params_900000.pkl"
         args+=(--restore_path="$previous" --restore_epoch=900000)
-        entry="$root/runs/$SLURM_JOB_ID/main.py"
+        entry="$run_dir/main.py"
         mkdir -p "$(dirname "$entry")"
         grep -Fq 'range(1, FLAGS.train_steps + 1)' main.py
         sed 's/range(1, FLAGS.train_steps + 1)/range(FLAGS.restore_epoch + 1, FLAGS.train_steps + 1)/' main.py > "$entry"
         export PYTHONPATH="$PWD:$PYTHONPATH"
         ;;
-    screen|train-only)
-        if [[ "$2" == screen ]]; then
+    screen|train-only|control|motion|candidate)
+        if [[ "$2" != train-only ]]; then
             args=(--train_steps=100000 --eval_tasks=5 --eval_episodes=10 --eval_interval=100000 --save_interval=100000)
         else
             args=(--train_steps=1000000 --eval_interval=1000001 --save_interval=100000)
         fi
         # Skip the step-one evaluation in a job-local copy.
-        entry="$root/runs/$SLURM_JOB_ID/main.py"
+        entry="$run_dir/main.py"
         mkdir -p "$(dirname "$entry")"
         grep -Fq 'if i == 1 or i % FLAGS.eval_interval == 0:' main.py
         sed 's/if i == 1 or i % FLAGS.eval_interval == 0:/if i % FLAGS.eval_interval == 0:/' main.py > "$entry"
+        if [[ "$2" == control || "$2" == motion || "$2" == candidate ]]; then
+            [[ "$cube" == double ]]
+            echo "Screen arm=$2 seed=${SEED:-0}"
+            sed -i '/^            if FLAGS.eval_on_cpu:/i\            env.reset(seed=20261206)' "$entry"
+            grep -Fq 'env.reset(seed=20261206)' "$entry"
+            if [[ "$2" == motion || "$2" == candidate ]]; then
+                cp "$root/motion_goals.py" "$(dirname "$entry")/"
+                sed -i '/^    train_dataset = dataset_class/a\    from motion_goals import prefer_motion\n    prefer_motion(train_dataset, FLAGS.seed)' "$entry"
+                grep -Fq 'prefer_motion(train_dataset, FLAGS.seed)' "$entry"
+            fi
+        fi
         export PYTHONPATH="$PWD:$PYTHONPATH"
         ;;
     *) exit 2;;
 esac
-"$runner" -u "$entry" --env_name="$dataset" --agent=agents/gciql.py --agent.alpha=1.0 \
-    --seed="${SEED:-0}" --video_episodes=0 --save_dir="$root/runs/$SLURM_JOB_ID" \
+"$runner" -u "$entry" --env_name="$dataset" --agent=agents/gciql.py --agent.alpha="$alpha" --agent.expectile="$expectile" \
+    --seed="${SEED:-0}" --video_episodes=0 --save_dir="$run_dir" \
     --run_group="$cube" "${args[@]}"

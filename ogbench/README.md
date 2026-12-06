@@ -1,6 +1,6 @@
 # OGBench state-based GCIQL pilot
 
-Codex owns the Cube Double and Cube Triple pilot. The runs use seed 0 and separate H200 MIG partitions under the Tillicum STF account. No other seeds or algorithm search are included.
+Codex owns the Cube Double and Cube Triple pilot. The runs use seed 0 and separate H200 MIG partitions under the Tillicum STF account. The original jobs are separate from the 20-round development search below.
 
 | Dataset | Slurm job | Paper reference, 8 seeds |
 |---|---:|---:|
@@ -59,3 +59,21 @@ Each row evaluates the same 100k checkpoint twice, with 50 episodes per task acr
 | Cube Triple | 1/250 | 1/250 | 2m 24s | 43887898 |
 
 Triple logged 33 MuJoCo line search warnings. All ten workers completed and reported 25 episodes each. The independent starts provide a consistency check, not a test of exact trajectory equivalence. Recompute the scores from the repository root with `python3 ogbench/cpu_summary.py ogbench/results/klone/43887897 ogbench/results/klone/43887898`.
+
+## Cube Double development search (20 rounds maximum)
+
+The matched control (572463, round 0) and first candidate (572464, round 1) run separately from the full baselines. Both start from seed 0, skip the step-one evaluation, train for 100k updates and reset the environment with seed 20261206 before evaluating ten episodes per task. Each success changes the aggregate by two percentage points. Use these 50 episodes for screening only. The strongest candidates still need independent training and evaluation seeds at the full budget.
+
+Round 1 compares two future frames from the same trajectory for the actor and keeps the one with larger recent cube displacement. Ties keep the original goal. The score uses the larger of the two cubes' XYZ displacements over the previous five steps, clipped at the episode start. Displacements below 5 mm score zero. The extra draw uses an independent generator. The value sampler, reward, loss and network stay fixed. This proxy also captures falls and sliding. It does not label successful grasps.
+
+Job 572478 depends on successful completion of both short runs. One H200 MIG slice has a four-hour limit. The two short jobs and the dependent job together were quoted at about $0.61 of STF credit at their time limits. Round 1 counts toward the cap. The matched control does not. No additional full baseline or replication is scheduled by this controller.
+
+For rounds 2 through 20, search.py gives Astra the task scores and settings of all completed rounds. The model proposes a rationale and bounded JSON fields for ranking future goals, mixing in uniform goals, BC weight and IQL expectile. The controller runs fixed training code with validated parameters. The model cannot change the evaluation protocol through these fields. The search stops on an explicit stop decision, a duplicate proposal, an invalid response, a failed run, a STOP file under search/, insufficient remaining time, or the round cap. An interrupted round requires inspection before resuming. Completed rounds are read back from their CSVs.
+
+On Tillicum, the working directory is /gpfs/projects/stf/cutecat/chr/ogbench. Inspect logs/cube-572478.log, search/history.json and search/round-NN/proposal.json. Each candidate has its own training CSV, evaluation CSV and checkpoint under its round directory. Do not commit proposer logs, credentials, datasets or weights.
+
+Run the local checks from the repository root with NumPy installed.
+
+```bash
+(cd ogbench && python3 -B -m unittest -v test_search && bash -n cubes.sh)
+```
