@@ -158,3 +158,17 @@ sbatch -J chr-pose-post --dependency=aftercorr:574667 --kill-on-invalid-dep=yes 
 The [probe records](results/arm_probes.json) include the original baseline and its expanded rerun on the same starts. Count each scene once. The expanded baseline reproduced the original full-arm outcome counts in every seed and task. All 80 unchanged repeats matched. Altering only the target pose changed success in 115 of 400 paired starts (65 losses and 50 gains). Replacing all 19 arm features changed 126 outcomes (74 losses and 52 gains). These changes establish sensitivity, including cases where the alternate pose helped.
 
 At 100k, [shuffling](results/arm_shuffle_574667.csv) reached 27.50% versus 12.30% for the [matched controls](results/paired_574223.csv) and improved all eight seeds. The paired gain was 15.20 percentage points (95% paired t interval 10.88 to 19.52). The critic loss matched the baseline at all 160 logged seed/checkpoint pairs up to 100k. This checkpoint measures early learning only.
+
+### Full-budget actor shuffling results
+
+All eight training jobs completed successfully and saved their 1M checkpoints. All 1,600 logged training critic loss values matched the same-seed controls. Each evaluation uses 250 episodes per model. The [shuffle CSV](results/arm_shuffle_574667.csv) and [control rows](results/paired_574223.csv) retain task-level scores.
+
+| Metric | Uniform GCIQL | Actor shuffle | Paired difference in pp | Seeds won / tied / lost |
+| --- | ---: | ---: | ---: | ---: |
+| 100k | 12.30% | 27.50% | +15.20 | 8 / 0 / 0 |
+| 800k | 40.30% | 35.75% | −4.55 | 2 / 0 / 6 |
+| 900k | 41.65% | 35.55% | −6.10 | 1 / 1 / 6 |
+| 1M | 38.65% | 33.95% | −4.70 | 1 / 1 / 6 |
+| Mean of last three | 40.20% | 35.08% | −5.12 | 1 / 0 / 7 |
+
+The primary paired difference was −5.12 points (95% paired t interval −8.36 to −1.87, eight seeds). The two double pick-and-place tasks accounted for 4.62 points of the 5.12-point aggregate deficit. Their respective means fell from 54.50% to 43.75% and from 46.58% to 34.25%. The intervention combined pose, velocity, gripper opening and contact. It does not isolate which feature caused the early benefit or the late deficit. The checkpoints leave the crossover time between 100k and 800k unresolved.
