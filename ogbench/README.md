@@ -102,13 +102,32 @@ The primary outcome for each training seed is the unweighted mean of its overall
 
 From the prepared Tillicum directory, the submission command was `sbatch -t 02:30:00 --array=0-23 -J chr-confirm cubes.sh double confirm`. Array index `3 * (seed - 1) + offset` assigns offsets 0, 1 and 2 to control, round 16 and round 20 respectively. Per-run outputs live under `runs/confirm-574223/seed-{seed}/{arm}/`. Each candidate keeps its own copy of the proposal and sampler next to the job-local training entry point.
 
+### Eight-seed results
+
+All 24 jobs completed on December 6, 2026, from 12:38 to 14:04 Pacific. All 24 final checkpoints were saved. The [96 evaluation rows](results/paired_574223.csv) cover 24,000 episodes. Each seed contributes one score per arm to the primary comparison. Pooling episodes as independent training replications would understate uncertainty.
+
+| Method | 100k | 800k | 900k | 1M | Last three, mean ± seed SD | Paired difference in pp (95% CI) | Wins / ties / losses |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Uniform GCIQL | 12.30% | 40.30% | 41.65% | 38.65% | 40.20 ± 3.92% | — | — |
+| Round 16 | 14.35% | 42.25% | 41.05% | 38.70% | 40.67 ± 4.24% | +0.47 (−4.44, +5.38) | 4 / 1 / 3 |
+| Round 20 | 11.60% | 35.25% | 37.20% | 36.45% | 36.30 ± 5.61% | −3.90 (−9.97, +2.17) | 1 / 0 / 7 |
+
+Differences below are candidate minus same-seed control in percentage points, averaged over 800k, 900k and 1M. Ties use exact episode counts. Intervals use the paired Student t distribution with seven degrees of freedom and no multiplicity correction.
+
+| Training seed | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Round 16 | +3.33 | +3.60 | +6.93 | −12.53 | −0.93 | +3.60 | 0.00 | −0.27 |
+| Round 20 | +7.20 | −3.73 | −4.13 | −19.20 | −1.47 | −5.07 | −2.80 | −2.00 |
+
+Neither candidate established a reliable late-training improvement. Round 16 showed a promising advantage at 100k (+2.05 pp, paired 95% CI +0.86 to +3.24), which narrowed to +0.05 pp at the final checkpoint. Its late stack success rose from 23.58% to 26.67%, while its second double pick-and-place score fell from 46.58% to 44.17%. These task breakdowns are exploratory. The observed difference between rounds 16 and 20 cannot isolate contact because the displacement window also changed.
+
 ### First checkpoint and hypotheses for the next study
 
 At 100k, [the paired runs](results/paired_574223.csv) scored 12.30% for uniform GCIQL, 14.35% for round 16 and 11.60% for round 20. Round 16 beat the matched control on 7 of 8 seeds. Its gains on single pick-and-place and the first double pick-and-place accounted for 1.50 of the overall 2.05 percentage points. On swap, the control succeeded in 5 of 400 episodes and round 16 in 2 of 400. These are early-learning measurements. The original 20-round search tuned on the same five task definitions, so new training seeds test reproducibility on those tasks, not transfer to unseen tasks.
 
 The environment resets use matched seeds. The pinned [Cube implementation](https://github.com/seohongpark/ogbench/blob/6eda27402c69681cfe584cc9f3a3fe2a24ec9163/ogbench/manipspace/envs/cube_env.py#L599-L619) also samples two stabilizing actions from the action space when constructing a goal. The launch script does not independently seed those draws. The unit of pairing is the training seed. Individual simulator trajectories need not match exactly.
 
-Astra proposed three tests after seeing the 100k results. None is part of the 20-round search or the ongoing confirmation. Each should first be isolated against uniform GCIQL before combining it with any sampler.
+Astra proposed three tests after seeing the 100k results. None is part of the 20-round search or the completed confirmation. Each should first be isolated against uniform GCIQL before combining it with any sampler.
 
 1. **Does the actor use the future arm pose as a shortcut?** At evaluation the goal arm is initialized separately, while [success depends on labeled cube positions](https://github.com/seohongpark/ogbench/blob/6eda27402c69681cfe584cc9f3a3fe2a24ec9163/ogbench/manipspace/envs/cube_env.py#L709-L718). First measure action changes on fixed states when varying goal-arm pose alone versus changing the cube target. If the first effect is substantial, permute the first 19 goal features across minibatch rows for half the actor inputs. Keep the current state and cube features intact. Use the original goal for the critic in the actor loss and for value learning. Compare against zeroing the arm features. Check for physically implausible combinations and lost sensitivity to genuine goals. Reject the shortcut explanation if sensitivity is already small or removing it fails to improve harder tasks. [OGBench oracle goals](https://arxiv.org/html/2410.20092v2#A5.SS3) provide a related diagnostic.
 2. **Does the policy average two incompatible first moves?** Label the first cube to move at least 1 cm for three consecutive frames before the sampled future goal, ignoring ties and ambiguous segments. Train two action heads with a selector that predicts this label from the current state and goal. Compare discrete routing with an otherwise identical weighted-mean policy. Track label coverage and action errors when routing by the observed label versus the predicted label. A lack of improvement even with observed labels argues against the hypothesis. Never supply the label at deployment.
