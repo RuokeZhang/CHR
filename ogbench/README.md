@@ -77,3 +77,19 @@ Run the local checks from the repository root with NumPy installed.
 ```bash
 (cd ogbench && python3 -B -m unittest -v test_search && bash -n cubes.sh)
 ```
+
+### Completed screen, December 6, 2026
+
+[All 20 proposals and scores](results/double_search_100k.json) include the matched control as row 0. Job 572478 completed rounds 2–20 in 2h 20m. Each row was checked against its evaluation CSV and training flags. All candidates kept the BC coefficient at 1.0 and the expectile at 0.9. The search varied the actor goal sampler. Thirteen candidates exceeded the control and three exceeded round 1.
+
+| Round | Actor goal preference | Single | Double 1 | Double 2 | Swap | Stack | Overall |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | Uniform future | 4 | 0 | 0 | 0 | 0 | 4/50 (8%) |
+| 1 | Greater 5-step motion | 4 | 1 | 0 | 1 | 1 | 7/50 (14%) |
+| 14 | Greater 5-step motion and lower height, half mix | 6 | 2 | 0 | 0 | 0 | 8/50 (16%) |
+| 16 | Greater 5-step motion, half mix | 7 | 2 | 0 | 0 | 0 | 9/50 (18%) |
+| 20 | Greater 20-step motion and gripper contact, half mix | 4 | 2 | 1 | 0 | 1 | 8/50 (16%) |
+
+Entries are successes in ten trials per task. Half mix uses the original uniform draw half the time and ranks two future frames otherwise. Round 16 led on aggregate but earned all nine successes on two tasks. Round 20 succeeded at least once on four tasks. Only one episode separates them. Reusing a single training seed and a fixed evaluation set for selection leaves the ranking uncertain. Test both with new seeds before claiming improvement.
+
+The separate 1M-update Double baseline reached 36.4% at the last checkpoint and averaged 34.27% over the last three checkpoints. Its 100k evaluation used 250 episodes and a different schedule. The matched short-run control above is the comparison for the screen. Triple job 572228 timed out before recording the final evaluation. Job 572390 resumed from 900k and reached 1.2% at 1M. Its [resumed result](results/seed0/triple_resumed_1m.csv) is separate from the [uninterrupted evaluations](results/seed0/triple.csv).

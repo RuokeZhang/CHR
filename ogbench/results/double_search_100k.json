@@ -1,0 +1,504 @@
+[
+  {
+    "round": 0,
+    "job": "572463",
+    "settings": {
+      "motion": 0,
+      "lift": 0,
+      "height": 0,
+      "contact": 0,
+      "release": 0,
+      "window": 5,
+      "mix": 0,
+      "alpha": 1,
+      "expectile": 0.9
+    },
+    "tasks": [
+      0.4,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mean": 0.08
+  },
+  {
+    "round": 1,
+    "job": "572464",
+    "settings": {
+      "motion": 1,
+      "lift": 0,
+      "height": 0,
+      "contact": 0,
+      "release": 0,
+      "window": 5,
+      "mix": 1,
+      "alpha": 1,
+      "expectile": 0.9
+    },
+    "tasks": [
+      0.4,
+      0.1,
+      0.0,
+      0.1,
+      0.1
+    ],
+    "mean": 0.14
+  },
+  {
+    "round": 2,
+    "settings": {
+      "motion": -1,
+      "lift": 0,
+      "height": 0,
+      "contact": 0,
+      "release": 0,
+      "window": 5,
+      "mix": 1,
+      "alpha": 1,
+      "expectile": 0.9,
+      "idea": "Single pick/place stayed at 4/10. The first pick/place variant, swap, and stack each rose from 0/10 to 1/10, leaving open whether favoring motion helped. Reverse only the motion weight so the goal sampler favors the candidate with less recent cube displacement. If displacement identifies useful manipulation goals, I predict fewer than round 1's three total successes across those three tasks, with single pick/place still near 4/10.",
+      "stop": false
+    },
+    "tasks": [
+      0.4,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mean": 0.08
+  },
+  {
+    "round": 3,
+    "settings": {
+      "motion": 1,
+      "lift": 1,
+      "height": 0,
+      "contact": 0,
+      "release": 0,
+      "window": 5,
+      "mix": 1,
+      "alpha": 1,
+      "expectile": 0.9,
+      "idea": "Favoring less motion in round 2 reproduced the uniform baseline on every task. Favoring more motion in round 1 yielded one success each on the first pick/place variant, swap, and stack. Add only lift to round 1 so that, at equal displacement, the goal with more upward movement wins. If practicing lifts helps the policy raise one cube above the other, I predict at least 2/10 on stack versus 1/10 in round 1, with single pick/place still near 4/10.",
+      "stop": false
+    },
+    "tasks": [
+      0.4,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mean": 0.08
+  },
+  {
+    "round": 4,
+    "settings": {
+      "motion": 1,
+      "lift": -1,
+      "height": 0,
+      "contact": 0,
+      "release": 0,
+      "window": 5,
+      "mix": 1,
+      "alpha": 1,
+      "expectile": 0.9,
+      "idea": "Round 3 matched the uniform and negative-motion runs on every task. Swap fell from 1/10 with motion alone to 0/10 with positive lift. Reverse only the lift weight so that, at equal displacement, the sampler favors the frame with less upward movement. If that gives the actor more practice with lateral transfers, I predict 2/10 on swap, with single pick/place still near 4/10.",
+      "stop": false
+    },
+    "tasks": [
+      0.2,
+      0.0,
+      0.0,
+      0.0,
+      0.1
+    ],
+    "mean": 0.06
+  },
+  {
+    "round": 5,
+    "settings": {
+      "motion": 1,
+      "lift": 0,
+      "height": 0,
+      "contact": 0,
+      "release": 0,
+      "window": 20,
+      "mix": 1,
+      "alpha": 1,
+      "expectile": 0.9,
+      "idea": "Round 4\u2019s lift penalty left swap at 0/10, and single pick/place fell from 4/10 with motion alone to 2/10. Use round 1 as the counterfactual and extend only its motion window from 5 to 20 steps. A cube that has been at rest for the last five steps can still score for an earlier transfer, so the actor may see more goals at completed placements. I predict 2/10 on the first pick/place variant versus 1/10 in round 1.",
+      "stop": false
+    },
+    "tasks": [
+      0.4,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mean": 0.08
+  },
+  {
+    "round": 6,
+    "settings": {
+      "motion": 1,
+      "lift": 0,
+      "height": 0,
+      "contact": 0,
+      "release": 1,
+      "window": 5,
+      "mix": 1,
+      "alpha": 1,
+      "expectile": 0.9,
+      "idea": "Round 5\u2019s longer motion window yielded 0/10 on the first pick/place variant, versus 1/10 with the five-step window in round 1. Use round 1 as the counterfactual and add only a positive release weight. At equal displacement, the sampler will favor the frame with the larger drop in gripper contact. If that gives the actor more practice finishing placements, I predict 2/10 on the first pick/place variant.",
+      "stop": false
+    },
+    "tasks": [
+      0.4,
+      0.1,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mean": 0.1
+  },
+  {
+    "round": 7,
+    "settings": {
+      "motion": 1,
+      "lift": 0,
+      "height": 0,
+      "contact": 0,
+      "release": -1,
+      "window": 5,
+      "mix": 1,
+      "alpha": 1,
+      "expectile": 0.9,
+      "idea": "Round 6\u2019s release bonus left the first pick/place variant at 1/10, while swap and stack each fell from 1/10 with motion alone to 0/10. Reverse only the release weight. At equal displacement, the sampler now favors the frame with the larger gain in gripper contact. If practicing grasp initiation helps the policy pick up the second cube during a swap, I predict swap will return to 1/10.",
+      "stop": false
+    },
+    "tasks": [
+      0.3,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mean": 0.06
+  },
+  {
+    "round": 8,
+    "settings": {
+      "motion": 1,
+      "lift": 0,
+      "height": 0,
+      "contact": 1,
+      "release": 0,
+      "window": 5,
+      "mix": 1,
+      "alpha": 1,
+      "expectile": 0.9,
+      "idea": "Round 7 rewarded gains in gripper contact and recorded 0/10 on stack, versus 1/10 with motion alone in round 1. Add only current contact to round 1\u2019s score. A steady grasp can earn this bonus throughout a carry, even after contact stops increasing. If practicing goals during carries helps the actor position one cube above the other, I predict 2/10 on stack.",
+      "stop": false
+    },
+    "tasks": [
+      0.5,
+      0.0,
+      0.0,
+      0.0,
+      0.1
+    ],
+    "mean": 0.12
+  },
+  {
+    "round": 9,
+    "settings": {
+      "motion": 0,
+      "lift": 0,
+      "height": 0,
+      "contact": 1,
+      "release": 0,
+      "window": 5,
+      "mix": 1,
+      "alpha": 1,
+      "expectile": 0.9,
+      "idea": "Adding contact to motion in round 8 brought single pick/place from 4/10 to 5/10, while stack stayed at 1/10. Remove only motion from round 8. At equal contact, a stationary grasp now scores as highly as a moving grasp. If contact alone selects useful goals for single pick/place but recent displacement helps select carries for stacking, I predict single pick/place stays near 5/10 and stack falls to 0/10.",
+      "stop": false
+    },
+    "tasks": [
+      0.4,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mean": 0.08
+  },
+  {
+    "round": 10,
+    "settings": {
+      "motion": 1,
+      "lift": 0,
+      "height": 1,
+      "contact": 0,
+      "release": 0,
+      "window": 5,
+      "mix": 1,
+      "alpha": 1,
+      "expectile": 0.9,
+      "idea": "Round 9\u2019s contact-only sampler matched uniform sampling on all five tasks, including 0/10 on stack. Add only height to round 1\u2019s motion score. At equal displacement, the sampler favors the frame with the higher cube even after it stops rising. If goals from elevated carries help the actor position one cube above the other, I predict 2/10 on stack versus 1/10 with motion alone.",
+      "stop": false
+    },
+    "tasks": [
+      0.5,
+      0.2,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mean": 0.14
+  },
+  {
+    "round": 11,
+    "settings": {
+      "motion": 0,
+      "lift": 0,
+      "height": 1,
+      "contact": 0,
+      "release": 0,
+      "window": 5,
+      "mix": 1,
+      "alpha": 1,
+      "expectile": 0.9,
+      "idea": "Round 10 added height to motion. The first pick/place variant rose from 1/10 to 2/10, while stack fell from 1/10 to 0/10. Remove only motion from round 10. Height alone gives a stationary hold and a moving carry equal scores at the same height. If recent displacement helps select transfer goals for the first variant, I predict it falls to 1/10 or lower.",
+      "stop": false
+    },
+    "tasks": [
+      0.5,
+      0.2,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mean": 0.14
+  },
+  {
+    "round": 12,
+    "settings": {
+      "motion": 0,
+      "lift": 0,
+      "height": -1,
+      "contact": 0,
+      "release": 0,
+      "window": 5,
+      "mix": 1,
+      "alpha": 1,
+      "expectile": 0.9,
+      "idea": "Removing motion in round 11 left all five task scores unchanged from round 10, including 2/10 on the first pick/place variant. Reverse only the height weight so the sampler favors the frame with the lower maximum cube height. If elevated goals help the actor practice carrying a cube on that variant, I predict its score falls to 0\u20131/10.",
+      "stop": false
+    },
+    "tasks": [
+      0.5,
+      0.0,
+      0.0,
+      0.1,
+      0.0
+    ],
+    "mean": 0.12
+  },
+  {
+    "round": 13,
+    "settings": {
+      "motion": 1,
+      "lift": 0,
+      "height": -1,
+      "contact": 0,
+      "release": 0,
+      "window": 5,
+      "mix": 1,
+      "alpha": 1,
+      "expectile": 0.9,
+      "idea": "Reversing the height preference in round 12 took the first pick/place variant from 2/10 to 0/10 and swap from 0/10 to 1/10. Add only motion to round 12. At equal maximum cube height, recent displacement favors a goal just after a cube was moved over one where both cubes stayed still. If practicing transfers near the table helps with the successive placements in a swap, I predict 2/10 on swap, versus 1/10 with either motion alone or the height penalty alone.",
+      "stop": false
+    },
+    "tasks": [
+      0.4,
+      0.0,
+      0.0,
+      0.2,
+      0.0
+    ],
+    "mean": 0.12
+  },
+  {
+    "round": 14,
+    "settings": {
+      "motion": 1,
+      "lift": 0,
+      "height": -1,
+      "contact": 0,
+      "release": 0,
+      "window": 5,
+      "mix": 0.5,
+      "alpha": 1,
+      "expectile": 0.9,
+      "idea": "Round 13 recorded 2/10 on swap, compared with 1/10 for motion alone and 1/10 for low height alone. Change only mix so half the goal draws favor recent cube motion near the table and half remain uniform. If practicing these transfers helps the actor complete successive placements, I predict about 1/10 on swap, between uniform sampling (0/10) and round 13 (2/10).",
+      "stop": false
+    },
+    "tasks": [
+      0.6,
+      0.2,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mean": 0.16
+  },
+  {
+    "round": 15,
+    "settings": {
+      "motion": 1,
+      "lift": 0,
+      "height": 1,
+      "contact": 0,
+      "release": 0,
+      "window": 5,
+      "mix": 0.5,
+      "alpha": 1,
+      "expectile": 0.9,
+      "idea": "Halving mix in round 14 coincided with the first pick/place variant rising from 0/10 to 2/10 and swap falling from 2/10 to 0/10. Reverse only the height weight. At full mix, the first variant scored 2/10 with a height bonus in round 10 and 0/10 with a height penalty in round 13. If goals from elevated carries also help at half mix, I predict about 3/10 on the first variant versus 2/10 in round 14.",
+      "stop": false
+    },
+    "tasks": [
+      0.2,
+      0.0,
+      0.0,
+      0.2,
+      0.0
+    ],
+    "mean": 0.08
+  },
+  {
+    "round": 16,
+    "settings": {
+      "motion": 1,
+      "lift": 0,
+      "height": 0,
+      "contact": 0,
+      "release": 0,
+      "window": 5,
+      "mix": 0.5,
+      "alpha": 1,
+      "expectile": 0.9,
+      "idea": "At half mix, switching from a height penalty in round 14 to a height bonus in round 15 coincided with the first pick/place variant falling from 2/10 to 0/10 and swap rising from 0/10 to 2/10. Set only the height weight to zero. If the bonus favors elevated carries at the expense of recently completed placements near the table, motion alone should recover about 1/10 on the first variant, between the two half-mix results.",
+      "stop": false
+    },
+    "tasks": [
+      0.7,
+      0.2,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mean": 0.18
+  },
+  {
+    "round": 17,
+    "settings": {
+      "motion": -1,
+      "lift": 0,
+      "height": 0,
+      "contact": 0,
+      "release": 0,
+      "window": 5,
+      "mix": 0.5,
+      "alpha": 1,
+      "expectile": 0.9,
+      "idea": "At half mix, removing the height bonus in round 16 brought the first pick/place variant back to 2/10, matching round 14. Reverse only the motion weight so that half the draws favor the candidate with less cube displacement over the preceding five steps. If goals from recent cube transfers helped on this variant, I predict 0\u20131/10 versus 2/10 in round 16.",
+      "stop": false
+    },
+    "tasks": [
+      0.5,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mean": 0.1
+  },
+  {
+    "round": 18,
+    "settings": {
+      "motion": 1,
+      "lift": 0,
+      "height": 0,
+      "contact": 0,
+      "release": 0,
+      "window": 20,
+      "mix": 0.5,
+      "alpha": 1,
+      "expectile": 0.9,
+      "idea": "At half mix, the first pick/place variant scored 2/10 when round 16 favored more motion and 0/10 when round 17 favored less. Use round 16 as the counterfactual and extend only the motion window from 5 to 20 steps. A cube that has been still for five steps can then score for an earlier transfer. If goals sampled close to the transfer helped on this variant, I predict 0\u20131/10 with the longer window.",
+      "stop": false
+    },
+    "tasks": [
+      0.4,
+      0.0,
+      0.1,
+      0.0,
+      0.2
+    ],
+    "mean": 0.14
+  },
+  {
+    "round": 19,
+    "settings": {
+      "motion": -1,
+      "lift": 0,
+      "height": 0,
+      "contact": 0,
+      "release": 0,
+      "window": 20,
+      "mix": 0.5,
+      "alpha": 1,
+      "expectile": 0.9,
+      "idea": "At half mix, extending the motion window from 5 steps in round 16 to 20 in round 18 coincided with stack rising from 0/10 to 2/10 and the first pick/place variant falling from 2/10 to 0/10. Reverse only the motion weight from round 18, repeating the sign test from rounds 16\u201317 at the longer window. A cube can stay displaced from its earlier position after a carry ends. If favoring those frames helps the actor finish a stack, favoring smaller displacement should bring stack back to 0\u20131/10.",
+      "stop": false
+    },
+    "tasks": [
+      0.5,
+      0.1,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mean": 0.12
+  },
+  {
+    "round": 20,
+    "settings": {
+      "motion": 1,
+      "lift": 0,
+      "height": 0,
+      "contact": 1,
+      "release": 0,
+      "window": 20,
+      "mix": 0.5,
+      "alpha": 1,
+      "expectile": 0.9,
+      "idea": "Stack scored 2/10 when round 18 favored larger 20-step displacement and 0/10 when round 19 favored smaller displacement. One possible explanation is that a placed cube can still score for its earlier move after the gripper lets go. Add only a contact bonus to round 18. At equal displacement, the sampler now favors the frame with more gripper contact. If goals sampled after release helped the actor finish a stack, I predict 0\u20131/10 on stack versus 2/10 in round 18.",
+      "stop": false
+    },
+    "tasks": [
+      0.4,
+      0.2,
+      0.1,
+      0.0,
+      0.1
+    ],
+    "mean": 0.16
+  }
+]
