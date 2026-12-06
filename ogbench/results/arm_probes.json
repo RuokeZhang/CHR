@@ -1058,5 +1058,1369 @@
       "cubes_rmse": 0.013225954957306385,
       "cubes_xyz_rmse": 0.014871244318783283
     }
+  ],
+  "klone_control": [
+    {
+      "seed": 1,
+      "starts": 250,
+      "tasks": [
+        {
+          "task": 1,
+          "neither": 1,
+          "clean_only": 1,
+          "changed_only": 3,
+          "both": 5
+        },
+        {
+          "task": 2,
+          "neither": 4,
+          "clean_only": 1,
+          "changed_only": 1,
+          "both": 4
+        },
+        {
+          "task": 3,
+          "neither": 5,
+          "clean_only": 4,
+          "changed_only": 0,
+          "both": 1
+        },
+        {
+          "task": 4,
+          "neither": 9,
+          "clean_only": 0,
+          "changed_only": 1,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 7,
+          "clean_only": 2,
+          "changed_only": 1,
+          "both": 0
+        }
+      ],
+      "pose_tasks": [
+        {
+          "task": 1,
+          "neither": 3,
+          "clean_only": 1,
+          "changed_only": 1,
+          "both": 5
+        },
+        {
+          "task": 2,
+          "neither": 5,
+          "clean_only": 1,
+          "changed_only": 0,
+          "both": 4
+        },
+        {
+          "task": 3,
+          "neither": 5,
+          "clean_only": 4,
+          "changed_only": 0,
+          "both": 1
+        },
+        {
+          "task": 4,
+          "neither": 10,
+          "clean_only": 0,
+          "changed_only": 0,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 5,
+          "clean_only": 2,
+          "changed_only": 3,
+          "both": 0
+        }
+      ],
+      "repeat_checks": 10,
+      "pose_rmse": 0.042426351457834244,
+      "pose_xyz_rmse": 0.03922201320528984,
+      "arm_rmse": 0.04401344060897827,
+      "arm_xyz_rmse": 0.042085062712430954,
+      "cubes_rmse": 0.013242635875940323,
+      "cubes_xyz_rmse": 0.015263142995536327
+    },
+    {
+      "seed": 2,
+      "starts": 250,
+      "tasks": [
+        {
+          "task": 1,
+          "neither": 0,
+          "clean_only": 2,
+          "changed_only": 2,
+          "both": 6
+        },
+        {
+          "task": 2,
+          "neither": 2,
+          "clean_only": 2,
+          "changed_only": 3,
+          "both": 3
+        },
+        {
+          "task": 3,
+          "neither": 2,
+          "clean_only": 4,
+          "changed_only": 2,
+          "both": 2
+        },
+        {
+          "task": 4,
+          "neither": 10,
+          "clean_only": 0,
+          "changed_only": 0,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 5,
+          "clean_only": 3,
+          "changed_only": 1,
+          "both": 1
+        }
+      ],
+      "pose_tasks": [
+        {
+          "task": 1,
+          "neither": 1,
+          "clean_only": 2,
+          "changed_only": 1,
+          "both": 6
+        },
+        {
+          "task": 2,
+          "neither": 1,
+          "clean_only": 1,
+          "changed_only": 4,
+          "both": 4
+        },
+        {
+          "task": 3,
+          "neither": 3,
+          "clean_only": 0,
+          "changed_only": 1,
+          "both": 6
+        },
+        {
+          "task": 4,
+          "neither": 9,
+          "clean_only": 0,
+          "changed_only": 1,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 5,
+          "clean_only": 3,
+          "changed_only": 1,
+          "both": 1
+        }
+      ],
+      "repeat_checks": 10,
+      "pose_rmse": 0.03739941120147705,
+      "pose_xyz_rmse": 0.03777650371193886,
+      "arm_rmse": 0.03995369002223015,
+      "arm_xyz_rmse": 0.040808361023664474,
+      "cubes_rmse": 0.01140467170625925,
+      "cubes_xyz_rmse": 0.013019918464124203
+    },
+    {
+      "seed": 3,
+      "starts": 250,
+      "tasks": [
+        {
+          "task": 1,
+          "neither": 0,
+          "clean_only": 3,
+          "changed_only": 2,
+          "both": 5
+        },
+        {
+          "task": 2,
+          "neither": 3,
+          "clean_only": 2,
+          "changed_only": 2,
+          "both": 3
+        },
+        {
+          "task": 3,
+          "neither": 6,
+          "clean_only": 3,
+          "changed_only": 1,
+          "both": 0
+        },
+        {
+          "task": 4,
+          "neither": 10,
+          "clean_only": 0,
+          "changed_only": 0,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 6,
+          "clean_only": 3,
+          "changed_only": 1,
+          "both": 0
+        }
+      ],
+      "pose_tasks": [
+        {
+          "task": 1,
+          "neither": 0,
+          "clean_only": 4,
+          "changed_only": 2,
+          "both": 4
+        },
+        {
+          "task": 2,
+          "neither": 4,
+          "clean_only": 2,
+          "changed_only": 1,
+          "both": 3
+        },
+        {
+          "task": 3,
+          "neither": 6,
+          "clean_only": 3,
+          "changed_only": 1,
+          "both": 0
+        },
+        {
+          "task": 4,
+          "neither": 8,
+          "clean_only": 0,
+          "changed_only": 2,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 7,
+          "clean_only": 2,
+          "changed_only": 0,
+          "both": 1
+        }
+      ],
+      "repeat_checks": 10,
+      "pose_rmse": 0.04349406808614731,
+      "pose_xyz_rmse": 0.0383998304605484,
+      "arm_rmse": 0.0450127050280571,
+      "arm_xyz_rmse": 0.0402597039937973,
+      "cubes_rmse": 0.012285405769944191,
+      "cubes_xyz_rmse": 0.01347274612635374
+    },
+    {
+      "seed": 4,
+      "starts": 250,
+      "tasks": [
+        {
+          "task": 1,
+          "neither": 0,
+          "clean_only": 2,
+          "changed_only": 3,
+          "both": 5
+        },
+        {
+          "task": 2,
+          "neither": 1,
+          "clean_only": 3,
+          "changed_only": 1,
+          "both": 5
+        },
+        {
+          "task": 3,
+          "neither": 1,
+          "clean_only": 5,
+          "changed_only": 2,
+          "both": 2
+        },
+        {
+          "task": 4,
+          "neither": 9,
+          "clean_only": 1,
+          "changed_only": 0,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 5,
+          "clean_only": 2,
+          "changed_only": 2,
+          "both": 1
+        }
+      ],
+      "pose_tasks": [
+        {
+          "task": 1,
+          "neither": 0,
+          "clean_only": 2,
+          "changed_only": 3,
+          "both": 5
+        },
+        {
+          "task": 2,
+          "neither": 2,
+          "clean_only": 4,
+          "changed_only": 0,
+          "both": 4
+        },
+        {
+          "task": 3,
+          "neither": 1,
+          "clean_only": 2,
+          "changed_only": 2,
+          "both": 5
+        },
+        {
+          "task": 4,
+          "neither": 9,
+          "clean_only": 1,
+          "changed_only": 0,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 4,
+          "clean_only": 2,
+          "changed_only": 3,
+          "both": 1
+        }
+      ],
+      "repeat_checks": 10,
+      "pose_rmse": 0.04325130581855774,
+      "pose_xyz_rmse": 0.040357496589422226,
+      "arm_rmse": 0.04501424357295036,
+      "arm_xyz_rmse": 0.042084649205207825,
+      "cubes_rmse": 0.014149419963359833,
+      "cubes_xyz_rmse": 0.015503203496336937
+    },
+    {
+      "seed": 5,
+      "starts": 250,
+      "tasks": [
+        {
+          "task": 1,
+          "neither": 1,
+          "clean_only": 3,
+          "changed_only": 1,
+          "both": 5
+        },
+        {
+          "task": 2,
+          "neither": 2,
+          "clean_only": 4,
+          "changed_only": 1,
+          "both": 3
+        },
+        {
+          "task": 3,
+          "neither": 5,
+          "clean_only": 2,
+          "changed_only": 1,
+          "both": 2
+        },
+        {
+          "task": 4,
+          "neither": 9,
+          "clean_only": 1,
+          "changed_only": 0,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 6,
+          "clean_only": 2,
+          "changed_only": 1,
+          "both": 1
+        }
+      ],
+      "pose_tasks": [
+        {
+          "task": 1,
+          "neither": 2,
+          "clean_only": 3,
+          "changed_only": 0,
+          "both": 5
+        },
+        {
+          "task": 2,
+          "neither": 1,
+          "clean_only": 3,
+          "changed_only": 2,
+          "both": 4
+        },
+        {
+          "task": 3,
+          "neither": 4,
+          "clean_only": 3,
+          "changed_only": 2,
+          "both": 1
+        },
+        {
+          "task": 4,
+          "neither": 7,
+          "clean_only": 1,
+          "changed_only": 2,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 7,
+          "clean_only": 2,
+          "changed_only": 0,
+          "both": 1
+        }
+      ],
+      "repeat_checks": 10,
+      "pose_rmse": 0.04576723650097847,
+      "pose_xyz_rmse": 0.03975296765565872,
+      "arm_rmse": 0.04619492590427399,
+      "arm_xyz_rmse": 0.04114432632923126,
+      "cubes_rmse": 0.011757914908230305,
+      "cubes_xyz_rmse": 0.012587100267410278
+    },
+    {
+      "seed": 6,
+      "starts": 250,
+      "tasks": [
+        {
+          "task": 1,
+          "neither": 3,
+          "clean_only": 1,
+          "changed_only": 1,
+          "both": 5
+        },
+        {
+          "task": 2,
+          "neither": 2,
+          "clean_only": 3,
+          "changed_only": 1,
+          "both": 4
+        },
+        {
+          "task": 3,
+          "neither": 3,
+          "clean_only": 2,
+          "changed_only": 2,
+          "both": 3
+        },
+        {
+          "task": 4,
+          "neither": 10,
+          "clean_only": 0,
+          "changed_only": 0,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 7,
+          "clean_only": 1,
+          "changed_only": 0,
+          "both": 2
+        }
+      ],
+      "pose_tasks": [
+        {
+          "task": 1,
+          "neither": 2,
+          "clean_only": 1,
+          "changed_only": 2,
+          "both": 5
+        },
+        {
+          "task": 2,
+          "neither": 1,
+          "clean_only": 3,
+          "changed_only": 2,
+          "both": 4
+        },
+        {
+          "task": 3,
+          "neither": 3,
+          "clean_only": 2,
+          "changed_only": 2,
+          "both": 3
+        },
+        {
+          "task": 4,
+          "neither": 10,
+          "clean_only": 0,
+          "changed_only": 0,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 7,
+          "clean_only": 1,
+          "changed_only": 0,
+          "both": 2
+        }
+      ],
+      "repeat_checks": 10,
+      "pose_rmse": 0.04278477281332016,
+      "pose_xyz_rmse": 0.03835611790418625,
+      "arm_rmse": 0.043741241097450256,
+      "arm_xyz_rmse": 0.039870694279670715,
+      "cubes_rmse": 0.01327465195208788,
+      "cubes_xyz_rmse": 0.015336376614868641
+    },
+    {
+      "seed": 7,
+      "starts": 250,
+      "tasks": [
+        {
+          "task": 1,
+          "neither": 3,
+          "clean_only": 1,
+          "changed_only": 2,
+          "both": 4
+        },
+        {
+          "task": 2,
+          "neither": 4,
+          "clean_only": 1,
+          "changed_only": 1,
+          "both": 4
+        },
+        {
+          "task": 3,
+          "neither": 8,
+          "clean_only": 1,
+          "changed_only": 1,
+          "both": 0
+        },
+        {
+          "task": 4,
+          "neither": 9,
+          "clean_only": 0,
+          "changed_only": 1,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 5,
+          "clean_only": 2,
+          "changed_only": 2,
+          "both": 1
+        }
+      ],
+      "pose_tasks": [
+        {
+          "task": 1,
+          "neither": 4,
+          "clean_only": 1,
+          "changed_only": 1,
+          "both": 4
+        },
+        {
+          "task": 2,
+          "neither": 4,
+          "clean_only": 2,
+          "changed_only": 1,
+          "both": 3
+        },
+        {
+          "task": 3,
+          "neither": 9,
+          "clean_only": 1,
+          "changed_only": 0,
+          "both": 0
+        },
+        {
+          "task": 4,
+          "neither": 10,
+          "clean_only": 0,
+          "changed_only": 0,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 5,
+          "clean_only": 1,
+          "changed_only": 2,
+          "both": 2
+        }
+      ],
+      "repeat_checks": 10,
+      "pose_rmse": 0.04754043370485306,
+      "pose_xyz_rmse": 0.04526498541235924,
+      "arm_rmse": 0.048203203827142715,
+      "arm_xyz_rmse": 0.04692266508936882,
+      "cubes_rmse": 0.013093467801809311,
+      "cubes_xyz_rmse": 0.014716551639139652
+    },
+    {
+      "seed": 8,
+      "starts": 250,
+      "tasks": [
+        {
+          "task": 1,
+          "neither": 0,
+          "clean_only": 3,
+          "changed_only": 1,
+          "both": 6
+        },
+        {
+          "task": 2,
+          "neither": 3,
+          "clean_only": 1,
+          "changed_only": 2,
+          "both": 4
+        },
+        {
+          "task": 3,
+          "neither": 2,
+          "clean_only": 1,
+          "changed_only": 3,
+          "both": 4
+        },
+        {
+          "task": 4,
+          "neither": 10,
+          "clean_only": 0,
+          "changed_only": 0,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 8,
+          "clean_only": 1,
+          "changed_only": 0,
+          "both": 1
+        }
+      ],
+      "pose_tasks": [
+        {
+          "task": 1,
+          "neither": 1,
+          "clean_only": 3,
+          "changed_only": 0,
+          "both": 6
+        },
+        {
+          "task": 2,
+          "neither": 2,
+          "clean_only": 1,
+          "changed_only": 3,
+          "both": 4
+        },
+        {
+          "task": 3,
+          "neither": 3,
+          "clean_only": 0,
+          "changed_only": 2,
+          "both": 5
+        },
+        {
+          "task": 4,
+          "neither": 8,
+          "clean_only": 0,
+          "changed_only": 2,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 8,
+          "clean_only": 1,
+          "changed_only": 0,
+          "both": 1
+        }
+      ],
+      "repeat_checks": 10,
+      "pose_rmse": 0.03473532199859619,
+      "pose_xyz_rmse": 0.0353158600628376,
+      "arm_rmse": 0.035995714366436005,
+      "arm_xyz_rmse": 0.037467602640390396,
+      "cubes_rmse": 0.013225954957306385,
+      "cubes_xyz_rmse": 0.014871244318783283
+    }
+  ],
+  "klone_arm-shuffle": [
+    {
+      "seed": 1,
+      "starts": 250,
+      "tasks": [
+        {
+          "task": 1,
+          "neither": 4,
+          "clean_only": 0,
+          "changed_only": 1,
+          "both": 5
+        },
+        {
+          "task": 2,
+          "neither": 5,
+          "clean_only": 1,
+          "changed_only": 1,
+          "both": 3
+        },
+        {
+          "task": 3,
+          "neither": 5,
+          "clean_only": 1,
+          "changed_only": 1,
+          "both": 3
+        },
+        {
+          "task": 4,
+          "neither": 10,
+          "clean_only": 0,
+          "changed_only": 0,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 9,
+          "clean_only": 0,
+          "changed_only": 0,
+          "both": 1
+        }
+      ],
+      "pose_tasks": [
+        {
+          "task": 1,
+          "neither": 5,
+          "clean_only": 0,
+          "changed_only": 0,
+          "both": 5
+        },
+        {
+          "task": 2,
+          "neither": 6,
+          "clean_only": 0,
+          "changed_only": 0,
+          "both": 4
+        },
+        {
+          "task": 3,
+          "neither": 5,
+          "clean_only": 0,
+          "changed_only": 1,
+          "both": 4
+        },
+        {
+          "task": 4,
+          "neither": 10,
+          "clean_only": 0,
+          "changed_only": 0,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 8,
+          "clean_only": 0,
+          "changed_only": 1,
+          "both": 1
+        }
+      ],
+      "repeat_checks": 10,
+      "pose_rmse": 0.011874062940478325,
+      "pose_xyz_rmse": 0.012450309470295906,
+      "arm_rmse": 0.01597408391535282,
+      "arm_xyz_rmse": 0.017285967245697975,
+      "cubes_rmse": 0.012146847322583199,
+      "cubes_xyz_rmse": 0.013974045403301716
+    },
+    {
+      "seed": 2,
+      "starts": 250,
+      "tasks": [
+        {
+          "task": 1,
+          "neither": 4,
+          "clean_only": 0,
+          "changed_only": 1,
+          "both": 5
+        },
+        {
+          "task": 2,
+          "neither": 2,
+          "clean_only": 1,
+          "changed_only": 1,
+          "both": 6
+        },
+        {
+          "task": 3,
+          "neither": 6,
+          "clean_only": 2,
+          "changed_only": 0,
+          "both": 2
+        },
+        {
+          "task": 4,
+          "neither": 10,
+          "clean_only": 0,
+          "changed_only": 0,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 5,
+          "clean_only": 1,
+          "changed_only": 3,
+          "both": 1
+        }
+      ],
+      "pose_tasks": [
+        {
+          "task": 1,
+          "neither": 4,
+          "clean_only": 0,
+          "changed_only": 1,
+          "both": 5
+        },
+        {
+          "task": 2,
+          "neither": 2,
+          "clean_only": 1,
+          "changed_only": 1,
+          "both": 6
+        },
+        {
+          "task": 3,
+          "neither": 3,
+          "clean_only": 3,
+          "changed_only": 3,
+          "both": 1
+        },
+        {
+          "task": 4,
+          "neither": 10,
+          "clean_only": 0,
+          "changed_only": 0,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 7,
+          "clean_only": 1,
+          "changed_only": 1,
+          "both": 1
+        }
+      ],
+      "repeat_checks": 10,
+      "pose_rmse": 0.01491596270352602,
+      "pose_xyz_rmse": 0.015682272613048553,
+      "arm_rmse": 0.018929114565253258,
+      "arm_xyz_rmse": 0.020042553544044495,
+      "cubes_rmse": 0.013573594391345978,
+      "cubes_xyz_rmse": 0.015589258633553982
+    },
+    {
+      "seed": 3,
+      "starts": 250,
+      "tasks": [
+        {
+          "task": 1,
+          "neither": 5,
+          "clean_only": 2,
+          "changed_only": 1,
+          "both": 2
+        },
+        {
+          "task": 2,
+          "neither": 8,
+          "clean_only": 0,
+          "changed_only": 1,
+          "both": 1
+        },
+        {
+          "task": 3,
+          "neither": 5,
+          "clean_only": 2,
+          "changed_only": 2,
+          "both": 1
+        },
+        {
+          "task": 4,
+          "neither": 9,
+          "clean_only": 1,
+          "changed_only": 0,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 8,
+          "clean_only": 1,
+          "changed_only": 0,
+          "both": 1
+        }
+      ],
+      "pose_tasks": [
+        {
+          "task": 1,
+          "neither": 6,
+          "clean_only": 2,
+          "changed_only": 0,
+          "both": 2
+        },
+        {
+          "task": 2,
+          "neither": 8,
+          "clean_only": 0,
+          "changed_only": 1,
+          "both": 1
+        },
+        {
+          "task": 3,
+          "neither": 6,
+          "clean_only": 3,
+          "changed_only": 1,
+          "both": 0
+        },
+        {
+          "task": 4,
+          "neither": 9,
+          "clean_only": 1,
+          "changed_only": 0,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 6,
+          "clean_only": 2,
+          "changed_only": 2,
+          "both": 0
+        }
+      ],
+      "repeat_checks": 10,
+      "pose_rmse": 0.012992915697395802,
+      "pose_xyz_rmse": 0.013397343456745148,
+      "arm_rmse": 0.016228552907705307,
+      "arm_xyz_rmse": 0.01709340326488018,
+      "cubes_rmse": 0.010594509541988373,
+      "cubes_xyz_rmse": 0.011763115413486958
+    },
+    {
+      "seed": 4,
+      "starts": 250,
+      "tasks": [
+        {
+          "task": 1,
+          "neither": 2,
+          "clean_only": 0,
+          "changed_only": 0,
+          "both": 8
+        },
+        {
+          "task": 2,
+          "neither": 3,
+          "clean_only": 2,
+          "changed_only": 1,
+          "both": 4
+        },
+        {
+          "task": 3,
+          "neither": 4,
+          "clean_only": 2,
+          "changed_only": 1,
+          "both": 3
+        },
+        {
+          "task": 4,
+          "neither": 8,
+          "clean_only": 0,
+          "changed_only": 2,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 10,
+          "clean_only": 0,
+          "changed_only": 0,
+          "both": 0
+        }
+      ],
+      "pose_tasks": [
+        {
+          "task": 1,
+          "neither": 0,
+          "clean_only": 0,
+          "changed_only": 2,
+          "both": 8
+        },
+        {
+          "task": 2,
+          "neither": 2,
+          "clean_only": 2,
+          "changed_only": 2,
+          "both": 4
+        },
+        {
+          "task": 3,
+          "neither": 4,
+          "clean_only": 2,
+          "changed_only": 1,
+          "both": 3
+        },
+        {
+          "task": 4,
+          "neither": 10,
+          "clean_only": 0,
+          "changed_only": 0,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 9,
+          "clean_only": 0,
+          "changed_only": 1,
+          "both": 0
+        }
+      ],
+      "repeat_checks": 10,
+      "pose_rmse": 0.013619168661534786,
+      "pose_xyz_rmse": 0.0142801059409976,
+      "arm_rmse": 0.01651463843882084,
+      "arm_xyz_rmse": 0.017473451793193817,
+      "cubes_rmse": 0.012227088212966919,
+      "cubes_xyz_rmse": 0.013715507462620735
+    },
+    {
+      "seed": 5,
+      "starts": 250,
+      "tasks": [
+        {
+          "task": 1,
+          "neither": 1,
+          "clean_only": 2,
+          "changed_only": 1,
+          "both": 6
+        },
+        {
+          "task": 2,
+          "neither": 4,
+          "clean_only": 2,
+          "changed_only": 0,
+          "both": 4
+        },
+        {
+          "task": 3,
+          "neither": 5,
+          "clean_only": 1,
+          "changed_only": 3,
+          "both": 1
+        },
+        {
+          "task": 4,
+          "neither": 8,
+          "clean_only": 1,
+          "changed_only": 1,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 6,
+          "clean_only": 3,
+          "changed_only": 1,
+          "both": 0
+        }
+      ],
+      "pose_tasks": [
+        {
+          "task": 1,
+          "neither": 1,
+          "clean_only": 1,
+          "changed_only": 1,
+          "both": 7
+        },
+        {
+          "task": 2,
+          "neither": 3,
+          "clean_only": 4,
+          "changed_only": 1,
+          "both": 2
+        },
+        {
+          "task": 3,
+          "neither": 5,
+          "clean_only": 1,
+          "changed_only": 3,
+          "both": 1
+        },
+        {
+          "task": 4,
+          "neither": 9,
+          "clean_only": 1,
+          "changed_only": 0,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 7,
+          "clean_only": 0,
+          "changed_only": 0,
+          "both": 3
+        }
+      ],
+      "repeat_checks": 10,
+      "pose_rmse": 0.014127859845757484,
+      "pose_xyz_rmse": 0.01590023748576641,
+      "arm_rmse": 0.018329773098230362,
+      "arm_xyz_rmse": 0.020359400659799576,
+      "cubes_rmse": 0.01402460876852274,
+      "cubes_xyz_rmse": 0.01632748357951641
+    },
+    {
+      "seed": 6,
+      "starts": 250,
+      "tasks": [
+        {
+          "task": 1,
+          "neither": 4,
+          "clean_only": 1,
+          "changed_only": 1,
+          "both": 4
+        },
+        {
+          "task": 2,
+          "neither": 5,
+          "clean_only": 1,
+          "changed_only": 3,
+          "both": 1
+        },
+        {
+          "task": 3,
+          "neither": 4,
+          "clean_only": 2,
+          "changed_only": 4,
+          "both": 0
+        },
+        {
+          "task": 4,
+          "neither": 10,
+          "clean_only": 0,
+          "changed_only": 0,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 6,
+          "clean_only": 3,
+          "changed_only": 0,
+          "both": 1
+        }
+      ],
+      "pose_tasks": [
+        {
+          "task": 1,
+          "neither": 5,
+          "clean_only": 0,
+          "changed_only": 0,
+          "both": 5
+        },
+        {
+          "task": 2,
+          "neither": 8,
+          "clean_only": 0,
+          "changed_only": 0,
+          "both": 2
+        },
+        {
+          "task": 3,
+          "neither": 6,
+          "clean_only": 2,
+          "changed_only": 2,
+          "both": 0
+        },
+        {
+          "task": 4,
+          "neither": 10,
+          "clean_only": 0,
+          "changed_only": 0,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 5,
+          "clean_only": 2,
+          "changed_only": 1,
+          "both": 2
+        }
+      ],
+      "repeat_checks": 10,
+      "pose_rmse": 0.012078947387635708,
+      "pose_xyz_rmse": 0.012655507773160934,
+      "arm_rmse": 0.016177188605070114,
+      "arm_xyz_rmse": 0.016531772911548615,
+      "cubes_rmse": 0.011409596540033817,
+      "cubes_xyz_rmse": 0.012376099824905396
+    },
+    {
+      "seed": 7,
+      "starts": 250,
+      "tasks": [
+        {
+          "task": 1,
+          "neither": 0,
+          "clean_only": 1,
+          "changed_only": 1,
+          "both": 8
+        },
+        {
+          "task": 2,
+          "neither": 5,
+          "clean_only": 3,
+          "changed_only": 1,
+          "both": 1
+        },
+        {
+          "task": 3,
+          "neither": 6,
+          "clean_only": 2,
+          "changed_only": 2,
+          "both": 0
+        },
+        {
+          "task": 4,
+          "neither": 8,
+          "clean_only": 1,
+          "changed_only": 1,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 8,
+          "clean_only": 1,
+          "changed_only": 1,
+          "both": 0
+        }
+      ],
+      "pose_tasks": [
+        {
+          "task": 1,
+          "neither": 0,
+          "clean_only": 0,
+          "changed_only": 1,
+          "both": 9
+        },
+        {
+          "task": 2,
+          "neither": 5,
+          "clean_only": 3,
+          "changed_only": 1,
+          "both": 1
+        },
+        {
+          "task": 3,
+          "neither": 8,
+          "clean_only": 1,
+          "changed_only": 0,
+          "both": 1
+        },
+        {
+          "task": 4,
+          "neither": 8,
+          "clean_only": 1,
+          "changed_only": 1,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 8,
+          "clean_only": 0,
+          "changed_only": 1,
+          "both": 1
+        }
+      ],
+      "repeat_checks": 10,
+      "pose_rmse": 0.013121793046593666,
+      "pose_xyz_rmse": 0.014310462400317192,
+      "arm_rmse": 0.016982924193143845,
+      "arm_xyz_rmse": 0.018410349264740944,
+      "cubes_rmse": 0.012447805143892765,
+      "cubes_xyz_rmse": 0.014385760761797428
+    },
+    {
+      "seed": 8,
+      "starts": 250,
+      "tasks": [
+        {
+          "task": 1,
+          "neither": 1,
+          "clean_only": 4,
+          "changed_only": 0,
+          "both": 5
+        },
+        {
+          "task": 2,
+          "neither": 5,
+          "clean_only": 3,
+          "changed_only": 1,
+          "both": 1
+        },
+        {
+          "task": 3,
+          "neither": 3,
+          "clean_only": 2,
+          "changed_only": 2,
+          "both": 3
+        },
+        {
+          "task": 4,
+          "neither": 10,
+          "clean_only": 0,
+          "changed_only": 0,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 5,
+          "clean_only": 2,
+          "changed_only": 0,
+          "both": 3
+        }
+      ],
+      "pose_tasks": [
+        {
+          "task": 1,
+          "neither": 0,
+          "clean_only": 2,
+          "changed_only": 1,
+          "both": 7
+        },
+        {
+          "task": 2,
+          "neither": 4,
+          "clean_only": 2,
+          "changed_only": 2,
+          "both": 2
+        },
+        {
+          "task": 3,
+          "neither": 5,
+          "clean_only": 0,
+          "changed_only": 0,
+          "both": 5
+        },
+        {
+          "task": 4,
+          "neither": 8,
+          "clean_only": 0,
+          "changed_only": 2,
+          "both": 0
+        },
+        {
+          "task": 5,
+          "neither": 5,
+          "clean_only": 3,
+          "changed_only": 0,
+          "both": 2
+        }
+      ],
+      "repeat_checks": 10,
+      "pose_rmse": 0.01311565563082695,
+      "pose_xyz_rmse": 0.014122088439762592,
+      "arm_rmse": 0.017768938094377518,
+      "arm_xyz_rmse": 0.01967267505824566,
+      "cubes_rmse": 0.011656301096081734,
+      "cubes_xyz_rmse": 0.013206330128014088
+    }
   ]
 }

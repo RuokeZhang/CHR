@@ -145,7 +145,7 @@ Roll out the first ten starts per task in each condition, for 400 matched scenes
 
 **Training.** Array 574667 uses seeds 1–8 and the same training and evaluation schedule as the eight controls in array 574223. Select 512 of 1,024 rows without replacement on each update, then cyclically permute their 19 goal-arm features in random order. The [patch](arm_shuffle.patch) changes only the actor input during optimization. The current observation, cube target, action, goal used by Q, value training, replay sampling and reward rule stay fixed. Evaluation uses unmodified observations and goals. There is no motion preference. The primary comparison uses the paired mean over 800k, 900k and 1M as above. Treatment and control mechanism checks use separate, identical diagnostic starts.
 
-To reproduce from the prepared Tillicum directory, substitute the new training array ID for 574667 in the last command. The initial baseline diagnostic (574657) measured only full-arm rollout changes. The expanded rerun (574679) includes the pose-only and repeated-clean checks. The treatment probe (574680) runs after its matching training task.
+To reproduce from the prepared Tillicum directory, substitute the new training array ID for 574667 in the last command. The initial baseline diagnostic (574657) measured only full-arm rollout changes. The expanded rerun (574679) includes the pose-only and repeated-clean checks. The Tillicum treatment probe (574680) was cancelled before starting because of queue delays. The commands below reproduce the Tillicum protocol. The final paired comparison ran on Klone as described below.
 
 ```bash
 sbatch -J chr-pose-only --array=1-8 -t 00:10:00 cubes.sh double arm-probe 574223 control
@@ -172,3 +172,16 @@ All eight training jobs completed successfully and saved their 1M checkpoints. A
 | Mean of last three | 40.20% | 35.08% | −5.12 | 1 / 0 / 7 |
 
 The primary paired difference was −5.12 points (95% paired t interval −8.36 to −1.87, eight seeds). The two double pick-and-place tasks accounted for 4.62 points of the 5.12-point aggregate deficit. Their respective means fell from 54.50% to 43.75% and from 46.58% to 34.25%. The intervention combined pose, velocity, gripper opening and contact. It does not isolate which feature caused the early benefit or the late deficit. The checkpoints leave the crossover time between 100k and 800k unresolved.
+
+### Paired endpoint diagnostics on Klone
+
+Array 43900511 completed all eight CPU tasks on Klone. Each ran both 1M models for one seed on the same node with the [probe](arm_probe.py), using one CPU core and the pinned CPU environment. The inputs to the script were each training checkpoint and an output JSON path. Both arms used the same 400 paired starts and each passed 80 unchanged repeats. Use `klone_control` and `klone_arm-shuffle` in the [records](results/arm_probes.json) for this comparison.
+
+| Diagnostic | Control | Actor shuffle |
+| --- | ---: | ---: |
+| Goal pose only, outcome flips | 114/400 (28.50%) | 75/400 (18.75%) |
+| All goal-arm features, outcome flips | 122/400 (30.50%) | 90/400 (22.50%) |
+| First-action RMSE, pose only | 0.04218 | 0.01323 |
+| First-action RMSE, alternate cube goals | 0.01280 | 0.01226 |
+
+The pose-only flip rate fell by 9.75 points. Clean-to-failed and failed-to-successful counts were 65 and 49 for the control, 40 and 35 for the treatment. The corresponding counts of failing in both variants were 186 and 230. Lower sensitivity can coexist with more failures. The original Tillicum control had 115 pose-only flips versus 114 on Klone. Keep the two runs separate. The primary task scores above come from the original Tillicum evaluations.
