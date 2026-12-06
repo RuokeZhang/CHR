@@ -32,3 +32,17 @@ Inspect progress with `squeue -u cutecat` and logs/cube-JOBID.log. After evaluat
 From the prepared Tillicum directory, use `sbatch --time=00:40:00 cubes.sh double screen` or `sbatch --time=00:40:00 cubes.sh triple screen`. Each job performs 100k updates, skips evaluation at step one, then runs ten episodes on each of five goals. The script records the modified entry point under the job directory. The default full schedule and upstream files remain unchanged.
 
 This mode is for throughput checks and coarse feasibility. Fifty episodes give only two percentage points of resolution. With a true 3% success probability, even independent identically distributed trials would give zero successes about 22% of the time. Do not rank Triple candidates on this score alone. Changing the evaluation schedule can also change random-number consumption. Use matched schedules within comparisons. Keep the official goals out of adaptive search and use separately defined development goals for that phase.
+
+## Independent CPU evaluation
+
+Tillicum can save GCIQL checkpoints without running any rollouts via `sbatch --time=02:00:00 cubes.sh double train-only` or the corresponding triple command. This optional schedule skips step one and all interim evaluations. The default full jobs retain the original schedule. The change can advance NumPy random state differently, so use matched schedules in an experiment.
+
+The Klone scratch working directory is `/gscratch/scrubbed/cutecat/chr-cubes`. Place the pinned original source under upstream/, and only trusted local checkpoints and their sibling flags.json under weights/. No training datasets are needed for evaluation. Set up the CPU environment once with `sbatch cpu_setup.sh`. Example from that directory for the initial Double check:
+
+```bash
+sbatch cpu_eval.sh weights/runs/572227/*/*/*/params_100000.pkl
+```
+
+The evaluator restores the model, checks the complete GCIQL config against the saved flags, and uses the upstream rollout function. Ten processes cover five tasks, two processes of 25 episodes per task. Seeds 20261206–20261215 define a new set of starts. These scores measure a fresh sample of the same policy. Do not pool them as additional independent training seeds. Use `python3 cpu_summary.py metrics/JOBID` to validate coverage and compute success. For runtime, use Slurm elapsed time including startup and model loading. Report queue and checkpoint-transfer time separately. No live training jobs are modified by this check.
+
+Triple contingency job 572390 depends on failure of 572228. It requires a 900k checkpoint and skips training if a final evaluation exists. If triggered, it restores Flax model and optimizer state and trains steps 900001 through 1000000. The saved agent does not include the host NumPy sampler state or simulator RNG, so a resumed run must be labeled and its last evaluation reported separately from an uninterrupted run. The last 100k steps may use different minibatches. The recovery job has a separate output directory.

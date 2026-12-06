@@ -1,0 +1,5 @@
+evaluation/task1_single_pnp_success,evaluation/task2_double_pnp1_success,evaluation/task3_double_pnp2_success,evaluation/task4_swap_success,evaluation/task5_stack_success,evaluation/overall_success,step
+0.0,0.0,0.0,0.0,0.0,0.0,1
+0.38,0.1,0.0,0.0,0.02,0.1,100000
+0.66,0.22,0.1,0.04,0.06,0.21600000000000003,200000
+0.5,0.42,0.32,0.08,0.06,0.276,300000

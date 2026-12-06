@@ -31,9 +31,27 @@ entry=main.py
 case "${2:-full}" in
     full) ;;
     smoke) args=(--train_steps=10 --log_interval=10 --eval_tasks=1 --eval_episodes=1 --save_interval=10) ;;
-    screen)
-        args=(--train_steps=100000 --eval_tasks=5 --eval_episodes=10 --eval_interval=100000 --save_interval=100000)
-        # Skip the expensive step-one rollout only in a job-local copy.
+    resume-final)
+        previous="$3"
+        if [[ -s "$previous/params_1000000.pkl" ]] || grep -q ',1000000$' "$previous/eval.csv"; then
+            echo 'Final evaluation already recorded.'
+            exit 0
+        fi
+        test -s "$previous/params_900000.pkl"
+        args+=(--restore_path="$previous" --restore_epoch=900000)
+        entry="$root/runs/$SLURM_JOB_ID/main.py"
+        mkdir -p "$(dirname "$entry")"
+        grep -Fq 'range(1, FLAGS.train_steps + 1)' main.py
+        sed 's/range(1, FLAGS.train_steps + 1)/range(FLAGS.restore_epoch + 1, FLAGS.train_steps + 1)/' main.py > "$entry"
+        export PYTHONPATH="$PWD:$PYTHONPATH"
+        ;;
+    screen|train-only)
+        if [[ "$2" == screen ]]; then
+            args=(--train_steps=100000 --eval_tasks=5 --eval_episodes=10 --eval_interval=100000 --save_interval=100000)
+        else
+            args=(--train_steps=1000000 --eval_interval=1000001 --save_interval=100000)
+        fi
+        # Skip the step-one evaluation in a job-local copy.
         entry="$root/runs/$SLURM_JOB_ID/main.py"
         mkdir -p "$(dirname "$entry")"
         grep -Fq 'if i == 1 or i % FLAGS.eval_interval == 0:' main.py
