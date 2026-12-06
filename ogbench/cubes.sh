@@ -24,7 +24,7 @@ dataset="cube-$cube-play-v0"
 for suffix in "" "-val"; do
     test -s "$OGBENCH_DATA_DIR/$dataset$suffix.npz"
 done
-echo "Starting $dataset on $(hostname) at $(date -Is)"
+echo "Starting $dataset on $(hostname) at $(date +%Y-%m-%dT%H:%M:%S%z)"
 "$runner" -u -c 'import jax; print(jax.devices()); assert jax.default_backend()=="gpu"'
 args=(--train_steps=1000000 --eval_episodes=50 --eval_interval=100000 --save_interval=100000)
 entry=main.py
