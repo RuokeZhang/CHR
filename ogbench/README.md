@@ -152,3 +152,9 @@ sbatch -J chr-pose-only --array=1-8 -t 00:10:00 cubes.sh double arm-probe 574223
 sbatch -t 02:30:00 --array=1-8 -J chr-arm-shuf cubes.sh double arm-shuffle
 sbatch -J chr-pose-post --dependency=aftercorr:574667 --kill-on-invalid-dep=yes --array=1-8 -t 00:10:00 cubes.sh double arm-probe 574667 arm-shuffle
 ```
+
+### Initial probe and early learning
+
+The [probe records](results/arm_probes.json) include the original baseline and its expanded rerun on the same starts. Count each scene once. The expanded baseline reproduced the original full-arm outcome counts in every seed and task. All 80 unchanged repeats matched. Altering only the target pose changed success in 115 of 400 paired starts (65 losses and 50 gains). Replacing all 19 arm features changed 126 outcomes (74 losses and 52 gains). These changes establish sensitivity, including cases where the alternate pose helped.
+
+At 100k, [shuffling](results/arm_shuffle_574667.csv) reached 27.50% versus 12.30% for the [matched controls](results/paired_574223.csv) and improved all eight seeds. The paired gain was 15.20 percentage points (95% paired t interval 10.88 to 19.52). The critic loss matched the baseline at all 160 logged seed/checkpoint pairs up to 100k. This checkpoint measures early learning only.

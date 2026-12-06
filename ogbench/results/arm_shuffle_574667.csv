@@ -1,0 +1,9 @@
+seed,arm,evaluation/task1_single_pnp_success,evaluation/task2_double_pnp1_success,evaluation/task3_double_pnp2_success,evaluation/task4_swap_success,evaluation/task5_stack_success,evaluation/overall_success,step
+1,arm-shuffle,0.56,0.26,0.06,0.04,0.14,0.21200000000000002,100000
+2,arm-shuffle,0.72,0.34,0.12,0.04,0.16,0.276,100000
+3,arm-shuffle,0.82,0.16,0.2,0.0,0.1,0.256,100000
+4,arm-shuffle,0.56,0.5,0.22,0.02,0.22,0.304,100000
+5,arm-shuffle,0.76,0.56,0.14,0.06,0.26,0.356,100000
+6,arm-shuffle,0.5,0.44,0.1,0.08,0.12,0.24800000000000005,100000
+7,arm-shuffle,0.62,0.26,0.1,0.06,0.1,0.22800000000000004,100000
+8,arm-shuffle,0.8,0.32,0.2,0.06,0.22,0.32,100000
