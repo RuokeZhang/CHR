@@ -58,8 +58,18 @@ case "${2:-full}" in
         sed 's/range(1, FLAGS.train_steps + 1)/range(FLAGS.restore_epoch + 1, FLAGS.train_steps + 1)/' main.py > "$entry"
         export PYTHONPATH="$PWD:$PYTHONPATH"
         ;;
-    screen|train-only|control|motion|candidate)
-        if [[ "$2" != train-only ]]; then
+    screen|train-only|control|motion|candidate|confirm)
+        evaluation='i % FLAGS.eval_interval == 0'
+        arm="$2"
+        if [[ "$2" == confirm ]]; then
+            [[ "$cube" == double && "$SLURM_ARRAY_TASK_ID" -lt 24 ]]
+            arms=(control 16 20)
+            arm="${arms[SLURM_ARRAY_TASK_ID % 3]}"
+            SEED=$((SLURM_ARRAY_TASK_ID / 3 + 1))
+            run_dir="$root/runs/confirm-$SLURM_ARRAY_JOB_ID/seed-$SEED/$arm"
+            export JAX_COMPILATION_CACHE_DIR="$root/search/jax-cache"
+            evaluation='i in (100000, 800000, 900000, 1000000)'
+        elif [[ "$2" != train-only ]]; then
             args=(--train_steps=100000 --eval_tasks=5 --eval_episodes=10 --eval_interval=100000 --save_interval=100000)
         else
             args=(--train_steps=1000000 --eval_interval=1000001 --save_interval=100000)
@@ -68,13 +78,20 @@ case "${2:-full}" in
         entry="$run_dir/main.py"
         mkdir -p "$(dirname "$entry")"
         grep -Fq 'if i == 1 or i % FLAGS.eval_interval == 0:' main.py
-        sed 's/if i == 1 or i % FLAGS.eval_interval == 0:/if i % FLAGS.eval_interval == 0:/' main.py > "$entry"
-        if [[ "$2" == control || "$2" == motion || "$2" == candidate ]]; then
+        sed "s/if i == 1 or i % FLAGS.eval_interval == 0:/if $evaluation:/" main.py > "$entry"
+        if [[ "$2" != train-only && "$2" != screen ]]; then
             [[ "$cube" == double ]]
-            echo "Screen arm=$2 seed=${SEED:-0}"
-            sed -i '/^            if FLAGS.eval_on_cpu:/i\            env.reset(seed=20261206)' "$entry"
-            grep -Fq 'env.reset(seed=20261206)' "$entry"
-            if [[ "$2" == motion || "$2" == candidate ]]; then
+            echo "$2 arm=$arm seed=${SEED:-0}"
+            eval_seed=20261206
+            if [[ "$2" == confirm ]]; then
+                eval_seed='1000000 + 100 * FLAGS.seed + i // 100000'
+                if [[ "$arm" != control ]]; then
+                    cp "$root/search/round-$arm/proposal.json" "$run_dir/proposal.json"
+                fi
+            fi
+            sed -i "/^            if FLAGS.eval_on_cpu:/i\\            env.reset(seed=$eval_seed)" "$entry"
+            grep -Fq "env.reset(seed=$eval_seed)" "$entry"
+            if [[ "$arm" != control ]]; then
                 cp "$root/motion_goals.py" "$(dirname "$entry")/"
                 sed -i '/^    train_dataset = dataset_class/a\    from motion_goals import prefer_motion\n    prefer_motion(train_dataset, FLAGS.seed)' "$entry"
                 grep -Fq 'prefer_motion(train_dataset, FLAGS.seed)' "$entry"
