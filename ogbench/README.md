@@ -26,3 +26,9 @@ sbatch --job-name=chr-triple cubes.sh triple
 ```
 
 Inspect progress with `squeue -u cutecat` and logs/cube-JOBID.log. After evaluation files exist, use `python3 score.py runs/57222[78]/*/*/*/eval.csv`. Keep raw data and checkpoint files on the cluster. Archive the small CSV metrics and flags separately. A single seed is a pilot and cannot establish a replicated difference.
+
+## Optional timing screen
+
+From the prepared Tillicum directory, use `sbatch --time=00:40:00 cubes.sh double screen` or `sbatch --time=00:40:00 cubes.sh triple screen`. Each job performs 100k updates, skips evaluation at step one, then runs ten episodes on each of five goals. The script records the modified entry point under the job directory. The default full schedule and upstream files remain unchanged.
+
+This mode is for throughput checks and coarse feasibility. Fifty episodes give only two percentage points of resolution. With a true 3% success probability, even independent identically distributed trials would give zero successes about 22% of the time. Do not rank Triple candidates on this score alone. Changing the evaluation schedule can also change random-number consumption. Use matched schedules within comparisons. Keep the official goals out of adaptive search and use separately defined development goals for that phase.

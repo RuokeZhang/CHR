@@ -27,9 +27,21 @@ done
 echo "Starting $dataset on $(hostname) at $(date -Is)"
 "$runner" -u -c 'import jax; print(jax.devices()); assert jax.default_backend()=="gpu"'
 args=(--train_steps=1000000 --eval_episodes=50 --eval_interval=100000 --save_interval=100000)
-if [[ "${2:-}" == smoke ]]; then
-    args=(--train_steps=10 --log_interval=10 --eval_tasks=1 --eval_episodes=1 --save_interval=10)
-fi
-"$runner" -u main.py --env_name="$dataset" --agent=agents/gciql.py --agent.alpha=1.0 \
+entry=main.py
+case "${2:-full}" in
+    full) ;;
+    smoke) args=(--train_steps=10 --log_interval=10 --eval_tasks=1 --eval_episodes=1 --save_interval=10) ;;
+    screen)
+        args=(--train_steps=100000 --eval_tasks=5 --eval_episodes=10 --eval_interval=100000 --save_interval=100000)
+        # Skip the expensive step-one rollout only in a job-local copy.
+        entry="$root/runs/$SLURM_JOB_ID/main.py"
+        mkdir -p "$(dirname "$entry")"
+        grep -Fq 'if i == 1 or i % FLAGS.eval_interval == 0:' main.py
+        sed 's/if i == 1 or i % FLAGS.eval_interval == 0:/if i % FLAGS.eval_interval == 0:/' main.py > "$entry"
+        export PYTHONPATH="$PWD:$PYTHONPATH"
+        ;;
+    *) exit 2;;
+esac
+"$runner" -u "$entry" --env_name="$dataset" --agent=agents/gciql.py --agent.alpha=1.0 \
     --seed="${SEED:-0}" --video_episodes=0 --save_dir="$root/runs/$SLURM_JOB_ID" \
     --run_group="$cube" "${args[@]}"
