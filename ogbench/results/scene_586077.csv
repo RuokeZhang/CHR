@@ -5,4 +5,5 @@ seed,arm,evaluation/task1_open_success,evaluation/task2_unlock_and_lock_success,
 10,arm-task-value,0.98,0.1,0.96,0.0,0.0,0.40800000000000003,100000
 11,arm-task-actor,1.0,0.2,0.82,0.0,0.0,0.404,100000
 11,arm-task-value,1.0,0.12,0.98,0.0,0.0,0.42000000000000004,100000
+12,arm-task-actor,0.98,0.02,0.88,0.04,0.0,0.384,100000
 12,arm-task-value,1.0,0.72,0.92,0.12,0.1,0.5720000000000001,100000
