@@ -1,0 +1,6 @@
+seed,arm,evaluation/task1_single_pnp_success,evaluation/task2_double_pnp1_success,evaluation/task3_double_pnp2_success,evaluation/task4_swap_success,evaluation/task5_stack_success,evaluation/overall_success,step
+10,arm-horizon,0.7,0.14,0.02,0.0,0.0,0.172,100000
+10,arm-matched,0.64,0.5,0.16,0.02,0.0,0.264,100000
+10,arm-shuffle,0.84,0.3,0.18,0.02,0.12,0.292,100000
+11,arm-shuffle,0.76,0.36,0.08,0.02,0.22,0.28800000000000003,100000
+12,control,0.46,0.08,0.0,0.0,0.04,0.11600000000000002,100000

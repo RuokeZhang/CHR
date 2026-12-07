@@ -1,0 +1,17 @@
+seed,arm,evaluation/task1_single_pnp_success,evaluation/task2_triple_pnp_success,evaluation/task3_pnp_from_stack_success,evaluation/task4_cycle_success,evaluation/task5_stack_success,evaluation/overall_success,step
+10,arm-warmup,0.06,0.0,0.0,0.0,0.0,0.012,100000
+10,control,0.0,0.0,0.0,0.0,0.0,0.0,100000
+11,arm-warmup,0.08,0.0,0.0,0.0,0.0,0.016,100000
+11,control,0.02,0.0,0.0,0.0,0.0,0.004,100000
+12,arm-warmup,0.02,0.0,0.0,0.0,0.0,0.004,100000
+12,control,0.0,0.0,0.0,0.0,0.0,0.0,100000
+13,arm-warmup,0.12,0.0,0.0,0.0,0.0,0.024,100000
+13,control,0.0,0.0,0.0,0.0,0.0,0.0,100000
+14,arm-warmup,0.0,0.0,0.0,0.0,0.0,0.0,100000
+14,control,0.0,0.0,0.0,0.0,0.0,0.0,100000
+15,arm-warmup,0.04,0.0,0.0,0.0,0.0,0.008,100000
+15,control,0.02,0.0,0.0,0.0,0.0,0.004,100000
+16,arm-warmup,0.06,0.0,0.0,0.0,0.0,0.012,100000
+16,control,0.0,0.0,0.0,0.0,0.0,0.0,100000
+9,arm-warmup,0.02,0.0,0.0,0.0,0.0,0.004,100000
+9,control,0.02,0.0,0.0,0.0,0.0,0.004,100000
