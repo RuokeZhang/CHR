@@ -10,6 +10,18 @@ Two additional shared Tillicum runs motivate the network comparison. Array 58193
 
 On Cube Triple, warmup reached 6.48% against 2.65% for uniform. Single pick-and-place accounted for 210 of the 230 extra successes. The remaining four tasks together had 35 successes against 15 in 4,800 rollouts per condition. Report those tasks separately before drawing conclusions about multi-object planning.
 
+## Behavioral check
+
+In the [Klone pose intervention](results/arm_probes.json), the same policy starts twice from an identical state with identical target cube positions. Only the arm pose in the goal input changes. These are development seeds 1–8, with 50 starts per seed, and the treatment is persistent 50% shuffling. Keep this sample separate from the warmup evaluation.
+
+| Outcomes on paired starts | Uniform | Persistent shuffle | Paired difference in percentage points (95% t interval) |
+| --- | ---: | ---: | ---: |
+| Both succeed | 100/400 | 95/400 | −1.25 [−7.31, +4.81] |
+| Outcome changes | 114/400 | 75/400 | −9.75 [−15.97, −3.53] |
+| Both fail | 186/400 | 230/400 | +11.00 [+2.76, +19.24] |
+
+Each interval uses eight paired seed differences and is unadjusted. Outcome changes fell by 39, while paired failures increased by 44 and paired successes fell by five. The lower flip rate provides no evidence of more starts succeeding under both inputs. Report all three outcomes when probing the new policies. Keep separate counts for arm pose changes and cube orientation changes.
+
 ## Design
 
 Use the state-based play datasets and the [pinned OGBench implementation](https://github.com/seohongpark/ogbench/tree/6eda27402c69681cfe584cc9f3a3fe2a24ec9163/impls). Keep the full current observation, reward, loss, goal indices and input widths fixed. The default actor uses DDPG+BC. XYZ preserves each cube's three position entries and zeroes the arm and orientation entries. The policy receives the same transformation at training and evaluation. The value intervention covers V, Q, target Q and the Q call used to update the policy.
