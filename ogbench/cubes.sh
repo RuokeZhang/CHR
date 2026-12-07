@@ -138,13 +138,30 @@ case "${2:-full}" in
                     fi
                     sed -i '/^    agent_class = agents/c\    from gciql_arm import GCIQLAgent as agent_class' "$entry"
                     grep -Fq 'from gciql_arm import GCIQLAgent as agent_class' "$entry"
+                elif [[ "$arm" == oraclerep ]]; then
+                    # Upstream impls sample goals from full observations; use the oracle goals for GCDataset.
+                    sed -e "0,/= self.get_observations(value_goal_idxs)$/s//= self.dataset['oracle_reps'][value_goal_idxs]/" \
+                        -e "0,/= self.get_observations(actor_goal_idxs)$/s//= self.dataset['oracle_reps'][actor_goal_idxs]/" \
+                        utils/datasets.py > "$run_dir/oracle_dataset.py"
+                    [[ "$(grep -Fc "self.dataset['oracle_reps']" "$run_dir/oracle_dataset.py")" -eq 2 ]]
+                    sed -i 's/^from utils.datasets import /from oracle_dataset import /' "$entry"
+                    grep -Fq 'from oracle_dataset import ' "$entry"
+                    # GCIQL sizes its goal inputs from an observation; oracle goals hold each cube's xyz.
+                    oracle_goal_dim=9
+                    if [[ "$cube" == double ]]; then
+                        oracle_goal_dim=6
+                    fi
+                    sed "s/^        ex_goals = ex_observations$/        ex_goals = ex_observations[..., :$oracle_goal_dim]/" agents/gciql.py > "$run_dir/gciql_oracle.py"
+                    grep -Fq "ex_goals = ex_observations[..., :$oracle_goal_dim]" "$run_dir/gciql_oracle.py"
+                    sed -i '/^    agent_class = agents/c\    from gciql_oracle import GCIQLAgent as agent_class' "$entry"
+                    grep -Fq 'from gciql_oracle import GCIQLAgent as agent_class' "$entry"
                 elif [[ "$arm" != control ]]; then
                     cp "$root/search/round-$arm/proposal.json" "$run_dir/proposal.json"
                 fi
             fi
             sed -i "/^            if FLAGS.eval_on_cpu:/i\\            env.reset(seed=$eval_seed)" "$entry"
             grep -Fq "env.reset(seed=$eval_seed)" "$entry"
-            if [[ "$arm" != control && "$arm" != arm-* ]]; then
+            if [[ "$arm" != control && "$arm" != arm-* && "$arm" != oraclerep ]]; then
                 cp "$root/motion_goals.py" "$(dirname "$entry")/"
                 sed -i '/^    train_dataset = dataset_class/a\    from motion_goals import prefer_motion\n    prefer_motion(train_dataset, FLAGS.seed)' "$entry"
                 grep -Fq 'prefer_motion(train_dataset, FLAGS.seed)' "$entry"
@@ -154,6 +171,10 @@ case "${2:-full}" in
         ;;
     *) exit 2;;
 esac
+# The oraclerep arm uses OGBench's cube-positions-only goal for every network, from the same data.
+if [[ "${arm:-}" == oraclerep ]]; then
+    dataset="cube-$cube-play-oraclerep-v0"
+fi
 "$runner" -u "$entry" --env_name="$dataset" --agent=agents/gciql.py --agent.alpha="$alpha" --agent.expectile="$expectile" \
     --seed="${SEED:-0}" --video_episodes=0 --save_dir="$run_dir" \
     --run_group="$cube" "${args[@]}"

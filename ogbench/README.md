@@ -370,3 +370,37 @@ export OG_PYTHON=/gpfs/projects/stf/cutecat/cooking/env/bin/python3
 sbatch --export=ALL,OG_PYTHON="$OG_PYTHON",ARM_CONDITIONS=arm-drop --array=0 --qos=debug -t 00:08:00 -J chr-drop-smoke cubes.sh double arm-confirm smoke
 sbatch --export=ALL,OG_PYTHON="$OG_PYTHON",ARM_CONDITIONS=arm-drop --array=0-7 -t 03:00:00 -J chr-arm-drop cubes.sh double arm-confirm
 ```
+
+All eight arm-drop jobs completed in 1h19m–1h23m with saved 1M checkpoints. Their [evaluation records](results/arm_drop_581930.csv) pair by seed with the merged Double records above (original array with the five full retries substituted).
+
+| Condition | 100k | Primary (800k–1M) | Minus uniform, pp (95% CI) | Wins |
+| --- | ---: | ---: | ---: | ---: |
+| Uniform GCIQL | 11.80% | 39.88% | — | — |
+| Arm-drop | 35.25% | 38.35% | −1.53 [−6.85, +3.79] | 3 / 8 |
+| Count-matched random | 22.40% | 44.55% | +4.67 [+1.89, +7.44] | 7 / 8 |
+| Arm warmup | 32.65% | 43.87% | +3.98 [+1.15, +6.82] | 7 / 8 |
+
+Hiding the goal arm from the actor gave the fastest early learning but stopped improving: 37.95%, 38.30% and 38.80% at 800k, 900k and 1M. Count-matched exceeded arm-drop by +6.20 pp [+0.03, +12.37] (7 wins) and warmup by +5.52 pp [+0.11, +10.93] (6 wins). The late gain therefore does not come from ignoring the goal arm; the randomized conditions keep arm information available to part of each batch. Arm-drop's largest primary-metric deficit was on the second double pick-and-place task (39.2% versus 48.1% for uniform). The intervals are unadjusted and arm-drop was added after the other conditions had been seen.
+
+### Oracle goal representation on Double
+
+The `oraclerep` arm trains and evaluates uniform GCIQL on `cube-double-play-oraclerep-v0`: the same data, with the goal for actor, critic and value reduced to the cube positions by OGBench. It answers whether the benchmark's own object-only goal already gives the randomized conditions' gain. Seeds 9–16 pair with the arrays above. The bundled `impls` load the oracle goals into the dataset but still sample goals from full observations, and GCIQL sizes its goal inputs from an observation. The launcher therefore writes job-local copies of `utils/datasets.py`, taking `GCDataset` value and actor goals from `oracle_reps`, and of `agents/gciql.py`, sizing the example goal to three coordinates per cube. Smokes 582496 and 582515 failed on these two shape mismatches before training. Their dependent arrays were cancelled. Smoke 582532 completed ten updates and one evaluation episode on `cube-double-play-oraclerep-v0`, and array 582533 trains the eight seeds.
+
+```bash
+cd /gpfs/projects/stf/cutecat/chr/ogbench/oraclerep-v1
+export OG_PYTHON=/gpfs/projects/stf/cutecat/cooking/env/bin/python3
+sbatch --export=ALL,OG_PYTHON="$OG_PYTHON",ARM_CONDITIONS=oraclerep --array=0 --qos=debug -t 00:08:00 -J chr-orc-smoke cubes.sh double arm-confirm smoke
+sbatch --export=ALL,OG_PYTHON="$OG_PYTHON",ARM_CONDITIONS=oraclerep --array=0-7 --dependency=afterok:<smoke id> --kill-on-invalid-dep=yes -t 03:00:00 -J chr-oraclerep cubes.sh double arm-confirm
+```
+
+All eight oraclerep jobs completed in 1h09m–1h19m with saved 1M checkpoints. The [evaluation records](results/oraclerep_582533.csv) pair by seed with the other Double arrays.
+
+| Condition | 100k | 800k | 900k | 1M | Primary (800k–1M) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Uniform GCIQL | 11.80% | 38.15% | 40.35% | 41.15% | 39.88% |
+| Arm-drop | 35.25% | 37.95% | 38.30% | 38.80% | 38.35% |
+| Count-matched random | 22.40% | 44.80% | 43.25% | 45.60% | 44.55% |
+| Arm warmup | 32.65% | 43.40% | 43.00% | 45.20% | 43.87% |
+| Oraclerep | 57.95% | 62.40% | 62.90% | 63.70% | 63.00% |
+
+Oraclerep exceeded uniform GCIQL by +23.12 pp [+18.76, +27.47], count-matched by +18.45 pp [+15.02, +21.88] and warmup by +19.13 pp [+16.09, +22.18], winning all eight seeds in each comparison. It led on every task, including the second double pick-and-place (85.0% versus 48.1% for uniform) and stack (47.9% versus 26.2%). Randomizing goal-arm features closed about a fifth of the gap between uniform GCIQL and the oracle goal. Both need the same prior knowledge of which goal features describe the arm, so the randomized conditions are not competitive with this benchmark option. The arm-randomization line ends here. [GOAL_CONTROLS.md](GOAL_CONTROLS.md) follows up on which network needs the full goal.
