@@ -237,3 +237,20 @@ The fixed-width joint mask on Triple completed all four seeds. Each score is the
 The joint mask improved every seed over full goals. Its gain extends to multi-object tasks, although cycle and stack remain difficult. The 20% uniform shuffle scored 6.23%, within 0.40 points of warmup. The experiment gives little reason to privilege the early schedule. These comparisons use a hand-specified goal representation.
 
 The eight-seed baseline means and between-seed standard deviations are 28.37% ± 2.00 points for [Puzzle](results/puzzle_4x4_585248.csv) and 51.37% ± 3.88 for [Scene](results/scene_585250.csv). Restrict the transfer comparisons to their four matched seeds.
+
+## Final paired transfer results
+
+All 24 transfer jobs finished on 7 December 2026 with exit code zero, four evaluations per run and a saved 1M checkpoint. The table compares the same four training seeds (9–12) in every column. Each entry averages the 800k, 900k and 1M checkpoints within seed before averaging over seeds. Each checkpoint has 50 episodes per task across five tasks. The last column gives unadjusted paired 95% Student t intervals with three degrees of freedom. These exploratory intervals do not account for prior development on the same seeds or multiple comparisons.
+
+| Environment | Full goals | Actor only | Q and V only | Both | Q and V minus actor, pp (95% interval) | Wins |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Double](results/double_585075.csv) | 38.37% | 52.00% | 62.43% | 62.40% | +10.43 [3.72, 17.15] | 4/4 |
+| [Triple](results/triple_586073.csv) | 3.40% | 13.40% | 35.53% | 47.00% | +22.13 [15.45, 28.82] | 4/4 |
+| [Puzzle 4×4](results/puzzle_4x4_586075.csv) | 27.87% | 30.00% | 30.70% | Unmeasured | +0.70 [−6.52, 7.92] | 2/4 |
+| [Scene](results/scene_586077.csv) | 51.67% | 54.57% | 58.87% | Unmeasured | +4.30 [2.42, 6.18] | 4/4 |
+
+Control sources are [Double](results/arm_confirm_575186.csv) with [retries](results/double_580914.csv), [Triple](results/triple_580921.csv), [Puzzle](results/puzzle_4x4_585248.csv) and [Scene](results/scene_585250.csv). The [joint Triple condition](results/triple_585077.csv) used the same evaluation seeds. In all 2,400 matched training log rows across the 12 new actor-only runs, the logged critic and value losses matched their controls exactly.
+
+Filtering the value inputs gave a larger gain than filtering the policy inputs on both Cube tasks and Scene. On Triple, filtering the actor as well added 11.47 points over value-only (paired interval 3.45 to 19.48), including a 26.33-point gain on picking from a stack. The same overall contrast was −0.03 points on Double (−3.82 to 3.76). The point estimates suggest that the benefit of changing both inputs depends on the task. Puzzle showed no clear ordering of the single-path interventions. On Scene, value-only led on the first three tasks, while actor-only led on putting the cube in the drawer and on hard rearrangement.
+
+These results concern a known success predicate in state-based GCIQL. They do not separate Q from V or establish that learned goal selection would work. A follow-up should check joint masking on Puzzle and Scene, replicate the primary contrasts on fresh seeds, and test whether the effect survives a change of learner.
