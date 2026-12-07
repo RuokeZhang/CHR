@@ -67,10 +67,10 @@ case "${2:-full}" in
         sed 's/range(1, FLAGS.train_steps + 1)/range(FLAGS.restore_epoch + 1, FLAGS.train_steps + 1)/' main.py > "$entry"
         export PYTHONPATH="$PWD:$PYTHONPATH"
         ;;
-    screen|train-only|control|motion|candidate|confirm|arm-shuffle)
+    screen|train-only|control|motion|candidate|confirm|arm-shuffle|arm-warmup|arm-horizon|arm-matched)
         evaluation='i % FLAGS.eval_interval == 0'
         arm="$2"
-        if [[ "$2" == confirm || "$2" == arm-shuffle ]]; then
+        if [[ "$2" == confirm || "$2" == arm-* ]]; then
             [[ "$cube" == double ]]
             if [[ "$2" == confirm ]]; then
                 [[ "$SLURM_ARRAY_TASK_ID" -lt 24 ]]
@@ -97,10 +97,18 @@ case "${2:-full}" in
             [[ "$cube" == double ]]
             echo "$2 arm=$arm seed=${SEED:-0}"
             eval_seed=20261206
-            if [[ "$2" == confirm || "$2" == arm-shuffle ]]; then
+            if [[ "$2" == confirm || "$2" == arm-* ]]; then
                 eval_seed='1000000 + 100 * FLAGS.seed + i // 100000'
-                if [[ "$arm" == arm-shuffle ]]; then
+                if [[ "$arm" == arm-* ]]; then
                     patch -s -o "$run_dir/gciql_arm.py" agents/gciql.py < "$root/arm_shuffle.patch"
+                    sed -i "s/^ARM_MODE = .*/ARM_MODE = '$arm'/" "$run_dir/gciql_arm.py"
+                    grep -Fq "ARM_MODE = '$arm'" "$run_dir/gciql_arm.py"
+                    if [[ "$arm" == arm-horizon || "$arm" == arm-matched ]]; then
+                        sed '/^        batch.* = self.get_observations(actor_goal_idxs)$/a\        batch["actor_horizon"] = actor_goal_idxs - idxs' utils/datasets.py > "$run_dir/arm_dataset.py"
+                        grep -Fq 'actor_goal_idxs - idxs' "$run_dir/arm_dataset.py"
+                        sed -i 's/^from utils.datasets import /from arm_dataset import /' "$entry"
+                        grep -Fq 'from arm_dataset import ' "$entry"
+                    fi
                     sed -i '/^    agent_class = agents/c\    from gciql_arm import GCIQLAgent as agent_class' "$entry"
                     grep -Fq 'from gciql_arm import GCIQLAgent as agent_class' "$entry"
                 elif [[ "$arm" != control ]]; then
@@ -109,7 +117,7 @@ case "${2:-full}" in
             fi
             sed -i "/^            if FLAGS.eval_on_cpu:/i\\            env.reset(seed=$eval_seed)" "$entry"
             grep -Fq "env.reset(seed=$eval_seed)" "$entry"
-            if [[ "$arm" != control && "$arm" != arm-shuffle ]]; then
+            if [[ "$arm" != control && "$arm" != arm-* ]]; then
                 cp "$root/motion_goals.py" "$(dirname "$entry")/"
                 sed -i '/^    train_dataset = dataset_class/a\    from motion_goals import prefer_motion\n    prefer_motion(train_dataset, FLAGS.seed)' "$entry"
                 grep -Fq 'prefer_motion(train_dataset, FLAGS.seed)' "$entry"

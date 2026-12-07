@@ -1,11 +1,22 @@
 --- agents/gciql.py
 +++ gciql_arm.py
-@@ -96 +96,7 @@
+@@ -11,0 +12,2 @@
++
++ARM_MODE = 'arm-shuffle'
+@@ -96 +98,15 @@
 -            dist = self.network.select('actor')(batch['observations'], batch['actor_goals'], params=grad_params)
 +            actor_goals = batch['actor_goals']
 +            if grad_params is not None:
 +                # Shuffle goal-arm features among half the rows. Q still uses each clean goal.
 +                selected = jax.random.permutation(rng, actor_goals.shape[0])[: actor_goals.shape[0] // 2]
 +                donors = jnp.roll(selected, 1)
-+                actor_goals = actor_goals.at[selected, :19].set(actor_goals[donors, :19])
++                shuffled = actor_goals.at[selected, :19].set(actor_goals[donors, :19])
++                if ARM_MODE == 'arm-warmup':
++                    shuffled = jnp.where(self.network.step <= 400000, shuffled, actor_goals)
++                elif ARM_MODE in ('arm-horizon', 'arm-matched'):
++                    eligible = batch['actor_horizon'][selected] > 300
++                    if ARM_MODE == 'arm-matched':
++                        eligible = jax.random.permutation(jax.random.fold_in(rng, 1), eligible)
++                    shuffled = shuffled.at[selected].set(jnp.where(eligible[:, None], shuffled[selected], actor_goals[selected]))
++                actor_goals = shuffled
 +            dist = self.network.select('actor')(batch['observations'], actor_goals, params=grad_params)

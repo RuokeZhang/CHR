@@ -1,0 +1,56 @@
+{
+  "episodes": 100,
+  "starts": 100000,
+  "both_moved": 48717,
+  "ties": 526,
+  "contact": {
+    "pairs": 23043,
+    "farther_moved_first": 0.6130278175584777,
+    "episode_bootstrap_delta_95": [
+      0.08107648606269832,
+      0.10821413711276848
+    ],
+    "permuted_mean": 0.5180367139695352,
+    "cube_zero_first": 0.4899101679468819
+  },
+  "no_contact": {
+    "pairs": 25148,
+    "farther_moved_first": 0.5598457133768093,
+    "episode_bootstrap_delta_95": [
+      0.036160469122297444,
+      0.06250828466014115
+    ],
+    "permuted_mean": 0.5107006521393351,
+    "cube_zero_first": 0.486996977890886
+  },
+  "up_to_100": {
+    "pairs": 1086,
+    "farther_moved_first": 0.9769797421731123,
+    "episode_bootstrap_delta_95": [
+      0.3402961185272938,
+      0.3825732838251579
+    ],
+    "permuted_mean": 0.6159300184162063,
+    "cube_zero_first": 0.5230202578268877
+  },
+  "101_to_300": {
+    "pairs": 17455,
+    "farther_moved_first": 0.6933829848181037,
+    "episode_bootstrap_delta_95": [
+      0.1422177869976576,
+      0.18447062868524916
+    ],
+    "permuted_mean": 0.5305207676883414,
+    "cube_zero_first": 0.5012890289315383
+  },
+  "over_300": {
+    "pairs": 29650,
+    "farther_moved_first": 0.5072849915682968,
+    "episode_bootstrap_delta_95": [
+      -0.011271469034479736,
+      0.024126216237511395
+    ],
+    "permuted_mean": 0.5014860033726813,
+    "cube_zero_first": 0.47952782462057336
+  }
+}

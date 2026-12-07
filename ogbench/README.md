@@ -185,3 +185,58 @@ Array 43900511 completed all eight CPU tasks on Klone. Each ran both 1M models f
 | First-action RMSE, alternate cube goals | 0.01280 | 0.01226 |
 
 The pose-only flip rate fell by 9.75 points. Clean-to-failed and failed-to-successful counts were 65 and 49 for the control, 40 and 35 for the treatment. The corresponding counts of failing in both variants were 186 and 230. Lower sensitivity can coexist with more failures. The original Tillicum control had 115 pose-only flips versus 114 on Klone. Keep the two runs separate. The primary task scores above come from the original Tillicum evaluations.
+
+### Where does double pick-and-place fail?
+
+The 400k checkpoints on Klone (array 43900874) scored 41.40% with arm shuffling and 35.55% without it across all five tasks, 250 episodes per seed and eight seeds per condition. The difference was +5.85 pp (paired 95% t interval −2.09 to +13.79, five seeds won). The CPU evaluation used its own reset protocol. Compare methods within this checkpoint. These observations guided the follow-up and do not select a new primary metric.
+
+The [handoff probe](stage_probe.py) evaluates frozen actors on tasks 2 and 3. Each of eight training seeds has ten new starts per task. The six conditions share all 160 starts. Initial observations and goals are checked for equality. In each pair with the same initial policy the probe also checks that the first arrival step and cube ID match. A handoff happens once, on the action after either cube first comes within 4 cm of its observed target. This can happen while the gripper is still holding it. The environment supplies the final success flag. The controller uses only the observed cube positions and the input goal for switching.
+
+The labels in the [episode records](results/stage_43901351.jsonl) denote the 1M uniform baseline (`control`), 1M shuffled policy (`shuffle`), and 400k shuffled policy (`early`). A `lost` event means that the first cube subsequently left its target region at least once, including episodes that recovered. The six rollouts per start are paired interventions, not independent observations.
+
+To repeat one seed on a Klone CPU allocation, put both probe scripts in the working directory and supply the three corresponding checkpoint paths in order.
+
+```bash
+export PYTHONPATH="$PWD/upstream:$PWD/upstream/impls"
+export JAX_PLATFORMS=cpu OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+env/bin/python3 -u stage_probe.py "$seed" "$control_1m" "$shuffle_1m" "$shuffle_400k" "stage-$seed.jsonl"
+```
+
+Klone array 43901351 completed all 960 rollouts. Each row uses the same 160 starts across two double pick-and-place tasks.
+
+| Initial actor | After first arrival | Any cube arrived | Both succeeded | Success |
+| --- | --- | ---: | ---: | ---: |
+| Uniform 1M | Same | 137 | 76 | 47.50% |
+| Uniform 1M | Shuffle 1M | 137 | 71 | 44.38% |
+| Shuffle 1M | Same | 131 | 68 | 42.50% |
+| Shuffle 1M | Uniform 1M | 131 | 76 | 47.50% |
+| Shuffle 400k | Same | 137 | 89 | 55.63% |
+| Shuffle 400k | Uniform 1M | 137 | 71 | 44.38% |
+
+The 400k shuffled policy exceeded the 1M shuffled policy by 13.13 pp (paired 95% t interval +1.97 to +24.28) and the 1M uniform policy by 8.13 pp (−3.03 to +19.28). The latter comparison remains uncertain. For the 400k shuffled policy, handing off to uniform GCIQL lost 38 successes and recovered 20 on identical prefixes. That is a net loss of 11.25 pp (−21.43 to −1.07). The switch may interrupt a grasp. The probe cannot isolate the skill of moving the second cube. These exploratory intervals use eight seed differences without multiple-comparison correction. The two tasks and checkpoint were selected after inspecting earlier results. Do not substitute these scores for the five-task primary evaluation.
+
+### Does the goal gripper reveal the order of manipulation?
+
+The [order diagnostic](order_probe.py) uses the 100 validation episodes of Cube Double Play. It samples one same-trajectory future goal per valid start using the actor's uniform horizon rule. Of 100,000 pairs, 48,717 have both cubes displaced by more than 4 cm in the goal frame. Excluding 526 simultaneous first crossings leaves 48,191 pairs. The proxy predicts that the cube farther from the gripper in the future frame crossed 4 cm from its own initial position first. The comparison permutes gripper positions among examples in the same horizon bin 50 times. The intervals resample whole episodes 2,000 times, holding the sampled goals and permutation averages fixed.
+
+| Future offset in trajectory steps | Pairs | Order accuracy | Permuted gripper | Difference in pp (95% bootstrap interval) |
+| --- | ---: | ---: | ---: | ---: |
+| 1–100 | 1,086 | 97.70% | 61.59% | +36.10 [34.03, 38.26] |
+| 101–300 | 17,455 | 69.34% | 53.05% | +16.29 [14.22, 18.45] |
+| Over 300 | 29,650 | 50.73% | 50.15% | +0.58 [−1.13, 2.41] |
+
+The [measurements](results/order_probe.json) describe motion order on a selected subset of play data. They do not establish that the trained policy uses this cue, that other arm features are uninformative, or that the rule improves task success. The split at 300 is exploratory. The shortest bin is rare and especially selective. A zero contact reading alone did not erase the association (55.98% versus 51.07% after permutation).
+
+Run from the OGBench experiment directory with the official validation file under `data/`.
+
+```bash
+python3 order_probe.py data/cube-double-play-v0-val.npz
+```
+
+### Proposed training comparisons
+
+- `arm-horizon` samples the same random half-batch and donors as persistent shuffling. It replaces goal-arm features only for selected rows whose actor goal lies over 300 trajectory steps ahead. The cutoff applies to the replay trajectory throughout training. Only the actor loss uses the altered input.
+- `arm-matched` permutes the eligibility mask within that half-batch. With the same batch and RNG this preserves the number of replacements and randomizes which selected rows receive them. Compare these modes to isolate the value of the horizon rule.
+- `arm-warmup` uses persistent shuffling through optimizer update 400,000 and restores clean actor goals from update 400,001. This tests whether the benefit depends on training progress.
+
+The launcher generated and compiled the job-local Python for all three variants and the original shuffle condition. No new training scores are available. Evaluate with fresh matched training seeds against uniform GCIQL and persistent shuffling. Keep the mean across five tasks at 800k, 900k and 1M as the primary outcome. Report double pick-and-place separately as a diagnostic.
