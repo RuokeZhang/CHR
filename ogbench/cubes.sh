@@ -67,12 +67,17 @@ case "${2:-full}" in
         sed 's/range(1, FLAGS.train_steps + 1)/range(FLAGS.restore_epoch + 1, FLAGS.train_steps + 1)/' main.py > "$entry"
         export PYTHONPATH="$PWD:$PYTHONPATH"
         ;;
-    screen|train-only|control|motion|candidate|confirm|arm-shuffle|arm-warmup|arm-horizon|arm-matched)
+    screen|train-only|control|motion|candidate|confirm|arm-shuffle|arm-warmup|arm-horizon|arm-matched|arm-confirm)
         evaluation='i % FLAGS.eval_interval == 0'
         arm="$2"
         if [[ "$2" == confirm || "$2" == arm-* ]]; then
             [[ "$cube" == double ]]
-            if [[ "$2" == confirm ]]; then
+            if [[ "$2" == arm-confirm ]]; then
+                [[ "$SLURM_ARRAY_TASK_ID" -lt 40 ]]
+                arms=(control arm-shuffle arm-horizon arm-matched arm-warmup)
+                arm="${arms[SLURM_ARRAY_TASK_ID % 5]}"
+                SEED=$((SLURM_ARRAY_TASK_ID / 5 + 9))
+            elif [[ "$2" == confirm ]]; then
                 [[ "$SLURM_ARRAY_TASK_ID" -lt 24 ]]
                 arms=(control 16 20)
                 arm="${arms[SLURM_ARRAY_TASK_ID % 3]}"
@@ -83,6 +88,10 @@ case "${2:-full}" in
             run_dir="$root/runs/confirm-$SLURM_ARRAY_JOB_ID/seed-$SEED/$arm"
             export JAX_COMPILATION_CACHE_DIR="$root/search/jax-cache"
             evaluation='i in (100000, 800000, 900000, 1000000)'
+            if [[ "$2" == arm-confirm && "${3:-}" == smoke ]]; then
+                args=(--train_steps=10 --log_interval=10 --eval_tasks=1 --eval_episodes=1 --save_interval=10)
+                evaluation='i == 10'
+            fi
         elif [[ "$2" != train-only ]]; then
             args=(--train_steps=100000 --eval_tasks=5 --eval_episodes=10 --eval_interval=100000 --save_interval=100000)
         else

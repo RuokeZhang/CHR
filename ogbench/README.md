@@ -240,3 +240,26 @@ python3 order_probe.py data/cube-double-play-v0-val.npz
 - `arm-warmup` uses persistent shuffling through optimizer update 400,000 and restores clean actor goals from update 400,001. This tests whether the benefit depends on training progress.
 
 The launcher generated and compiled the job-local Python for all three variants and the original shuffle condition. No new training scores are available. Evaluate with fresh matched training seeds against uniform GCIQL and persistent shuffling. Keep the mean across five tasks at 800k, 900k and 1M as the primary outcome. Report double pick-and-place separately as a diagnostic.
+
+### Fresh-seed Cube Double training
+
+Tillicum job 575185 checks all five conditions on seed 9 with ten updates, one evaluation episode and a checkpoint per condition. Job 575186 depends on successful completion of the entire smoke array. It restarts from scratch with eight paired training seeds (9–16). For array index i, the seed is 9 + floor(i / 5). The remainder selects the condition in the order below.
+
+| Remainder | Condition | Role |
+| --- | --- | --- |
+| 0 | control | Uniform GCIQL |
+| 1 | arm-shuffle | Persistent 50% actor goal-arm permutation |
+| 2 | arm-horizon | Restrict replacements to offsets above 300 |
+| 3 | arm-matched | Randomize which selected rows receive the same number of replacements |
+| 4 | arm-warmup | Stop replacements after update 400,000 |
+
+Each full run has 1M updates and evaluates 50 episodes per task at 100k, 800k, 900k and 1M. The primary comparison uses the mean of the last three evaluations across all five tasks. The first checkpoint measures early learning only. Compare horizon against matched to test selection, and against uniform and persistent shuffling to test performance. The warmup comparison tests timing separately. The runs share training seeds and environment reset seeds. The original evaluation code does not independently pin the goal-stabilization action draws, so the unit of pairing is the training seed.
+
+The submitted copies are under `arm-confirm-v1` in the prepared Tillicum OGBench directory. The following commands reproduce the submissions from that directory. They create new jobs and consume STF credits.
+
+```bash
+cd /gpfs/projects/stf/cutecat/chr/ogbench/arm-confirm-v1
+export OG_PYTHON=/gpfs/projects/stf/cutecat/cooking/env/bin/python3
+smoke=$(sbatch --parsable --export=ALL,OG_PYTHON="$OG_PYTHON" --array=0-4 --qos=debug -t 00:08:00 -J chr-arm-smoke cubes.sh double arm-confirm smoke)
+sbatch --export=ALL,OG_PYTHON="$OG_PYTHON" --array=0-39 --dependency=afterok:${smoke%%;*} --kill-on-invalid-dep=yes -t 02:00:00 -J chr-arm-full cubes.sh double arm-confirm
+```
