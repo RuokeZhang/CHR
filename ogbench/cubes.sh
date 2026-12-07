@@ -71,12 +71,17 @@ case "${2:-full}" in
         evaluation='i % FLAGS.eval_interval == 0'
         arm="$2"
         if [[ "$2" == confirm || "$2" == arm-* ]]; then
-            [[ "$cube" == double ]]
+            [[ "$cube" == double || "$2" == arm-confirm ]]
             if [[ "$2" == arm-confirm ]]; then
-                [[ "$SLURM_ARRAY_TASK_ID" -lt 40 ]]
-                arms=(control arm-shuffle arm-horizon arm-matched arm-warmup)
-                arm="${arms[SLURM_ARRAY_TASK_ID % 5]}"
-                SEED=$((SLURM_ARRAY_TASK_ID / 5 + 9))
+                if [[ "$cube" == triple ]]; then
+                    arms=(control arm-warmup)
+                else
+                    arms=(control arm-shuffle arm-horizon arm-matched arm-warmup)
+                fi
+                arm_count=${#arms[@]}
+                [[ "$SLURM_ARRAY_TASK_ID" -lt "$((8 * arm_count))" ]]
+                arm="${arms[SLURM_ARRAY_TASK_ID % arm_count]}"
+                SEED=$((SLURM_ARRAY_TASK_ID / arm_count + 9))
             elif [[ "$2" == confirm ]]; then
                 [[ "$SLURM_ARRAY_TASK_ID" -lt 24 ]]
                 arms=(control 16 20)
@@ -103,7 +108,12 @@ case "${2:-full}" in
         grep -Fq 'if i == 1 or i % FLAGS.eval_interval == 0:' main.py
         sed "s/if i == 1 or i % FLAGS.eval_interval == 0:/if $evaluation:/" main.py > "$entry"
         if [[ "$2" != train-only && "$2" != screen ]]; then
-            [[ "$cube" == double ]]
+            [[ "$cube" == double || "$2" == arm-confirm ]]
+            if [[ "$cube" == triple ]]; then
+                # Keep the checkpoint even if a long Triple rollout reaches the time limit.
+                sed -i '/^        # Save agent\./,+2d; /^        # Evaluate agent\./i\        if i % FLAGS.save_interval == 0:\n            save_agent(agent, FLAGS.save_dir, i)\n' "$entry"
+                [[ "$(grep -Fc 'save_agent(agent, FLAGS.save_dir, i)' "$entry")" -eq 1 ]]
+            fi
             echo "$2 arm=$arm seed=${SEED:-0}"
             eval_seed=20261206
             if [[ "$2" == confirm || "$2" == arm-* ]]; then

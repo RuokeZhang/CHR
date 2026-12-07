@@ -300,7 +300,7 @@ sbatch --export=ALL,OG_PYTHON="$OG_PYTHON" --array=0-39 --dependency=afterok:${s
 
 ### Warmup versus uniform GCIQL on fresh seeds
 
-The [Tillicum evaluation records](results/arm_confirm_575186.csv) contain 154 of 160 expected rows as of 21:29 PST on December 6, 2026. All 40 training logs reached 1M updates. Thirty-four jobs completed, one was evaluating (shuffle, seed 15), and five reached their two-hour limit before writing the 1M score. The timeouts affected shuffle, horizon and matched on seed 10, shuffle on seed 11, and uniform GCIQL on seed 12. All five have a saved 900k checkpoint. The launcher evaluates before saving at 1M.
+The [Tillicum evaluation records](results/arm_confirm_575186.csv) contain 155 of 160 expected rows for the original array. All 40 training logs reached 1M updates. Thirty-five jobs completed and five reached their two-hour limit before writing the 1M score. The timeouts affected shuffle, horizon and matched on seed 10, shuffle on seed 11, and uniform GCIQL on seed 12. All five have a saved 900k checkpoint. The launcher evaluates before saving at 1M.
 
 | Evaluation | Paired seeds | Uniform | Warmup | Warmup minus uniform |
 | --- | ---: | ---: | ---: | ---: |
@@ -309,3 +309,22 @@ The [Tillicum evaluation records](results/arm_confirm_575186.csv) contain 154 of
 | 800k, 900k and 1M mean (primary) | 7 | 39.28% | 44.23% | +4.95 pp |
 
 Warmup won all seven complete pairs on the primary metric (95% paired t interval +2.96 to +6.94 pp, unadjusted). Only seed 12 lacks a paired 1M score. Its mean over 800k and 900k favored uniform by 2.40 pp. Across all eight seeds warmup averaged 43.87% on the primary metric. Even if the missing uniform score were 100%, uniform would average at most 42.18%. This bounds the direction of the mean difference without imputing the missing evaluation.
+
+### Double retries and Triple transfer
+
+Array 580914 reruns exactly indices 6, 7, 8, 11 and 15 from 575186. The original launcher and data are unchanged. Each retry starts at update one with the original seed and a three-hour limit. Restoring the 900k model alone would omit the NumPy sampler state. Keep the original records and use the full replacement run for each affected condition, without selecting the higher score or counting the seed twice. Compare logged training losses through 1M to check replay of the original optimization. Simulation success may differ because the goal-stabilization actions are not individually seeded.
+
+Cube Triple tests transfer of the training rule. Both policies train from scratch on `cube-triple-play-v0` with GCIQL and alpha 1.0. Array 580920 checks both conditions for ten updates and one rollout each. Array 580921 uses eight seeds (9 through 16), with even and odd indices for uniform and warmup respectively. The seed is 9 plus the integer quotient of the index divided by two. The first 19 goal features describe the arm in both environments. Warmup permutes those features among half of each actor batch through update 400,000. All three cubes retain their goal features. There is no tuning on Triple.
+
+Each policy runs 1M updates. Save every 100k before evaluation and evaluate at 100k, 800k, 900k and 1M using 50 episodes per task across five tasks. The primary estimate is the paired difference between the per-seed means of the last three evaluations. Examine individual tasks as a secondary check because success is rare. The 100k score is an early diagnostic. The training and evaluation reset seeds match within each pair, with the same stabilization caveat as on Double.
+
+The commands below create new jobs using STF credits. The original Double launcher is frozen in `arm-confirm-v1`. The Triple launcher is in `triple-warmup-v1`. Both use the prepared data and environment.
+
+```bash
+cd /gpfs/projects/stf/cutecat/chr/ogbench/arm-confirm-v1
+export OG_PYTHON=/gpfs/projects/stf/cutecat/cooking/env/bin/python3
+retry=$(sbatch --parsable --export=ALL,OG_PYTHON="$OG_PYTHON" --array=6-8,11,15 -t 03:00:00 -J chr-dbl-rerun cubes.sh double arm-confirm)
+cd ../triple-warmup-v1
+smoke=$(sbatch --parsable --export=ALL,OG_PYTHON="$OG_PYTHON" --array=0-1 --qos=debug -t 00:08:00 -J chr-tri-check cubes.sh triple arm-confirm smoke)
+sbatch --export=ALL,OG_PYTHON="$OG_PYTHON" --array=0-15 --dependency=afterok:${smoke%%;*},after:${retry%%;*} --kill-on-invalid-dep=yes -t 04:00:00 -J chr-tri-pair cubes.sh triple arm-confirm
+```
