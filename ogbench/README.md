@@ -273,7 +273,7 @@ python3 order_probe.py data/cube-double-play-v0-val.npz
 - `arm-matched` permutes the eligibility mask within that half-batch. With the same batch and RNG this preserves the number of replacements and randomizes which selected rows receive them. Compare these modes to isolate the value of the horizon rule.
 - `arm-warmup` uses persistent shuffling through optimizer update 400,000 and restores clean actor goals from update 400,001. This tests whether the benefit depends on training progress.
 
-The launcher generated and compiled the job-local Python for all three variants and the original shuffle condition. No new training scores are available. Evaluate with fresh matched training seeds against uniform GCIQL and persistent shuffling. Keep the mean across five tasks at 800k, 900k and 1M as the primary outcome. Report double pick-and-place separately as a diagnostic.
+The launcher generated and compiled the job-local Python for all three variants and the original shuffle condition. The fresh-seed comparison below includes uniform GCIQL and persistent shuffling. Keep the mean across five tasks at 800k, 900k and 1M as the primary outcome. Report double pick-and-place separately as a diagnostic.
 
 ### Fresh-seed Cube Double training
 
@@ -297,3 +297,15 @@ export OG_PYTHON=/gpfs/projects/stf/cutecat/cooking/env/bin/python3
 smoke=$(sbatch --parsable --export=ALL,OG_PYTHON="$OG_PYTHON" --array=0-4 --qos=debug -t 00:08:00 -J chr-arm-smoke cubes.sh double arm-confirm smoke)
 sbatch --export=ALL,OG_PYTHON="$OG_PYTHON" --array=0-39 --dependency=afterok:${smoke%%;*} --kill-on-invalid-dep=yes -t 02:00:00 -J chr-arm-full cubes.sh double arm-confirm
 ```
+
+### Warmup versus uniform GCIQL on fresh seeds
+
+The [Tillicum evaluation records](results/arm_confirm_575186.csv) contain 154 of 160 expected rows as of 21:29 PST on December 6, 2026. All 40 training logs reached 1M updates. Thirty-four jobs completed, one was evaluating (shuffle, seed 15), and five reached their two-hour limit before writing the 1M score. The timeouts affected shuffle, horizon and matched on seed 10, shuffle on seed 11, and uniform GCIQL on seed 12. All five have a saved 900k checkpoint. The launcher evaluates before saving at 1M.
+
+| Evaluation | Paired seeds | Uniform | Warmup | Warmup minus uniform |
+| --- | ---: | ---: | ---: | ---: |
+| 800k and 900k mean | 8 | 39.33% | 43.20% | +3.88 pp |
+| 1M only | 7 | 40.46% | 45.77% | +5.31 pp |
+| 800k, 900k and 1M mean (primary) | 7 | 39.28% | 44.23% | +4.95 pp |
+
+Warmup won all seven complete pairs on the primary metric (95% paired t interval +2.96 to +6.94 pp, unadjusted). Only seed 12 lacks a paired 1M score. Its mean over 800k and 900k favored uniform by 2.40 pp. Across all eight seeds warmup averaged 43.87% on the primary metric. Even if the missing uniform score were 100%, uniform would average at most 42.18%. This bounds the direction of the mean difference without imputing the missing evaluation.
