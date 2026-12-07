@@ -328,3 +328,18 @@ cd ../triple-warmup-v1
 smoke=$(sbatch --parsable --export=ALL,OG_PYTHON="$OG_PYTHON" --array=0-1 --qos=debug -t 00:08:00 -J chr-tri-check cubes.sh triple arm-confirm smoke)
 sbatch --export=ALL,OG_PYTHON="$OG_PYTHON" --array=0-15 --dependency=afterok:${smoke%%;*},after:${retry%%;*} --kill-on-invalid-dep=yes -t 04:00:00 -J chr-tri-pair cubes.sh triple arm-confirm
 ```
+
+### Object-only actor goal control on Double
+
+Merging the four completed retries into array 575186, every condition that randomizes goal-arm features beats uniform GCIQL on the primary metric over seven complete pairs: matched +5.66 pp (7 wins), warmup +4.95 pp (7 wins), shuffle +4.29 pp (5 wins). Horizon is −1.05 pp (3 wins). Seed 12 still lacks its uniform 1M score; retry index 15 supplies it.
+
+`arm-drop` asks whether the gain only reflects that the actor should ignore the goal arm. It sets the first 19 actor goal features to zero for every row in training and in `sample_actions`, so the actor never sees them at evaluation either. The value function and critic keep the full goal, as in the other conditions. OGBench's `-oraclerep` Cube variants use only the cube positions as the goal for all networks, so this control is the actor-only analogue of that benchmark option.
+
+The launcher accepts `ARM_CONDITIONS` to replace the Double condition list. With `arm-drop` alone, array index i trains seed 9 + i, so the runs pair by seed with the uniform runs in 575186 and use the same evaluation reset seeds. They come from a separate array, not the original job. Smoke job 581870 completed ten updates and one evaluation episode. Array 581930 trains seeds 9–16 for 1M updates with a three-hour limit.
+
+```bash
+cd /gpfs/projects/stf/cutecat/chr/ogbench/arm-drop-v1
+export OG_PYTHON=/gpfs/projects/stf/cutecat/cooking/env/bin/python3
+sbatch --export=ALL,OG_PYTHON="$OG_PYTHON",ARM_CONDITIONS=arm-drop --array=0 --qos=debug -t 00:08:00 -J chr-drop-smoke cubes.sh double arm-confirm smoke
+sbatch --export=ALL,OG_PYTHON="$OG_PYTHON",ARM_CONDITIONS=arm-drop --array=0-7 -t 03:00:00 -J chr-arm-drop cubes.sh double arm-confirm
+```

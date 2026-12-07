@@ -3,7 +3,7 @@
 @@ -11,0 +12,2 @@
 +
 +ARM_MODE = 'arm-shuffle'
-@@ -96 +98,15 @@
+@@ -96 +98,18 @@
 -            dist = self.network.select('actor')(batch['observations'], batch['actor_goals'], params=grad_params)
 +            actor_goals = batch['actor_goals']
 +            if grad_params is not None:
@@ -18,5 +18,11 @@
 +                    if ARM_MODE == 'arm-matched':
 +                        eligible = jax.random.permutation(jax.random.fold_in(rng, 1), eligible)
 +                    shuffled = shuffled.at[selected].set(jnp.where(eligible[:, None], shuffled[selected], actor_goals[selected]))
++                elif ARM_MODE == 'arm-drop':
++                    # Object-only control: the actor never sees goal-arm features, in training or in sample_actions.
++                    shuffled = actor_goals.at[:, :19].set(0.0)
 +                actor_goals = shuffled
 +            dist = self.network.select('actor')(batch['observations'], actor_goals, params=grad_params)
+@@ -177,0 +197,2 @@
++        if ARM_MODE == 'arm-drop':
++            goals = jnp.asarray(goals).at[..., :19].set(0.0)

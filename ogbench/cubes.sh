@@ -76,7 +76,7 @@ case "${2:-full}" in
                 if [[ "$cube" == triple ]]; then
                     arms=(control arm-warmup)
                 else
-                    arms=(control arm-shuffle arm-horizon arm-matched arm-warmup)
+                    read -ra arms <<< "${ARM_CONDITIONS:-control arm-shuffle arm-horizon arm-matched arm-warmup}"
                 fi
                 arm_count=${#arms[@]}
                 [[ "$SLURM_ARRAY_TASK_ID" -lt "$((8 * arm_count))" ]]
