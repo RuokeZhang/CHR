@@ -135,3 +135,18 @@ for task in puzzle-4x4 scene; do
   echo "${full%%;*}" | tee "$task.full"
 done
 ```
+
+## First evaluation of the four environments
+
+The [Double array](results/double_585075.csv) completed all 12 runs on 7 December 2026. All runs have all four evaluations and a 1M checkpoint. The comparison uses the same seeds 9–12 for each condition, including the historical control. The primary score is the within-seed mean over 800k, 900k and 1M, averaged over seeds.
+
+| Double goal inputs | 100k | Primary | Difference from control |
+| --- | ---: | ---: | ---: |
+| Full goals | 11.60% | 38.37% | — |
+| XYZ for the actor | 41.00% | 52.00% | +13.63 pp |
+| XYZ for Q and V | 49.00% | 62.43% | +24.07 pp |
+| XYZ for both | 58.90% | 62.40% | +24.03 pp |
+
+Value-only exceeded actor-only on all four seeds by 10.43 percentage points on average. Masking both accelerated early learning relative to masking only Q and V, but their late averages differed by just 0.03 points. This exploratory result does not establish equivalence. The masks exploit known task semantics and leave current observations intact.
+
+The remaining three arrays were running at 13:14 PST on 7 December. All 16 [Triple runs](results/triple_585077.csv) reached 100k. The four-seed averages were 5.40% for XYZ on both paths, 1.00% for persistent 50% shuffling, 0.60% for count-matched shuffling and 0.30% for flat 20%. At 800k, the first two XYZ seeds (9 and 10) each scored 44.40%, against 2.40% and 3.60% for the [corresponding controls](results/triple_580921.csv). These are interim, incomplete comparisons. The eight-seed control means at 100k were 20.55% on [Puzzle](results/puzzle_4x4_585248.csv) and 36.50% on [Scene](results/scene_585250.csv).
