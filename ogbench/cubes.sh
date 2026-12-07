@@ -74,7 +74,7 @@ case "${2:-full}" in
             [[ "$cube" == double || "$2" == arm-confirm ]]
             if [[ "$2" == arm-confirm ]]; then
                 if [[ "$cube" == triple ]]; then
-                    arms=(control arm-warmup)
+                    read -ra arms <<< "${ARM_CONDITIONS:-control arm-warmup}"
                 else
                     read -ra arms <<< "${ARM_CONDITIONS:-control arm-shuffle arm-horizon arm-matched arm-warmup}"
                 fi

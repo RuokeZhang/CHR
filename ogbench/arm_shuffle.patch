@@ -1,13 +1,31 @@
 --- agents/gciql.py
 +++ gciql_arm.py
-@@ -11,0 +12,2 @@
+@@ -11,0 +12,10 @@
 +
 +ARM_MODE = 'arm-shuffle'
-@@ -96 +98,18 @@
++ACTOR_XYZ = ARM_MODE in ('arm-xyz-actor', 'arm-xyz-both')
++VALUE_XYZ = ARM_MODE in ('arm-xyz-value', 'arm-xyz-both')
++
++
++def positions_only(goals):
++    # Preserve input width and parameter initialization across all four conditions.
++    index = jnp.arange(goals.shape[-1])
++    return jnp.where((index >= 19) & ((index - 19) % 9 < 3), goals, 0.0)
+@@ -96 +106,28 @@
 -            dist = self.network.select('actor')(batch['observations'], batch['actor_goals'], params=grad_params)
 +            actor_goals = batch['actor_goals']
-+            if grad_params is not None:
-+                # Shuffle goal-arm features among half the rows. Q still uses each clean goal.
++            if ACTOR_XYZ:
++                actor_goals = positions_only(actor_goals)
++            elif ARM_MODE == 'arm-flat20' and grad_params is not None:
++                # Exact 20% exposure across five updates for a batch of 1,024.
++                assert actor_goals.shape[0] == 1024
++                selected = jax.random.permutation(rng, 1024)[:205]
++                donors = jnp.roll(selected, 1)
++                smaller = jnp.concatenate((jnp.roll(selected[:-1], 1), selected[-1:]))
++                donors = jnp.where(self.network.step % 5 == 0, smaller, donors)
++                actor_goals = actor_goals.at[selected, :19].set(actor_goals[donors, :19])
++            elif grad_params is not None and not VALUE_XYZ:
++                # Shuffle only the actor input. The critic sees the original goal.
 +                selected = jax.random.permutation(rng, actor_goals.shape[0])[: actor_goals.shape[0] // 2]
 +                donors = jnp.roll(selected, 1)
 +                shuffled = actor_goals.at[selected, :19].set(actor_goals[donors, :19])
@@ -23,6 +41,15 @@
 +                    shuffled = actor_goals.at[:, :19].set(0.0)
 +                actor_goals = shuffled
 +            dist = self.network.select('actor')(batch['observations'], actor_goals, params=grad_params)
-@@ -177,0 +197,2 @@
-+        if ARM_MODE == 'arm-drop':
+@@ -101 +138,2 @@
+-            q1, q2 = self.network.select('critic')(batch['observations'], batch['actor_goals'], q_actions)
++            critic_goals = positions_only(batch['actor_goals']) if VALUE_XYZ else batch['actor_goals']
++            q1, q2 = self.network.select('critic')(batch['observations'], critic_goals, q_actions)
+@@ -130,0 +169,2 @@
++        if VALUE_XYZ:
++            batch = dict(batch, value_goals=positions_only(batch['value_goals']))
+@@ -177,0 +218,4 @@
++        if ACTOR_XYZ:
++            goals = positions_only(jnp.asarray(goals))
++        elif ARM_MODE == 'arm-drop':
 +            goals = jnp.asarray(goals).at[..., :19].set(0.0)

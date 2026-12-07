@@ -1,0 +1,86 @@
+# Which network needs the full goal?
+
+Exploratory protocol, 7 December 2026. The primary question is whether a policy and its value estimator benefit equally from removing task-irrelevant features of a hindsight goal. The second question is whether the timing of arm randomization matters at a fixed number of perturbed examples.
+
+## Motivation
+
+Eight paired training seeds on Cube Double gave 39.88% for uniform GCIQL, 43.87% for arm warmup and 44.55% for count-matched randomization. Warmup minus count-matched was −0.68 percentage points (paired 95% t interval −2.61 to +1.25). The count in that control matches the horizon-based treatment. It does not match warmup. The fixed 20% condition below targets warmup directly.
+
+Two additional shared Tillicum runs motivate the network comparison. Array 581930 omitted the arm from the actor goal and kept object orientations, reaching 38.35%. Array 582533 used OGBench's compact XYZ goals throughout the network and reached 63.00%. The gap bundles together which network changed, whether orientation was removed, and the size of the input. On the second double pick-and-place task, warmup reached 47.83% and compact XYZ reached 85.00%. This task is an exploratory diagnostic selected after seeing results.
+
+On Cube Triple, warmup reached 6.48% against 2.65% for uniform. Single pick-and-place accounted for 210 of the 230 extra successes. The remaining four tasks together had 35 successes against 15 in 4,800 rollouts per condition. Report those tasks separately before drawing conclusions about multi-object planning.
+
+## Design
+
+Use the state-based play datasets and the [pinned OGBench implementation](https://github.com/seohongpark/ogbench/tree/6eda27402c69681cfe584cc9f3a3fe2a24ec9163/impls). Keep the full current observation, reward, loss, goal indices and input widths fixed. The default actor uses DDPG+BC. XYZ preserves each cube's three position entries and zeroes the arm and orientation entries. The policy receives the same transformation at training and evaluation. The value intervention covers V, Q, target Q and the Q call used to update the policy.
+
+| Double condition | Actor goal | Q and V goal | Source |
+| --- | --- | --- | --- |
+| control | Full | Full | 575186 with 580914 replacements |
+| arm-xyz-actor | XYZ | Full | 585075 |
+| arm-xyz-value | Full | XYZ | 585075 |
+| arm-xyz-both | XYZ | XYZ | 585075 |
+
+For each seed compute actor-only minus control, value-only minus control, and the interaction (both − actor-only − value-only + control). Compare both against the compact representation as a separate width and implementation check. A large joint gain alone cannot identify which path matters. Test orientation and arm separately before attributing an effect to either feature group.
+
+Triple array 585077 adds four conditions to the control and warmup runs in 580921.
+
+- `arm-matched` uses the number of selected rows with future offset above 300 and assigns that many perturbations at random.
+- `arm-flat20` shuffles 205 rows on four of every five updates and 204 rows on the fifth. This gives 204.8 million reassigned rows over 1M updates, equal to 512 rows for the first 400k updates in warmup. Compare warmup minus flat20 first.
+- `arm-shuffle` shuffles 512 rows every update. Compare against flat20 for the effect of increasing exposure.
+- `arm-xyz-both` tests the fixed-width position goal on a harder member of the same family.
+
+Use only seeds 9–12 for these paired screens. For these four seeds the existing Double control and warmup score 38.37% and 42.53%, and the Triple arms score 3.40% and 6.63%. Average the five task success rates over 800k, 900k and 1M steps within seed (50 episodes per task per checkpoint). Treat 100k as a learning-speed check. Report paired differences by training seed. A missing checkpoint makes the pair incomplete. The seeds and tasks have already informed development. Reserve fresh seeds and a different environment family for confirmation.
+
+## Publication decision
+
+The [OGBench paper, Appendix G.3](https://arxiv.org/pdf/2410.20092) already defines oracle goals. [GS-HER](https://arxiv.org/abs/2606.09476) studies partial goal predicates on Cube Double and other domains with five learners. Its public [GCIQL HER-Task branch](https://github.com/cvg25/gs_her/blob/main/src/agent/gciql.py) projects both the current state and the goal. Its [default configuration](https://github.com/cvg25/gs_her/blob/main/configs/train.yaml) uses 200k iterations and 20 evaluation episodes per task. Reproduce these controls under matched settings before comparing performance. [Recent navigation experiments](https://arxiv.org/abs/2609.39901) vary temporal geometry, a different intervention from suppressing nuisance features in manipulation.
+
+A useful follow-up would isolate a reproducible actor–value asymmetry or interaction, check it with a second learner such as [GCIVL](https://github.com/seohongpark/ogbench/blob/6eda27402c69681cfe584cc9f3a3fe2a24ec9163/impls/agents/gcivl.py), and test a held-out environment such as Scene with its own success predicate. Include a behavioral test that holds target positions fixed while changing only the goal arm or orientation. If the only result is that known task coordinates help, stop the standalone method claim. A warmup advantage also requires evidence against the equal-exposure control.
+
+## Checks and launch
+
+In the prepared Tillicum directory `/gpfs/projects/stf/cutecat/chr/ogbench/goal-factor-v1`, use the same upstream checkout and dependencies as in the [pilot](README.md). The local static check uses NumPy to exercise the indexing function. GPU smoke tests cover actual JAX execution.
+
+```bash
+set -e
+bash -n cubes.sh
+work=$(mktemp -d)
+patch -s -o "$work/gciql_arm.py" upstream/impls/agents/gciql.py < arm_shuffle.patch
+python3 -m py_compile "$work/gciql_arm.py"
+python3 - "$work/gciql_arm.py" <<'PY'
+import ast, sys
+import numpy as jnp
+source = open(sys.argv[1]).read()
+mask = next(node for node in ast.parse(source).body if getattr(node, 'name', '') == 'positions_only')
+exec(ast.get_source_segment(source, mask))
+for width, kept in [(37, [19,20,21,28,29,30]), (46, [19,20,21,28,29,30,37,38,39])]:
+    goals = jnp.arange(1, 2 * width + 1).reshape(2, width)
+    expected = jnp.zeros_like(goals)
+    expected[:, kept] = goals[:, kept]
+    jnp.testing.assert_array_equal(positions_only(goals), expected)
+    jnp.testing.assert_array_equal(positions_only(goals[0]), expected[0])
+assert (4 * 205 + 204) * 200000 == 512 * 400000
+print("Mask indices and replacement counts verified.")
+PY
+```
+
+Smoke arrays 585074 and 585076 run ten updates and one rollout per condition. Each full array starts only after all of its smoke tasks succeed. The following commands submit new jobs, so check existing IDs before rerunning.
+
+```bash
+cd /gpfs/projects/stf/cutecat/chr/ogbench/goal-factor-v1
+export OG_PYTHON=/gpfs/projects/stf/cutecat/cooking/env/bin/python3
+for cube in double triple; do
+  if [[ "$cube" == double ]]; then
+    export ARM_CONDITIONS="arm-xyz-actor arm-xyz-value arm-xyz-both"
+    hours=3
+  else
+    export ARM_CONDITIONS="arm-matched arm-flat20 arm-shuffle arm-xyz-both"
+    hours=4
+  fi
+  read -ra conditions <<< "$ARM_CONDITIONS"
+  modes=${#conditions[@]}
+  smoke=$(sbatch --parsable --export=ALL --array=0-$((modes-1)) --qos=debug -t 00:08:00 -J "chr-$cube-check" cubes.sh "$cube" arm-confirm smoke)
+  sbatch --export=ALL --array=0-$((modes*4-1)) --dependency=afterok:${smoke%%;*} --kill-on-invalid-dep=yes -t "0$hours:00:00" -J "chr-$cube-goal" cubes.sh "$cube" arm-confirm
+done
+```
