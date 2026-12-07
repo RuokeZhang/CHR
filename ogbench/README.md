@@ -298,7 +298,7 @@ smoke=$(sbatch --parsable --export=ALL,OG_PYTHON="$OG_PYTHON" --array=0-4 --qos=
 sbatch --export=ALL,OG_PYTHON="$OG_PYTHON" --array=0-39 --dependency=afterok:${smoke%%;*} --kill-on-invalid-dep=yes -t 02:00:00 -J chr-arm-full cubes.sh double arm-confirm
 ```
 
-### Warmup versus uniform GCIQL on fresh seeds
+### Original incomplete warmup comparison on fresh seeds
 
 The [Tillicum evaluation records](results/arm_confirm_575186.csv) contain 155 of 160 expected rows for the original array. All 40 training logs reached 1M updates. Thirty-five jobs completed and five reached their two-hour limit before writing the 1M score. The timeouts affected shuffle, horizon and matched on seed 10, shuffle on seed 11, and uniform GCIQL on seed 12. All five have a saved 900k checkpoint. The launcher evaluates before saving at 1M.
 
@@ -309,6 +309,33 @@ The [Tillicum evaluation records](results/arm_confirm_575186.csv) contain 155 of
 | 800k, 900k and 1M mean (primary) | 7 | 39.28% | 44.23% | +4.95 pp |
 
 Warmup won all seven complete pairs on the primary metric (95% paired t interval +2.96 to +6.94 pp, unadjusted). Only seed 12 lacks a paired 1M score. Its mean over 800k and 900k favored uniform by 2.40 pp. Across all eight seeds warmup averaged 43.87% on the primary metric. Even if the missing uniform score were 100%, uniform would average at most 42.18%. This bounds the direction of the mean difference without imputing the missing evaluation.
+
+### Completed Double and Triple comparisons
+
+All five [Double retries](results/double_580914.csv) and all sixteen [Triple runs](results/triple_580921.csv) finished with exit code zero and a saved 1M checkpoint. The five retries reproduced all 1,000 logged sets of training and validation metrics, excluding timing. For Double, replace all four evaluations for each retried seed and condition in the [original array](results/arm_confirm_575186.csv) with its full retry. This gives 160 unique evaluations. Triple has 64. The original seven-pair analysis above is superseded.
+
+The primary score averages five tasks at 800k, 900k and 1M, or 750 rollouts per seed. Differences and two-sided 95% paired t intervals use eight training seeds, with no multiplicity correction. The intervals describe variability across seeds. They do not treat the 6,000 rollouts per condition as independent training runs.
+
+| Environment | Uniform GCIQL | Arm Warmup | Difference in pp (95% CI) | Wins / ties / losses |
+| --- | ---: | ---: | ---: | ---: |
+| Cube Double | 39.88% | 43.87% | +3.98 [1.15, 6.82] | 7 / 0 / 1 |
+| Cube Triple | 2.65% | 6.48% | +3.83 [2.42, 5.24] | 8 / 0 / 0 |
+
+At 1M alone the scores were 41.15% and 45.20% on Double, and 3.10% and 7.50% on Triple. Keeping the original Double evaluations wherever available and filling only missing scores gives a similar warmup difference of +3.93 pp.
+
+On Double the count-matched random control scored 44.55%, persistent shuffling 42.48%, and horizon selection 38.77%. Warmup minus count-matched was −0.68 pp [−2.61, +1.25]. Warmup minus persistent was +1.38 pp [−2.41, +5.18]. The comparison supports an improvement over uniform GCIQL. It does not establish that the 400k cutoff is necessary. Triple tested only warmup and uniform GCIQL.
+
+#### Which Triple tasks improved?
+
+| Task | Uniform successes / 1,200 | Warmup successes / 1,200 | Difference in pp |
+| --- | ---: | ---: | ---: |
+| Single pick-and-place | 144 | 354 | +17.50 |
+| Triple pick-and-place | 13 | 19 | +0.50 |
+| Pick-and-place from stack | 1 | 11 | +0.83 |
+| Cycle | 0 | 1 | +0.08 |
+| Stack | 1 | 4 | +0.25 |
+
+The gain transferred to the Triple benchmark, with 210 of the 230 extra successes (91.3%) coming from single pick-and-place. Across the remaining four tasks the scores were 15/4,800 (0.31%) and 35/4,800 (0.73%). The paired difference of +0.42 pp [−0.07, +0.90] remains inconclusive. Triple pick-and-place itself improved in two seeds, tied in two and declined in four. These exploratory task breakdowns do not establish reliable multi-object planning.
 
 ### Double retries and Triple transfer
 
