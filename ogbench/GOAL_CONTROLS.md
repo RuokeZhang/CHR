@@ -223,3 +223,17 @@ for task in triple puzzle-4x4 scene; do
   echo "${full%%;*}" | tee "$task.full"
 done
 ```
+
+## Joint masking and baseline results
+
+The fixed-width joint mask on Triple completed all four seeds. Each score is the mean of 800k, 900k and 1M evaluations per seed. The comparison uses seeds 9–12 from [the original runs](results/triple_580921.csv) and [array 585077](results/triple_585077.csv).
+
+| Triple condition | Overall | Single pick-and-place | Triple pick-and-place | Pick from stack | Cycle | Stack |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Full goal | 3.40% | 15.50% | 1.33% | 0.17% | 0.00% | 0.00% |
+| Arm warmup | 6.63% | 31.17% | 0.67% | 1.00% | 0.00% | 0.33% |
+| XYZ for actor and values | 47.00% | 90.00% | 68.00% | 57.17% | 5.17% | 14.67% |
+
+The joint mask improved every seed over full goals. Its gain extends to multi-object tasks, although cycle and stack remain difficult. The 20% uniform shuffle scored 6.23%, within 0.40 points of warmup. The experiment gives little reason to privilege the early schedule. These comparisons use a hand-specified goal representation.
+
+The eight-seed baseline means and between-seed standard deviations are 28.37% ± 2.00 points for [Puzzle](results/puzzle_4x4_585248.csv) and 51.37% ± 3.88 for [Scene](results/scene_585250.csv). Restrict the transfer comparisons to their four matched seeds.
