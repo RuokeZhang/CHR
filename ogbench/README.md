@@ -173,6 +173,40 @@ All eight training jobs completed successfully and saved their 1M checkpoints. A
 
 The primary paired difference was −5.12 points (95% paired t interval −8.36 to −1.87, eight seeds). The two double pick-and-place tasks accounted for 4.62 points of the 5.12-point aggregate deficit. Their respective means fell from 54.50% to 43.75% and from 46.58% to 34.25%. The intervention combined pose, velocity, gripper opening and contact. It does not isolate which feature caused the early benefit or the late deficit. The checkpoints leave the crossover time between 100k and 800k unresolved.
 
+### Intermediate checkpoints, 100k to 800k
+
+Klone evaluated the saved checkpoints of both arms at every 100k updates from 100k to 800k: 128 checkpoints, 250 episodes each. Run as an array, [cpu_eval.sh](cpu_eval.sh) takes a file of checkpoint paths and evaluates the line given by the array index. With one checkpoint path and no array it behaves as before. Every checkpoint uses the same ten shard seeds (20261206–20261215) under the CPU reset protocol. The goal-stabilization draws are not pinned, so the unit of pairing remains the training seed. The [task-level scores](results/curve_klone.csv) record the Klone job of each evaluation.
+
+| Updates | Uniform GCIQL | Actor shuffle | Paired difference in pp (95% CI) | Seeds won / tied / lost |
+| --- | ---: | ---: | ---: | ---: |
+| 100k | 12.05% | 28.00% | +15.95 (+13.08, +18.82) | 8 / 0 / 0 |
+| 200k | 24.80% | 41.00% | +16.20 (+10.62, +21.78) | 8 / 0 / 0 |
+| 300k | 32.30% | 40.75% | +8.45 (+1.87, +15.03) | 6 / 0 / 2 |
+| 400k | 35.55% | 41.40% | +5.85 (−2.09, +13.79) | 5 / 0 / 3 |
+| 500k | 39.75% | 41.40% | +1.65 (−1.50, +4.80) | 5 / 0 / 3 |
+| 600k | 42.45% | 40.80% | −1.65 (−7.82, +4.52) | 3 / 0 / 5 |
+| 700k | 41.80% | 39.50% | −2.30 (−8.20, +3.60) | 4 / 0 / 4 |
+| 800k | 42.40% | 38.75% | −3.65 (−7.88, +0.58) | 1 / 1 / 6 |
+
+Shuffling reached 41.00% at 200k and stayed between 38.75% and 41.40% through 800k. The control passed 39% at 500k and 42% at 600k. The paired difference excluded zero through 300k and changed sign between 500k and 600k. No later difference excludes zero under this evaluator. The plateau was already present at 200k, earlier than the 400k cutoff of `arm-warmup` below.
+
+Shuffled runs at 700k and 800k averaged 1.95 pp below their own mean over 200k–600k (paired 95% t interval −4.32 to +0.43). A late decline is not established by these checkpoints. Under shuffling the two double pick-and-place tasks peaked at 56.2% (200k) and 44.8% (400k) and stood at 49.0% and 40.0% at 800k, against 60.0% and 47.2% for the control. Stack fell from 31.8% at 200k to 24.5% at 800k while the control rose from 12.5% to 22.5%. The task breakdowns are exploratory.
+
+On identical checkpoints the Klone score minus the in-training Tillicum score was −0.25 pp for the control and +0.50 pp for shuffling at 100k, and +2.10 pp (−1.13 to +5.33) and +3.00 pp (−0.52 to +6.52) at 800k. Compare arms within one evaluator. The primary outcome remains the Tillicum mean over 800k, 900k and 1M. Klone did not re-evaluate 900k or 1M. These are the same eight training seeds and five official tasks as all earlier development, eight checkpoints were examined, and the intervals carry no multiplicity correction.
+
+Copy each `params_N.pkl` and its `flags.json` from `runs/confirm-574223/seed-*/control` and `runs/confirm-574667/seed-*/arm-shuffle` on Tillicum to `curve/` in the Klone working directory, keeping the relative paths. Then, for each step, from that directory:
+
+```bash
+find curve/confirm-* -name 'params_400000.pkl' | sort > curve/lists/step_400000.txt
+sbatch --array=1-16%8 -o curve/logs/%A_%a.log cpu_eval.sh curve/lists/step_400000.txt
+```
+
+Arrays 43900874 (400k), 43900970 (200k), 43901225 (600k), 43901838 (300k), 43902014 (500k) and the first five tasks of 43902204 (700k) ran on `cpu-g2-mem2x`. The STF CPU limit then held the rest, so 43902748 (700k, tasks 6–16), 43902749 (100k) and 43902750 (800k) ran the same script with `-p ckpt-all`. Recompute the table from the repository root:
+
+```bash
+python3 ogbench/paired.py control arm-shuffle ogbench/results/curve_klone.csv
+```
+
 ### Paired endpoint diagnostics on Klone
 
 Array 43900511 completed all eight CPU tasks on Klone. Each ran both 1M models for one seed on the same node with the [probe](arm_probe.py), using one CPU core and the pinned CPU environment. The inputs to the script were each training checkpoint and an output JSON path. Both arms used the same 400 paired starts and each passed 80 unchanged repeats. Use `klone_control` and `klone_arm-shuffle` in the [records](results/arm_probes.json) for this comparison.

@@ -11,5 +11,10 @@ set -euo pipefail
 export JAX_PLATFORMS=cpu TQDM_DISABLE=1 PYTHONDONTWRITEBYTECODE=1
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 export PYTHONPATH="$PWD/upstream:$PWD/upstream/impls"
+checkpoint="$1"
+if [[ -n "${SLURM_ARRAY_TASK_ID:-}" ]]; then
+    checkpoint="$(sed -n "${SLURM_ARRAY_TASK_ID}p" "$1")"
+fi
 mkdir -p "metrics/$SLURM_JOB_ID"
-srun --kill-on-bad-exit=1 --cpu-bind=cores env/bin/python3 -u cpu_eval.py "$1"
+echo "$checkpoint" > "metrics/$SLURM_JOB_ID/checkpoint.txt"
+srun --kill-on-bad-exit=1 --cpu-bind=cores env/bin/python3 -u cpu_eval.py "$checkpoint"
