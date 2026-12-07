@@ -33,10 +33,15 @@ if [[ "${2:-}" == arm-probe ]]; then
 fi
 cd "$root/upstream/impls"
 case "$1" in
-    double|triple) cube="$1";;
+    double|triple) cube="$1"; dataset="cube-$cube-play-v0";;
+    puzzle-4x4|scene)
+        [[ "${2:-}" == arm-confirm ]]
+        cube="$1"
+        dataset="$cube-play-v0"
+        ARM_CONDITIONS=control
+        ;;
     *) exit 2;;
 esac
-dataset="cube-$cube-play-v0"
 for suffix in "" "-val"; do
     test -s "$OGBENCH_DATA_DIR/$dataset$suffix.npz"
 done

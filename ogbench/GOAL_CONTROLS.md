@@ -96,3 +96,42 @@ for cube in double triple; do
   sbatch --export=ALL --array=0-$((modes*4-1)) --dependency=afterok:${smoke%%;*} --kill-on-invalid-dep=yes -t "0$hours:00:00" -J "chr-$cube-goal" cubes.sh "$cube" arm-confirm
 done
 ```
+
+## Puzzle and Scene baselines
+
+Submitted on 7 December 2026 under Tillicum STF. Use the official state-based play data, vanilla GCIQL with alpha 1.0 and expectile 0.9, and full current and goal observations. The launcher forces the control condition on these two tasks. No Cube-specific transformation is applied.
+
+| Dataset | Observation width | Smoke job | Baseline array | Time per seed requested |
+| --- | ---: | ---: | ---: | ---: |
+| puzzle-4x4-play-v0 | 83 | 585247 | 585248 | 3 h |
+| scene-play-v0 | 40 | 585249 | 585250 | 4 h |
+
+Each array index from 0 through 7 maps to training seed 9 through 16. Each seed runs 1M updates. Evaluate all five tasks for 50 episodes each at 100k, 800k, 900k and 1M. The first evaluation is diagnostic. Average the last three within seed, then report the mean and dispersion across seeds. Retain task-level results. Puzzle success depends on the button pattern. Scene also checks the cube, drawer and window. The goals differ from Cube, so future interventions must use the corresponding task definitions.
+
+To reproduce from a fresh prepared directory with the [pilot dependencies](README.md), place the launcher alongside `upstream/`, `support/`, `extra/`, `data/`, `search/`, `logs/` and `runs/`. The original run used `/gpfs/projects/stf/cutecat/chr/ogbench/task-baseline-v1`. The commands below validate the four official files, submit a ten-update smoke test with one rollout for each environment, then gate each full run on its own test. The ID files prevent duplicate submissions.
+
+```bash
+set -euo pipefail
+export OG_PYTHON=/gpfs/projects/stf/cutecat/cooking/env/bin/python3
+bash -n cubes.sh
+for dataset in puzzle-4x4-play-v0 scene-play-v0; do
+  for suffix in -val ''; do
+    file="$dataset$suffix.npz"
+    if [[ ! -s "data/$file" ]]; then
+      curl -fsSL --retry 2 --connect-timeout 18 --max-time 380 -o "$file.part" "https://rail.eecs.berkeley.edu/datasets/ogbench/$file"
+      unzip -tq "$file.part"
+      mv -n "$file.part" "data/$file"
+    else
+      unzip -tq "data/$file"
+    fi
+  done
+done
+for task in puzzle-4x4 scene; do
+  if [[ "$task" == scene ]]; then hours=4; else hours=3; fi
+  test ! -e "$task.smoke" && test ! -e "$task.full" || exit 1
+  smoke=$(sbatch --parsable --export=ALL --array=0 --qos=debug -t 00:08:00 -J "chr-$task-check" cubes.sh "$task" arm-confirm smoke)
+  echo "${smoke%%;*}" | tee "$task.smoke"
+  full=$(sbatch --parsable --export=ALL --array=0-7 --dependency="afterok:${smoke%%;*}" --kill-on-invalid-dep=yes -t "0$hours:00:00" -J "chr-$task-base" cubes.sh "$task" arm-confirm)
+  echo "${full%%;*}" | tee "$task.full"
+done
+```
