@@ -38,7 +38,7 @@ case "$1" in
         [[ "${2:-}" == arm-confirm ]]
         cube="$1"
         dataset="$cube-play-v0"
-        ARM_CONDITIONS=control
+        ARM_CONDITIONS="${ARM_CONDITIONS:-control}"
         ;;
     *) exit 2;;
 esac
@@ -86,6 +86,9 @@ case "${2:-full}" in
                 arm_count=${#arms[@]}
                 [[ "$SLURM_ARRAY_TASK_ID" -lt "$((8 * arm_count))" ]]
                 arm="${arms[SLURM_ARRAY_TASK_ID % arm_count]}"
+                if [[ "$cube" == puzzle-4x4 || "$cube" == scene ]]; then
+                    [[ "$arm" == control || "$arm" == arm-task-actor || "$arm" == arm-task-value ]]
+                fi
                 SEED=$((SLURM_ARRAY_TASK_ID / arm_count + 9))
             elif [[ "$2" == confirm ]]; then
                 [[ "$SLURM_ARRAY_TASK_ID" -lt 24 ]]

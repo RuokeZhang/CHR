@@ -52,7 +52,7 @@ A useful follow-up would isolate a reproducible actor–value asymmetry or inter
 
 ## Checks and launch
 
-In the prepared Tillicum directory `/gpfs/projects/stf/cutecat/chr/ogbench/goal-factor-v1`, use the same upstream checkout and dependencies as in the [pilot](README.md). The local static check uses NumPy to exercise the indexing function. GPU smoke tests cover actual JAX execution.
+For the original Cube patch at commit 2e521b5 in `/gpfs/projects/stf/cutecat/chr/ogbench/goal-factor-v1`, use the same upstream checkout and dependencies as in the [pilot](README.md). The local static check uses NumPy to exercise the indexing function. GPU smoke tests cover actual JAX execution.
 
 ```bash
 set -e
@@ -99,7 +99,7 @@ done
 
 ## Puzzle and Scene baselines
 
-Submitted on 7 December 2026 under Tillicum STF. Use the official state-based play data, vanilla GCIQL with alpha 1.0 and expectile 0.9, and full current and goal observations. The launcher forces the control condition on these two tasks. No Cube-specific transformation is applied.
+Submitted on 7 December 2026 under Tillicum STF. Use the official state-based play data, vanilla GCIQL with alpha 1.0 and expectile 0.9, and full current and goal observations. The launcher defaults to control on these two tasks. No Cube-specific transformation is applied.
 
 | Dataset | Observation width | Smoke job | Baseline array | Time per seed requested |
 | --- | ---: | ---: | ---: | ---: |
@@ -114,6 +114,7 @@ To reproduce from a fresh prepared directory with the [pilot dependencies](READM
 set -euo pipefail
 export OG_PYTHON=/gpfs/projects/stf/cutecat/cooking/env/bin/python3
 bash -n cubes.sh
+export ARM_CONDITIONS=control
 for dataset in puzzle-4x4-play-v0 scene-play-v0; do
   for suffix in -val ''; do
     file="$dataset$suffix.npz"
@@ -150,3 +151,75 @@ The [Double array](results/double_585075.csv) completed all 12 runs on 7 Decembe
 Value-only exceeded actor-only on all four seeds by 10.43 percentage points on average. Masking both accelerated early learning relative to masking only Q and V, but their late averages differed by just 0.03 points. This exploratory result does not establish equivalence. The masks exploit known task semantics and leave current observations intact.
 
 The remaining three arrays were running at 13:14 PST on 7 December. All 16 [Triple runs](results/triple_585077.csv) reached 100k. The four-seed averages were 5.40% for XYZ on both paths, 1.00% for persistent 50% shuffling, 0.60% for count-matched shuffling and 0.30% for flat 20%. At 800k, the first two XYZ seeds (9 and 10) each scored 44.40%, against 2.40% and 3.60% for the [corresponding controls](results/triple_580921.csv). These are interim, incomplete comparisons. The eight-seed control means at 100k were 20.55% on [Puzzle](results/puzzle_4x4_585248.csv) and 36.50% on [Scene](results/scene_585250.csv).
+
+## Actor-only and value-only transfer
+
+Submitted 7 December 2026. Each environment uses four matched seeds (9–12) and two treatments. The primary comparison is the late score of value-only minus actor-only within seed. Also report both differences from the original control on the same seeds. Do not pool the eight baseline seeds into a four-seed comparison. All 24 runs use 1M updates and the schedule above. The 100k result is diagnostic. The four seeds form a screen, with no claim of equivalence.
+
+| Environment | Retained goal features | Control | Smoke | Full |
+| --- | --- | ---: | ---: | ---: |
+| Cube Triple | Three cube positions | 580921 | 586071 | 586073 |
+| Puzzle 4×4 | Sixteen binary button states in their original one-hot representation | 585248 | 586074 | 586075 |
+| Scene | Cube position, two one-hot lock states, drawer and window positions | 585250 | 586076 | 586077 |
+
+Even array indices mask the actor goal at training and evaluation. Odd indices mask the goal for Q, target Q and V, including the critic call in the actor loss. The actor still sees the full goal in the value-only condition. All current observations, network widths, sampled indices and reward targets are unchanged. These masks use knowledge of the success predicate. Neither treatment learns which features to select.
+
+The check below reconstructs the retained inputs from raw simulator fields in the validation files, independently of the flattened observation layout. All 5,950 sampled rows passed, including a Double regression check. In the prepared Tillicum directory, the exact commands are
+
+```bash
+set -euo pipefail
+cd /gpfs/projects/stf/cutecat/chr/ogbench/pathways-v1
+export OG_PYTHON=/gpfs/projects/stf/cutecat/cooking/env/bin/python3
+bash -n cubes.sh
+check_dir=$(mktemp -d)
+patch -s -o "$check_dir/gciql_arm.py" upstream/impls/agents/gciql.py < arm_shuffle.patch
+"$OG_PYTHON" -m py_compile "$check_dir/gciql_arm.py"
+"$OG_PYTHON" - "$check_dir/gciql_arm.py" <<'PY'
+import ast, sys
+import numpy as jnp
+source = open(sys.argv[1]).read()
+mask = next(node for node in ast.parse(source).body if getattr(node, 'name', '') == 'task_goal')
+exec(ast.get_source_segment(source, mask))
+for env in ('cube-double', 'cube-triple', 'puzzle-4x4', 'scene'):
+    with jnp.load(f'data/{env}-play-v0-val.npz') as data:
+        goals = data['observations'][::101].astype(float)
+        qpos = data['qpos'][::101].astype(float)
+        expected = jnp.zeros_like(goals)
+        if env != 'puzzle-4x4':
+            cubes = {'cube-double': 2, 'cube-triple': 3, 'scene': 1}[env]
+            for cube in range(cubes):
+                start = 14 + cube * 7
+                output = 19 + cube * 9
+                expected[:, output:output+3] = (qpos[:, start:start+3] - [0.425, 0, 0]) * 10
+        if env in ('puzzle-4x4', 'scene'):
+            start = 19 if env == 'puzzle-4x4' else 28
+            for i, states in enumerate(data['button_states'][::101].T):
+                expected[:, start+4*i:start+4*i+2] = jnp.eye(2)[states.astype(int)]
+        if env == 'scene':
+            expected[:, 36] = qpos[:, 23] * 18
+            expected[:, 38] = qpos[:, 24] * 15
+        jnp.testing.assert_allclose(task_goal(goals), expected, atol=2e-6)
+        jnp.testing.assert_allclose(task_goal(goals[0]), expected[0], atol=2e-6)
+        print(env, len(goals), 'validation rows verified')
+PY
+```
+
+Run the following only for a new submission from a prepared directory. Each array depends on both of its own smoke runs. The test runs perform ten updates and one rollout each.
+
+```bash
+set -euo pipefail
+export OG_PYTHON=/gpfs/projects/stf/cutecat/cooking/env/bin/python3
+for task in triple puzzle-4x4 scene; do
+  if [[ "$task" == triple ]]; then
+    export ARM_CONDITIONS="arm-xyz-actor arm-xyz-value"
+  else
+    export ARM_CONDITIONS="arm-task-actor arm-task-value"
+  fi
+  if [[ "$task" == puzzle-4x4 ]]; then hours=3; else hours=4; fi
+  test ! -e "$task.smoke" && test ! -e "$task.full" || exit 1
+  smoke=$(sbatch --parsable --export=ALL --array=0-1 --qos=debug -t 00:08:00 -J "chr-$task-path-test" cubes.sh "$task" arm-confirm smoke)
+  echo "${smoke%%;*}" | tee "$task.smoke"
+  full=$(sbatch --parsable --export=ALL --array=0-7 --dependency="afterok:${smoke%%;*}" --kill-on-invalid-dep=yes -t "0$hours:00:00" -J "chr-$task-path" cubes.sh "$task" arm-confirm)
+  echo "${full%%;*}" | tee "$task.full"
+done
+```
