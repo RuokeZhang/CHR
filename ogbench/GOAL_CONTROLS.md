@@ -390,3 +390,16 @@ All eight GCIQL joint runs and the 16 GCIVL Double runs completed. These develop
 | [GCIVL Double](results/gcivl_double_590267.csv) | 36.70% | 55.30% | 50.70% | 59.20% | +8.50 [−6.59, 23.59] |
 
 The two new joint masks complete the previously unmeasured cells. Neither establishes a clear gain over value-only. On Double the ordering of the single-path interventions reversed across learners. GCIVL value-only minus actor-only was −4.60 points [−20.67, 11.47], with one win in four seeds. The GCIQL estimate was +10.43 points. The GCIVL interval is wide. Neither an advantage of actor-only nor a learner-independent value advantage follows from these four seeds. All 1,600 paired GCIQL log records agreed on value and critic losses when adding the actor mask. All 1,600 paired GCIVL Double records agreed on value loss and mean advantage when only the actor mask changed.
+
+### GCIVL transfer results
+
+All 64 GCIVL runs completed with four evaluations and a saved 1M checkpoint. The corresponding eight GCIQL joint runs also completed. The 6,400 paired GCIVL training records matched exactly on value loss and mean advantage when only the actor input changed. All entries use seeds 9–12. The two contrast columns show percentage points with paired, unadjusted 95% t intervals.
+
+| Environment | Full goals | Actor only | Value only | Both | Value minus actor | Both minus value |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Double](results/gcivl_double_590267.csv) | 36.70% | 55.30% | 50.70% | 59.20% | −4.60 [−20.67, 11.47] | +8.50 [−6.59, 23.59] |
+| [Triple](results/gcivl_triple_590269.csv) | 0.70% | 7.60% | 11.67% | 17.50% | +4.07 [−0.30, 8.44] | +5.83 [1.47, 10.20] |
+| [Puzzle](results/gcivl_puzzle_4x4_590271.csv) | 11.63% | 0.77% | 5.57% | 4.67% | +4.80 [3.19, 6.41] | −0.90 [−4.28, 2.48] |
+| [Scene](results/gcivl_scene_590273.csv) | 45.23% | 56.60% | 64.80% | 66.97% | +8.20 [−8.62, 25.02] | +2.17 [−7.72, 12.05] |
+
+The strongest shared pattern is the additional benefit of the actor mask on Triple after value masking. On both learners it improved every paired seed. GCIVL on Puzzle illustrates why a positive value-minus-actor contrast can mislead. All three interventions scored below full goals, with the joint condition losing 6.97 points [−9.39, −4.55]. A universal advantage for value-only filtering is unsupported.
