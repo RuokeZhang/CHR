@@ -354,3 +354,21 @@ for task in double triple; do
     echo "$task smoke=$(cat "$task.smoke") full=$(cat "$task.full")"
 done
 ```
+
+The screen was registered in [355df70](https://github.com/RuokeZhang/goal-learning-lab/commit/355df70f3ca21ce52673b9e259e16fd792060422) before submission. The raw-field check passed on 992 Double, 2,974 Triple, 992 Puzzle and 992 Scene validation rows. Near a vertical cube axis, float32 qpos cannot uniquely recover yaw. The check verifies the unit yaw vector and its unnormalized horizontal projection, then checks the exact stored coordinates under both masks. All four GPU smoke jobs exited successfully before their respective full arrays could run.
+
+| GCIQL screen | Smoke | Full | Runs | Seeds |
+| --- | ---: | ---: | ---: | --- |
+| Double | 590345 | 590346 | 8 | 9–12 |
+| Triple | 590347 | 590348 | 8 | 9–12 |
+
+The earlier joint and learner transfer arrays use the same development seeds. Their smoke and full job IDs are GCIQL Puzzle 590262/590263, GCIQL Scene 590264/590265, GCIVL Double 590266/590267, GCIVL Triple 590268/590269, GCIVL Puzzle 590270/590271 and GCIVL Scene 590272/590273. Keep all of these runs separate from confirmation.
+
+## Matched baseline design
+
+Use the pinned OGBench learners and full current observations throughout. Both external representations use task knowledge. Right-pad each goal vector with zeros to the original observation width. This preserves first-layer dimensions, hidden widths and initialization. Separate the historical compact oracle results from this matched comparison.
+
+- `oraclerep-fixed` uses [OGBench oracle representations](https://github.com/seohongpark/ogbench/blob/6eda27402c69681cfe584cc9f3a3fe2a24ec9163/ogbench/relabel_utils.py#L93-L155) from the dataset at the original sampled indices and the corresponding oracle environment at evaluation. The simulator provides six values on Double, nine on Triple and seven on Scene. Pad both training and evaluation goals for GCIQL and GCIVL.
+- `her-task` ports the [GCIQL HER-Task representation](https://github.com/cvg25/gs_her/blob/7dfcde2b73884a78464f766037cebc7462afd69f/src/agent/gciql.py#L142-L143) to the pinned OGBench learner. The goal input concatenates the projected current state and projected goal. Recompute the current-state part from the next observation when bootstrapping. The [separate full-state input](https://github.com/cvg25/gs_her/blob/7dfcde2b73884a78464f766037cebc7462afd69f/src/agent/networks/gc_mlp.py) remains available. Use the [published Double and Scene indices](https://github.com/cvg25/gs_her/blob/7dfcde2b73884a78464f766037cebc7462afd69f/src/data/ogbench.py#L80-L100), including just the on-bit per Scene switch. Triple is an extension that adds the third cube's XYZ. This tests the input rule under matched training. It does not reproduce the authors' separate PyTorch optimizer, goal encoder, two V heads or demonstration bound on Q targets.
+
+In `/gpfs/projects/stf/cutecat/chr/ogbench/matched-goals-v1` run `PATH=/gpfs/projects/stf/cutecat/cooking/env/bin:$PATH bash test_matched_goals.sh`. The check generates all 27 job-local configurations with a no-op runner in a temporary directory. It never loads a model or starts training.

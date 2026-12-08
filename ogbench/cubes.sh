@@ -38,7 +38,7 @@ case "$1" in
         [[ "${2:-}" == arm-confirm ]]
         cube="$1"
         dataset="$cube-play-v0"
-        ARM_CONDITIONS="${ARM_CONDITIONS:-control}"
+        if [[ "${OG_AGENT:-gciql}" == gciql ]]; then ARM_CONDITIONS="${ARM_CONDITIONS:-control}"; fi
         ;;
     *) exit 2;;
 esac
@@ -54,7 +54,7 @@ if [[ "${OG_AGENT:-gciql}" == gcivl ]]; then
     [[ "${2:-}" == arm-confirm ]]
     agent=gcivl
     alpha=10.0
-    ARM_CONDITIONS="control arm-task-actor arm-task-value arm-task-both"
+    ARM_CONDITIONS="${ARM_CONDITIONS:-control arm-task-actor arm-task-value arm-task-both}"
 fi
 if [[ "${2:-}" == candidate ]]; then
     alpha="$4"
@@ -93,10 +93,12 @@ case "${2:-full}" in
                 arm_count=${#arms[@]}
                 [[ "$SLURM_ARRAY_TASK_ID" -lt "$((8 * arm_count))" ]]
                 arm="${arms[SLURM_ARRAY_TASK_ID % arm_count]}"
-                if [[ "$cube" == puzzle-4x4 || "$cube" == scene ]]; then
+                if [[ "$cube" == scene ]]; then
+                    [[ "$arm" == control || "$arm" == arm-task-* || "$arm" == arm-drop-value || "$arm" == oraclerep-fixed || "$arm" == her-task ]]
+                elif [[ "$cube" == puzzle-4x4 ]]; then
                     [[ "$arm" == control || "$arm" == arm-task-actor || "$arm" == arm-task-value || "$arm" == arm-task-both ]]
                 fi
-                SEED=$((SLURM_ARRAY_TASK_ID / arm_count + 9))
+                SEED=$((SLURM_ARRAY_TASK_ID / arm_count + ${OG_FIRST_SEED:-9}))
             elif [[ "$2" == confirm ]]; then
                 [[ "$SLURM_ARRAY_TASK_ID" -lt 24 ]]
                 arms=(control 16 20)
@@ -151,7 +153,12 @@ case "${2:-full}" in
                         sed -i '/^    agent_class = agents/c\    from gciql_arm import GCIQLAgent as agent_class' "$entry"
                         grep -Fq 'from gciql_arm import GCIQLAgent as agent_class' "$entry"
                     fi
-                elif [[ "$arm" == oraclerep ]]; then
+                elif [[ "$arm" == her-task ]]; then
+                    [[ "$agent" == gciql ]]
+                    patch -s -o "$run_dir/gciql_her_task.py" agents/gciql.py < "$root/her_task.patch"
+                    sed -i '/^    agent_class = agents/c\    from gciql_her_task import GCIQLAgent as agent_class' "$entry"
+                    grep -Fq 'from gciql_her_task import GCIQLAgent as agent_class' "$entry"
+                elif [[ "$arm" == oraclerep || "$arm" == oraclerep-fixed ]]; then
                     # Upstream impls sample goals from full observations; use the oracle goals for GCDataset.
                     sed -e "0,/= self.get_observations(value_goal_idxs)$/s//= self.dataset['oracle_reps'][value_goal_idxs]/" \
                         -e "0,/= self.get_observations(actor_goal_idxs)$/s//= self.dataset['oracle_reps'][actor_goal_idxs]/" \
@@ -159,22 +166,32 @@ case "${2:-full}" in
                     [[ "$(grep -Fc "self.dataset['oracle_reps']" "$run_dir/oracle_dataset.py")" -eq 2 ]]
                     sed -i 's/^from utils.datasets import /from oracle_dataset import /' "$entry"
                     grep -Fq 'from oracle_dataset import ' "$entry"
-                    # GCIQL sizes its goal inputs from an observation; oracle goals hold each cube's xyz.
-                    oracle_goal_dim=9
-                    if [[ "$cube" == double ]]; then
-                        oracle_goal_dim=6
+                    if [[ "$arm" == oraclerep-fixed ]]; then
+                        # Pad the official compact goals identically for the dataset and the simulator.
+                        sed -i '/^        batch.*oracle_reps.*actor_goal_idxs.*$/a\        for key in ("value_goals", "actor_goals"):\n            padding = batch["observations"].shape[-1] - batch[key].shape[-1]\n            batch[key] = np.pad(batch[key], ((0, 0), (0, padding)))' "$run_dir/oracle_dataset.py"
+                        sed '/^        goal = info.get.*goal.*$/a\        goal = np.pad(goal, (0, observation.shape[-1] - goal.shape[-1]))' utils/evaluation.py > "$run_dir/oracle_evaluation.py"
+                        grep -Fq 'batch[key] = np.pad' "$run_dir/oracle_dataset.py"
+                        grep -Fq 'goal = np.pad' "$run_dir/oracle_evaluation.py"
+                        sed -i 's/^from utils.evaluation import /from oracle_evaluation import /' "$entry"
+                        grep -Fq 'from oracle_evaluation import evaluate' "$entry"
+                    else
+                        # GCIQL sizes its goal inputs from an observation; oracle goals hold each cube's xyz.
+                        oracle_goal_dim=9
+                        if [[ "$cube" == double ]]; then
+                            oracle_goal_dim=6
+                        fi
+                        sed "s/^        ex_goals = ex_observations$/        ex_goals = ex_observations[..., :$oracle_goal_dim]/" agents/gciql.py > "$run_dir/gciql_oracle.py"
+                        grep -Fq "ex_goals = ex_observations[..., :$oracle_goal_dim]" "$run_dir/gciql_oracle.py"
+                        sed -i '/^    agent_class = agents/c\    from gciql_oracle import GCIQLAgent as agent_class' "$entry"
+                        grep -Fq 'from gciql_oracle import GCIQLAgent as agent_class' "$entry"
                     fi
-                    sed "s/^        ex_goals = ex_observations$/        ex_goals = ex_observations[..., :$oracle_goal_dim]/" agents/gciql.py > "$run_dir/gciql_oracle.py"
-                    grep -Fq "ex_goals = ex_observations[..., :$oracle_goal_dim]" "$run_dir/gciql_oracle.py"
-                    sed -i '/^    agent_class = agents/c\    from gciql_oracle import GCIQLAgent as agent_class' "$entry"
-                    grep -Fq 'from gciql_oracle import GCIQLAgent as agent_class' "$entry"
                 elif [[ "$arm" != control ]]; then
                     cp "$root/search/round-$arm/proposal.json" "$run_dir/proposal.json"
                 fi
             fi
             sed -i "/^            if FLAGS.eval_on_cpu:/i\\            env.reset(seed=$eval_seed)" "$entry"
             grep -Fq "env.reset(seed=$eval_seed)" "$entry"
-            if [[ "$arm" != control && "$arm" != arm-* && "$arm" != orient-drop-value && "$arm" != oraclerep ]]; then
+            if [[ "$arm" != control && "$arm" != arm-* && "$arm" != orient-drop-value && "$arm" != oraclerep && "$arm" != oraclerep-fixed && "$arm" != her-task ]]; then
                 cp "$root/motion_goals.py" "$(dirname "$entry")/"
                 sed -i '/^    train_dataset = dataset_class/a\    from motion_goals import prefer_motion\n    prefer_motion(train_dataset, FLAGS.seed)' "$entry"
                 grep -Fq 'prefer_motion(train_dataset, FLAGS.seed)' "$entry"
@@ -184,9 +201,9 @@ case "${2:-full}" in
         ;;
     *) exit 2;;
 esac
-# The oraclerep arm uses OGBench's cube-positions-only goal for every network, from the same data.
-if [[ "${arm:-}" == oraclerep ]]; then
-    dataset="cube-$cube-play-oraclerep-v0"
+# Oracle variants load the same play data with OGBench's task representation.
+if [[ "${arm:-}" == oraclerep || "${arm:-}" == oraclerep-fixed ]]; then
+    dataset="${dataset%-v0}-oraclerep-v0"
 fi
 "$runner" -u "$entry" --env_name="$dataset" --agent="agents/$agent.py" --agent.alpha="$alpha" --agent.expectile="$expectile" \
     --seed="${SEED:-0}" --video_episodes=0 --save_dir="$run_dir" \
