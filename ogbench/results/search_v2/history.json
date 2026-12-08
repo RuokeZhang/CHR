@@ -1,0 +1,1460 @@
+{
+  "entries": {
+    "R0": {
+      "goal": "goal",
+      "hit": "",
+      "hypothesis": "Full goals",
+      "smoke": {
+        "seed": 1,
+        "wall_seconds": 184,
+        "evaluations": [
+          {
+            "step": 10,
+            "tasks": {
+              "task1_single_pnp_success": 0.0
+            },
+            "overall": 0.0,
+            "value_loss": 0.3354563,
+            "v_mean": 1.2487034
+          }
+        ]
+      },
+      "screen": {
+        "score": 0.35,
+        "scores": [
+          0.27999999999999997,
+          0.32999999999999996,
+          0.4,
+          0.39
+        ],
+        "runs": [
+          {
+            "seed": 1,
+            "wall_seconds": 1652,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.7,
+                  "task2_double_pnp1_success": 0.35,
+                  "task3_double_pnp2_success": 0.05,
+                  "task4_swap_success": 0.2,
+                  "task5_stack_success": 0.1
+                },
+                "overall": 0.27999999999999997,
+                "value_loss": 0.10835884,
+                "v_mean": -36.06433
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.65,
+                  "task2_double_pnp1_success": 0.3,
+                  "task3_double_pnp2_success": 0.35,
+                  "task4_swap_success": 0.0,
+                  "task5_stack_success": 0.1
+                },
+                "overall": 0.27999999999999997,
+                "value_loss": 0.08475327,
+                "v_mean": -35.48657
+              }
+            ]
+          },
+          {
+            "seed": 2,
+            "wall_seconds": 1640,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.75,
+                  "task2_double_pnp1_success": 0.3,
+                  "task3_double_pnp2_success": 0.3,
+                  "task4_swap_success": 0.05,
+                  "task5_stack_success": 0.1
+                },
+                "overall": 0.30000000000000004,
+                "value_loss": 0.09128766,
+                "v_mean": -34.985588
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.75,
+                  "task2_double_pnp1_success": 0.5,
+                  "task3_double_pnp2_success": 0.2,
+                  "task4_swap_success": 0.05,
+                  "task5_stack_success": 0.15
+                },
+                "overall": 0.32999999999999996,
+                "value_loss": 0.096487395,
+                "v_mean": -36.975502
+              }
+            ]
+          },
+          {
+            "seed": 3,
+            "wall_seconds": 1650,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.6,
+                  "task2_double_pnp1_success": 0.5,
+                  "task3_double_pnp2_success": 0.2,
+                  "task4_swap_success": 0.0,
+                  "task5_stack_success": 0.0
+                },
+                "overall": 0.26,
+                "value_loss": 0.09757126,
+                "v_mean": -35.984314
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.75,
+                  "task2_double_pnp1_success": 0.4,
+                  "task3_double_pnp2_success": 0.5,
+                  "task4_swap_success": 0.1,
+                  "task5_stack_success": 0.25
+                },
+                "overall": 0.4,
+                "value_loss": 0.057128973,
+                "v_mean": -37.581444
+              }
+            ]
+          },
+          {
+            "seed": 4,
+            "wall_seconds": 1657,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.55,
+                  "task2_double_pnp1_success": 0.5,
+                  "task3_double_pnp2_success": 0.1,
+                  "task4_swap_success": 0.0,
+                  "task5_stack_success": 0.15
+                },
+                "overall": 0.26,
+                "value_loss": 0.11208499,
+                "v_mean": -36.16577
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.8,
+                  "task2_double_pnp1_success": 0.45,
+                  "task3_double_pnp2_success": 0.45,
+                  "task4_swap_success": 0.05,
+                  "task5_stack_success": 0.2
+                },
+                "overall": 0.39,
+                "value_loss": 0.18054648,
+                "v_mean": -36.787567
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "R1": {
+      "goal": "zero_arm(goal)",
+      "hit": "",
+      "hypothesis": "Remove robot entries from critic goals",
+      "smoke": {
+        "seed": 1,
+        "wall_seconds": 28,
+        "evaluations": [
+          {
+            "step": 10,
+            "tasks": {
+              "task1_single_pnp_success": 0.0
+            },
+            "overall": 0.0,
+            "value_loss": 0.3399889,
+            "v_mean": 1.3797767
+          }
+        ]
+      },
+      "screen": {
+        "score": 0.47250000000000003,
+        "scores": [
+          0.38,
+          0.48,
+          0.5,
+          0.53
+        ],
+        "runs": [
+          {
+            "seed": 1,
+            "wall_seconds": 1605,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.8,
+                  "task2_double_pnp1_success": 0.5,
+                  "task3_double_pnp2_success": 0.7,
+                  "task4_swap_success": 0.1,
+                  "task5_stack_success": 0.45
+                },
+                "overall": 0.51,
+                "value_loss": 0.13460025,
+                "v_mean": -32.52729
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.7,
+                  "task2_double_pnp1_success": 0.55,
+                  "task3_double_pnp2_success": 0.5,
+                  "task4_swap_success": 0.1,
+                  "task5_stack_success": 0.05
+                },
+                "overall": 0.38,
+                "value_loss": 0.09178066,
+                "v_mean": -32.014885
+              }
+            ]
+          },
+          {
+            "seed": 2,
+            "wall_seconds": 1592,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.9,
+                  "task2_double_pnp1_success": 0.55,
+                  "task3_double_pnp2_success": 0.5,
+                  "task4_swap_success": 0.05,
+                  "task5_stack_success": 0.35
+                },
+                "overall": 0.47000000000000003,
+                "value_loss": 0.07440363,
+                "v_mean": -31.73272
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.75,
+                  "task2_double_pnp1_success": 0.6,
+                  "task3_double_pnp2_success": 0.55,
+                  "task4_swap_success": 0.2,
+                  "task5_stack_success": 0.3
+                },
+                "overall": 0.48,
+                "value_loss": 0.083517686,
+                "v_mean": -33.44236
+              }
+            ]
+          },
+          {
+            "seed": 3,
+            "wall_seconds": 1580,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.85,
+                  "task2_double_pnp1_success": 0.75,
+                  "task3_double_pnp2_success": 0.65,
+                  "task4_swap_success": 0.05,
+                  "task5_stack_success": 0.45
+                },
+                "overall": 0.55,
+                "value_loss": 0.101490945,
+                "v_mean": -32.436672
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.85,
+                  "task2_double_pnp1_success": 0.6,
+                  "task3_double_pnp2_success": 0.65,
+                  "task4_swap_success": 0.0,
+                  "task5_stack_success": 0.4
+                },
+                "overall": 0.5,
+                "value_loss": 0.06551168,
+                "v_mean": -34.41961
+              }
+            ]
+          },
+          {
+            "seed": 4,
+            "wall_seconds": 1757,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.9,
+                  "task2_double_pnp1_success": 0.55,
+                  "task3_double_pnp2_success": 0.5,
+                  "task4_swap_success": 0.0,
+                  "task5_stack_success": 0.45
+                },
+                "overall": 0.4800000000000001,
+                "value_loss": 0.09175734,
+                "v_mean": -32.436737
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.95,
+                  "task2_double_pnp1_success": 0.6,
+                  "task3_double_pnp2_success": 0.65,
+                  "task4_swap_success": 0.1,
+                  "task5_stack_success": 0.35
+                },
+                "overall": 0.53,
+                "value_loss": 0.16725734,
+                "v_mean": -33.16195
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "round-01": {
+      "parent": "R1",
+      "hypothesis": "Giving the critic each world feature\u2019s signed displacement to its goal will improve swap success by making the direction of each required change explicit.",
+      "mechanism": "Subtract the observation at each critic call from the goal, then zero the robot entries. Equal world features produce zero displacement regardless of how persistent they are.",
+      "justification": "",
+      "prediction": 0.53,
+      "diagnostic": "R1 beat R0 on all four seeds and raised mean success from 0.3500 to 0.4725, supporting the removal of robot entries from critic goals. Swap remained the weakest task at 0.10. At 400k updates, I predict mean swap success of 0.20 and overall wins over R1 on at least three paired seeds.",
+      "goal": "zero_arm(goal - state)",
+      "hit": "",
+      "diff": "--- R1/agent_candidate.py\n+++ round-01/agent_candidate.py\n@@ -32,3 +32,3 @@\n def critic_goal(state, goal, motion, spread, center, uniform, noise):\n-    return zero_arm(goal)\n+    return zero_arm(goal - state)\n \n",
+      "smoke": {
+        "seed": 1,
+        "wall_seconds": 28,
+        "evaluations": [
+          {
+            "step": 10,
+            "tasks": {
+              "task1_single_pnp_success": 0.0
+            },
+            "overall": 0.0,
+            "value_loss": 0.25223437,
+            "v_mean": 0.8993777
+          }
+        ]
+      },
+      "screen": {
+        "score": 0.43500000000000005,
+        "scores": [
+          0.37,
+          0.42000000000000004,
+          0.4,
+          0.55
+        ],
+        "runs": [
+          {
+            "seed": 1,
+            "wall_seconds": 1575,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.5,
+                  "task2_double_pnp1_success": 0.4,
+                  "task3_double_pnp2_success": 0.5,
+                  "task4_swap_success": 0.1,
+                  "task5_stack_success": 0.25
+                },
+                "overall": 0.35,
+                "value_loss": 0.14645563,
+                "v_mean": -33.977448
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.6,
+                  "task2_double_pnp1_success": 0.5,
+                  "task3_double_pnp2_success": 0.5,
+                  "task4_swap_success": 0.0,
+                  "task5_stack_success": 0.25
+                },
+                "overall": 0.37,
+                "value_loss": 0.11224827,
+                "v_mean": -32.679905
+              }
+            ]
+          },
+          {
+            "seed": 2,
+            "wall_seconds": 1548,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.85,
+                  "task2_double_pnp1_success": 0.55,
+                  "task3_double_pnp2_success": 0.4,
+                  "task4_swap_success": 0.05,
+                  "task5_stack_success": 0.2
+                },
+                "overall": 0.41,
+                "value_loss": 0.07610587,
+                "v_mean": -32.396835
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.55,
+                  "task2_double_pnp1_success": 0.7,
+                  "task3_double_pnp2_success": 0.6,
+                  "task4_swap_success": 0.05,
+                  "task5_stack_success": 0.2
+                },
+                "overall": 0.42000000000000004,
+                "value_loss": 0.10218407,
+                "v_mean": -34.14966
+              }
+            ]
+          },
+          {
+            "seed": 3,
+            "wall_seconds": 1562,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.65,
+                  "task2_double_pnp1_success": 0.8,
+                  "task3_double_pnp2_success": 0.55,
+                  "task4_swap_success": 0.05,
+                  "task5_stack_success": 0.25
+                },
+                "overall": 0.45999999999999996,
+                "value_loss": 0.08986649,
+                "v_mean": -33.575256
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.75,
+                  "task2_double_pnp1_success": 0.5,
+                  "task3_double_pnp2_success": 0.5,
+                  "task4_swap_success": 0.0,
+                  "task5_stack_success": 0.25
+                },
+                "overall": 0.4,
+                "value_loss": 0.08019425,
+                "v_mean": -35.07541
+              }
+            ]
+          },
+          {
+            "seed": 4,
+            "wall_seconds": 1513,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.85,
+                  "task2_double_pnp1_success": 0.7,
+                  "task3_double_pnp2_success": 0.65,
+                  "task4_swap_success": 0.1,
+                  "task5_stack_success": 0.2
+                },
+                "overall": 0.5,
+                "value_loss": 0.09182097,
+                "v_mean": -33.519127
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.9,
+                  "task2_double_pnp1_success": 0.5,
+                  "task3_double_pnp2_success": 0.8,
+                  "task4_swap_success": 0.2,
+                  "task5_stack_success": 0.35
+                },
+                "overall": 0.55,
+                "value_loss": 0.09867297,
+                "v_mean": -33.919323
+              }
+            ]
+          }
+        ]
+      },
+      "wins": 1,
+      "gain": -0.03749999999999998,
+      "decision": "Screen only"
+    },
+    "round-02": {
+      "parent": "R1",
+      "hypothesis": "Giving partial terminal credit for near matches across world features will raise mean success at 400k by at least 0.04 over R1, with wins on at least three of four paired seeds.",
+      "mechanism": "Keep R1\u2019s absolute world goal. Scale each world-feature error by 20% of its training spread, then take the RMS of the squared errors. Partial credit falls from one at an exact world match to zero when this statistic reaches one. Squaring before pooling makes an isolated large error count more heavily.",
+      "justification": "",
+      "prediction": 0.525,
+      "diagnostic": "Round-01\u2019s displacement goal scored 0.4350 against R1\u2019s 0.4725 and won only seed 4. Mean swap success also fell from 0.10 to 0.0625, favoring retention of R1\u2019s absolute world goal. With partial terminal credit, I predict the four-seed V mean at 400k will rise from R1\u2019s -33.26 to above -32.0.",
+      "goal": "zero_arm(goal)",
+      "hit": "clip(1 - world_rms(square((goal - state) / (0.2 * spread + 1e-06))), 0, 1)",
+      "diff": "--- R1/agent_candidate.py\n+++ round-02/agent_candidate.py\n@@ -30,2 +30,4 @@\n \n+\n+from sampler_candidate import extra_hit\n \n@@ -44,2 +46,6 @@\n     policy = inputs(observations, batch['actor_goals'], jax.random.fold_in(rng, 2))\n+    hit = jnp.asarray(extra_hit(*current))\n+    assert hit.shape == (goals.shape[0], 1)\n+    masks = batch['masks'] * (1.0 - jnp.clip(hit.squeeze(-1), 0., 1.))\n+    batch = dict(batch, rewards=-masks, masks=masks)\n     transformed = critic_goal(*current)\n--- R1/sampler_candidate.py\n+++ round-02/sampler_candidate.py\n@@ -0,0 +1,21 @@\n+import jax.numpy as jnp\n+\n+PROPRIO_DIM = 19\n+from jax.numpy import abs as absolute, sqrt, square, tanh, exp, maximum, minimum, where, clip\n+from jax.nn import sigmoid\n+\n+\n+def zero_arm(values):\n+    return values.at[..., :PROPRIO_DIM].set(0.0)\n+\n+\n+def world_mean(values):\n+    return values[..., PROPRIO_DIM:].mean(axis=-1, keepdims=True)\n+\n+\n+def world_rms(values):\n+    return sqrt(world_mean(square(values)) + 1e-12)\n+\n+\n+def extra_hit(state, goal, motion, spread, center, uniform, noise):\n+    return clip(1 - world_rms(square((goal - state) / (0.2 * spread + 1e-06))), 0, 1)\n",
+      "smoke": {
+        "seed": 1,
+        "wall_seconds": 24,
+        "evaluations": [
+          {
+            "step": 10,
+            "tasks": {
+              "task1_single_pnp_success": 0.0
+            },
+            "overall": 0.0,
+            "value_loss": 0.34025264,
+            "v_mean": 1.381315
+          }
+        ]
+      },
+      "screen": {
+        "score": 0.47,
+        "scores": [
+          0.37,
+          0.48999999999999994,
+          0.51,
+          0.51
+        ],
+        "runs": [
+          {
+            "seed": 1,
+            "wall_seconds": 1546,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.75,
+                  "task2_double_pnp1_success": 0.6,
+                  "task3_double_pnp2_success": 0.55,
+                  "task4_swap_success": 0.05,
+                  "task5_stack_success": 0.45
+                },
+                "overall": 0.4800000000000001,
+                "value_loss": 0.12566581,
+                "v_mean": -31.766169
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.5,
+                  "task2_double_pnp1_success": 0.7,
+                  "task3_double_pnp2_success": 0.45,
+                  "task4_swap_success": 0.05,
+                  "task5_stack_success": 0.15
+                },
+                "overall": 0.37,
+                "value_loss": 0.09583629,
+                "v_mean": -31.236805
+              }
+            ]
+          },
+          {
+            "seed": 2,
+            "wall_seconds": 1519,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.95,
+                  "task2_double_pnp1_success": 0.8,
+                  "task3_double_pnp2_success": 0.45,
+                  "task4_swap_success": 0.15,
+                  "task5_stack_success": 0.35
+                },
+                "overall": 0.54,
+                "value_loss": 0.07542351,
+                "v_mean": -30.886232
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.95,
+                  "task2_double_pnp1_success": 0.6,
+                  "task3_double_pnp2_success": 0.65,
+                  "task4_swap_success": 0.05,
+                  "task5_stack_success": 0.2
+                },
+                "overall": 0.48999999999999994,
+                "value_loss": 0.10186254,
+                "v_mean": -32.706047
+              }
+            ]
+          },
+          {
+            "seed": 3,
+            "wall_seconds": 1526,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 1.0,
+                  "task2_double_pnp1_success": 0.65,
+                  "task3_double_pnp2_success": 0.6,
+                  "task4_swap_success": 0.1,
+                  "task5_stack_success": 0.45
+                },
+                "overall": 0.56,
+                "value_loss": 0.10032367,
+                "v_mean": -31.656683
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.95,
+                  "task2_double_pnp1_success": 0.75,
+                  "task3_double_pnp2_success": 0.55,
+                  "task4_swap_success": 0.05,
+                  "task5_stack_success": 0.25
+                },
+                "overall": 0.51,
+                "value_loss": 0.07944055,
+                "v_mean": -33.527596
+              }
+            ]
+          },
+          {
+            "seed": 4,
+            "wall_seconds": 1534,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.85,
+                  "task2_double_pnp1_success": 0.7,
+                  "task3_double_pnp2_success": 0.55,
+                  "task4_swap_success": 0.15,
+                  "task5_stack_success": 0.2
+                },
+                "overall": 0.48999999999999994,
+                "value_loss": 0.09456102,
+                "v_mean": -31.672169
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.9,
+                  "task2_double_pnp1_success": 0.6,
+                  "task3_double_pnp2_success": 0.65,
+                  "task4_swap_success": 0.15,
+                  "task5_stack_success": 0.25
+                },
+                "overall": 0.51,
+                "value_loss": 0.13102512,
+                "v_mean": -32.422226
+              }
+            ]
+          }
+        ]
+      },
+      "wins": 2,
+      "gain": -0.0025000000000000577,
+      "decision": "Screen only"
+    },
+    "round-03": {
+      "parent": "R1",
+      "hypothesis": "If R1\u2019s critic relies too heavily on individual world-goal features, randomly hiding those features during training will improve mean success by at least 0.04 over R1 at 400k updates, with wins on at least three of seeds 1\u20134.",
+      "mechanism": "At each critic-goal call, independently replace each world-goal entry with its training mean with probability 0.15. This intermittently hides even long-lived cues while preserving the absolute goal values in the visible entries.",
+      "justification": "",
+      "prediction": 0.5225,
+      "diagnostic": "Round-02\u2019s soft terminal credit raised mean V from -33.26 to -32.47, but mean success was 0.4700 against R1\u2019s 0.4725, with wins only on seeds 2 and 3. The shift in value estimates did not translate into a mean success gain. With feature masking, I predict mean stack success at 400k will rise from R1\u2019s 0.275 to at least 0.35.",
+      "goal": "zero_arm(where(uniform < 0.15, center, goal))",
+      "hit": "",
+      "diff": "--- R1/agent_candidate.py\n+++ round-03/agent_candidate.py\n@@ -32,3 +32,3 @@\n def critic_goal(state, goal, motion, spread, center, uniform, noise):\n-    return zero_arm(goal)\n+    return zero_arm(where(uniform < 0.15, center, goal))\n \n",
+      "smoke": {
+        "seed": 1,
+        "wall_seconds": 25,
+        "evaluations": [
+          {
+            "step": 10,
+            "tasks": {
+              "task1_single_pnp_success": 0.0
+            },
+            "overall": 0.0,
+            "value_loss": 0.36498672,
+            "v_mean": 1.4556537
+          }
+        ]
+      },
+      "screen": {
+        "score": 0.45999999999999996,
+        "scores": [
+          0.31,
+          0.51,
+          0.5,
+          0.5199999999999999
+        ],
+        "runs": [
+          {
+            "seed": 1,
+            "wall_seconds": 1560,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.75,
+                  "task2_double_pnp1_success": 0.55,
+                  "task3_double_pnp2_success": 0.55,
+                  "task4_swap_success": 0.15,
+                  "task5_stack_success": 0.15
+                },
+                "overall": 0.43,
+                "value_loss": 0.14797546,
+                "v_mean": -29.28122
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.5,
+                  "task2_double_pnp1_success": 0.4,
+                  "task3_double_pnp2_success": 0.45,
+                  "task4_swap_success": 0.2,
+                  "task5_stack_success": 0.0
+                },
+                "overall": 0.31,
+                "value_loss": 0.14587402,
+                "v_mean": -28.921005
+              }
+            ]
+          },
+          {
+            "seed": 2,
+            "wall_seconds": 1526,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.95,
+                  "task2_double_pnp1_success": 0.6,
+                  "task3_double_pnp2_success": 0.8,
+                  "task4_swap_success": 0.1,
+                  "task5_stack_success": 0.05
+                },
+                "overall": 0.4999999999999999,
+                "value_loss": 0.12660135,
+                "v_mean": -28.539476
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.95,
+                  "task2_double_pnp1_success": 0.6,
+                  "task3_double_pnp2_success": 0.75,
+                  "task4_swap_success": 0.05,
+                  "task5_stack_success": 0.2
+                },
+                "overall": 0.51,
+                "value_loss": 0.12694421,
+                "v_mean": -30.471277
+              }
+            ]
+          },
+          {
+            "seed": 3,
+            "wall_seconds": 1527,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.85,
+                  "task2_double_pnp1_success": 0.75,
+                  "task3_double_pnp2_success": 0.65,
+                  "task4_swap_success": 0.1,
+                  "task5_stack_success": 0.2
+                },
+                "overall": 0.51,
+                "value_loss": 0.099661544,
+                "v_mean": -28.828518
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 1.0,
+                  "task2_double_pnp1_success": 0.55,
+                  "task3_double_pnp2_success": 0.6,
+                  "task4_swap_success": 0.2,
+                  "task5_stack_success": 0.15
+                },
+                "overall": 0.5,
+                "value_loss": 0.10882758,
+                "v_mean": -31.386086
+              }
+            ]
+          },
+          {
+            "seed": 4,
+            "wall_seconds": 1545,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.9,
+                  "task2_double_pnp1_success": 0.35,
+                  "task3_double_pnp2_success": 0.35,
+                  "task4_swap_success": 0.1,
+                  "task5_stack_success": 0.05
+                },
+                "overall": 0.35000000000000003,
+                "value_loss": 0.109444246,
+                "v_mean": -29.06845
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.95,
+                  "task2_double_pnp1_success": 0.75,
+                  "task3_double_pnp2_success": 0.85,
+                  "task4_swap_success": 0.0,
+                  "task5_stack_success": 0.05
+                },
+                "overall": 0.5199999999999999,
+                "value_loss": 0.20054555,
+                "v_mean": -30.261879
+              }
+            ]
+          }
+        ]
+      },
+      "wins": 1,
+      "gain": -0.012500000000000067,
+      "decision": "Screen only"
+    },
+    "round-04": {
+      "parent": "R1",
+      "hypothesis": "If the critic overlooks meaningful differences in world-goal features with small training spread, standardizing those features will raise mean success by at least 0.04 over R1 at 400k updates, with wins on at least three of seeds 1\u20134.",
+      "mechanism": "Center each world-goal feature at its training mean and divide by its training spread. Floor the denominator at one quarter of the RMS world spread plus epsilon to limit amplification of nearly constant features. Every critic call receives the same encoding of a given goal.",
+      "justification": "",
+      "prediction": 0.525,
+      "diagnostic": "Round-03 scored 0.4600 against R1\u2019s 0.4725 and won only seed 2. Masking raised value loss on all four seeds and cut mean stack success from 0.275 to 0.100, consistent with hiding goal information needed for stacking. With deterministic scaling, I predict mean stack success of at least 0.35 at 400k.",
+      "goal": "zero_arm((goal - center) / maximum(spread, 0.25 * world_rms(spread) + 1e-06))",
+      "hit": "",
+      "diff": "--- R1/agent_candidate.py\n+++ round-04/agent_candidate.py\n@@ -32,3 +32,3 @@\n def critic_goal(state, goal, motion, spread, center, uniform, noise):\n-    return zero_arm(goal)\n+    return zero_arm((goal - center) / maximum(spread, 0.25 * world_rms(spread) + 1e-06))\n \n",
+      "smoke": {
+        "seed": 1,
+        "wall_seconds": 23,
+        "evaluations": [
+          {
+            "step": 10,
+            "tasks": {
+              "task1_single_pnp_success": 0.0
+            },
+            "overall": 0.0,
+            "value_loss": 0.30329013,
+            "v_mean": 1.3412365
+          }
+        ]
+      },
+      "screen": {
+        "score": 0.51,
+        "scores": [
+          0.51,
+          0.48999999999999994,
+          0.47000000000000003,
+          0.57
+        ],
+        "runs": [
+          {
+            "seed": 1,
+            "wall_seconds": 1530,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.65,
+                  "task2_double_pnp1_success": 0.7,
+                  "task3_double_pnp2_success": 0.7,
+                  "task4_swap_success": 0.1,
+                  "task5_stack_success": 0.25
+                },
+                "overall": 0.48,
+                "value_loss": 0.13349041,
+                "v_mean": -32.98191
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.65,
+                  "task2_double_pnp1_success": 0.8,
+                  "task3_double_pnp2_success": 0.8,
+                  "task4_swap_success": 0.05,
+                  "task5_stack_success": 0.25
+                },
+                "overall": 0.51,
+                "value_loss": 0.10656875,
+                "v_mean": -32.203583
+              }
+            ]
+          },
+          {
+            "seed": 2,
+            "wall_seconds": 1510,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.9,
+                  "task2_double_pnp1_success": 0.8,
+                  "task3_double_pnp2_success": 0.55,
+                  "task4_swap_success": 0.15,
+                  "task5_stack_success": 0.4
+                },
+                "overall": 0.5599999999999999,
+                "value_loss": 0.07846603,
+                "v_mean": -32.05389
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.95,
+                  "task2_double_pnp1_success": 0.7,
+                  "task3_double_pnp2_success": 0.4,
+                  "task4_swap_success": 0.05,
+                  "task5_stack_success": 0.35
+                },
+                "overall": 0.48999999999999994,
+                "value_loss": 0.09828606,
+                "v_mean": -33.73116
+              }
+            ]
+          },
+          {
+            "seed": 3,
+            "wall_seconds": 1544,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.55,
+                  "task2_double_pnp1_success": 0.6,
+                  "task3_double_pnp2_success": 0.55,
+                  "task4_swap_success": 0.05,
+                  "task5_stack_success": 0.35
+                },
+                "overall": 0.42000000000000004,
+                "value_loss": 0.08228071,
+                "v_mean": -32.724854
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.85,
+                  "task2_double_pnp1_success": 0.65,
+                  "task3_double_pnp2_success": 0.5,
+                  "task4_swap_success": 0.0,
+                  "task5_stack_success": 0.35
+                },
+                "overall": 0.47000000000000003,
+                "value_loss": 0.069233336,
+                "v_mean": -34.409073
+              }
+            ]
+          },
+          {
+            "seed": 4,
+            "wall_seconds": 1494,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.9,
+                  "task2_double_pnp1_success": 0.5,
+                  "task3_double_pnp2_success": 0.75,
+                  "task4_swap_success": 0.25,
+                  "task5_stack_success": 0.45
+                },
+                "overall": 0.5700000000000001,
+                "value_loss": 0.09521358,
+                "v_mean": -32.740467
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 1.0,
+                  "task2_double_pnp1_success": 0.65,
+                  "task3_double_pnp2_success": 0.7,
+                  "task4_swap_success": 0.05,
+                  "task5_stack_success": 0.45
+                },
+                "overall": 0.57,
+                "value_loss": 0.13643219,
+                "v_mean": -33.58611
+              }
+            ]
+          }
+        ]
+      },
+      "wins": 3,
+      "gain": 0.03749999999999998,
+      "decision": "Screen only"
+    },
+    "round-05": {
+      "parent": "round-04",
+      "hypothesis": "Treating small world-feature discrepancies as exact matches in the critic goal will help the critic distinguish which features still need to move. I predict mean success of at least 0.5125 at 400k updates, with wins over R1 on at least three of seeds 1\u20134.",
+      "mechanism": "At each critic call, replace a goal feature with its current observed value when their absolute difference is at most one quarter of that feature\u2019s training spread. Apply round-04\u2019s standardization to the resulting goal. Larger discrepancies retain their full target precision.",
+      "justification": "",
+      "prediction": 0.535,
+      "diagnostic": "Round-04 beat R1 on seeds 1, 2 and 4. Its mean of 0.5100 fell one successful episode short of the 0.5125 gate across 400 episodes. Standardization improved mean stack success from 0.275 to 0.350, while swap fell from 0.100 to 0.0375. I predict mean swap success will recover to at least 0.100 at 400k.",
+      "goal": "zero_arm((where(absolute(goal - state) <= 0.25 * spread, state, goal) - center) / maximum(spread, 0.25 * world_rms(spread) + 1e-06))",
+      "hit": "",
+      "diff": "--- round-04/agent_candidate.py\n+++ round-05/agent_candidate.py\n@@ -32,3 +32,3 @@\n def critic_goal(state, goal, motion, spread, center, uniform, noise):\n-    return zero_arm((goal - center) / maximum(spread, 0.25 * world_rms(spread) + 1e-06))\n+    return zero_arm((where(absolute(goal - state) <= 0.25 * spread, state, goal) - center) / maximum(spread, 0.25 * world_rms(spread) + 1e-06))\n \n",
+      "smoke": {
+        "seed": 1,
+        "wall_seconds": 24,
+        "evaluations": [
+          {
+            "step": 10,
+            "tasks": {
+              "task1_single_pnp_success": 0.0
+            },
+            "overall": 0.0,
+            "value_loss": 0.30377063,
+            "v_mean": 1.3421638
+          }
+        ]
+      },
+      "screen": {
+        "score": 0.43500000000000005,
+        "scores": [
+          0.33999999999999997,
+          0.43000000000000005,
+          0.4600000000000001,
+          0.51
+        ],
+        "runs": [
+          {
+            "seed": 1,
+            "wall_seconds": 1570,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.7,
+                  "task2_double_pnp1_success": 0.55,
+                  "task3_double_pnp2_success": 0.5,
+                  "task4_swap_success": 0.1,
+                  "task5_stack_success": 0.1
+                },
+                "overall": 0.39,
+                "value_loss": 0.14500445,
+                "v_mean": -33.165375
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.55,
+                  "task2_double_pnp1_success": 0.25,
+                  "task3_double_pnp2_success": 0.45,
+                  "task4_swap_success": 0.15,
+                  "task5_stack_success": 0.3
+                },
+                "overall": 0.33999999999999997,
+                "value_loss": 0.08292063,
+                "v_mean": -32.202522
+              }
+            ]
+          },
+          {
+            "seed": 2,
+            "wall_seconds": 1565,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.9,
+                  "task2_double_pnp1_success": 0.3,
+                  "task3_double_pnp2_success": 0.45,
+                  "task4_swap_success": 0.05,
+                  "task5_stack_success": 0.1
+                },
+                "overall": 0.36,
+                "value_loss": 0.07180013,
+                "v_mean": -31.982044
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.75,
+                  "task2_double_pnp1_success": 0.6,
+                  "task3_double_pnp2_success": 0.55,
+                  "task4_swap_success": 0.05,
+                  "task5_stack_success": 0.2
+                },
+                "overall": 0.43000000000000005,
+                "value_loss": 0.08498942,
+                "v_mean": -33.54422
+              }
+            ]
+          },
+          {
+            "seed": 3,
+            "wall_seconds": 1555,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.7,
+                  "task2_double_pnp1_success": 0.4,
+                  "task3_double_pnp2_success": 0.65,
+                  "task4_swap_success": 0.15,
+                  "task5_stack_success": 0.35
+                },
+                "overall": 0.45,
+                "value_loss": 0.10142274,
+                "v_mean": -32.852196
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.75,
+                  "task2_double_pnp1_success": 0.6,
+                  "task3_double_pnp2_success": 0.5,
+                  "task4_swap_success": 0.05,
+                  "task5_stack_success": 0.4
+                },
+                "overall": 0.4600000000000001,
+                "value_loss": 0.06990992,
+                "v_mean": -34.610878
+              }
+            ]
+          },
+          {
+            "seed": 4,
+            "wall_seconds": 1563,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.7,
+                  "task2_double_pnp1_success": 0.35,
+                  "task3_double_pnp2_success": 0.35,
+                  "task4_swap_success": 0.05,
+                  "task5_stack_success": 0.1
+                },
+                "overall": 0.31,
+                "value_loss": 0.0797248,
+                "v_mean": -32.969475
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.8,
+                  "task2_double_pnp1_success": 0.8,
+                  "task3_double_pnp2_success": 0.45,
+                  "task4_swap_success": 0.15,
+                  "task5_stack_success": 0.35
+                },
+                "overall": 0.51,
+                "value_loss": 0.15422148,
+                "v_mean": -33.614082
+              }
+            ]
+          }
+        ]
+      },
+      "wins": 0,
+      "gain": -0.03749999999999998,
+      "decision": "Screen only"
+    },
+    "round-06": {
+      "parent": "round-04",
+      "hypothesis": "Giving the critic a scalar distance to the goal alongside the absolute world target will raise mean success at 400k to at least 0.5125, with wins over R1 on at least three of seeds 1\u20134.",
+      "mechanism": "At each critic call, compute the mean absolute world-feature error in round-04\u2019s standardized units and bound it with tanh. Place that scalar in each zeroed robot-goal slot so the critic sees both the distance and the full standardized world target.",
+      "justification": "",
+      "prediction": 0.53,
+      "diagnostic": "Round-05\u2019s substitution of current values for nearby targets raised mean swap success from 0.0375 to 0.1000, but mean double pick/place 1 success fell from 0.7000 to 0.5625. Overall success fell from 0.5100 to 0.4350, with losses to round-04 on all four seeds. I predict that adding the distance cue while preserving target precision will raise mean swap success from round-04\u2019s 0.0375 to at least 0.1000 at 400k.",
+      "goal": "zero_arm((goal - center) / maximum(spread, 0.25 * world_rms(spread) + 1e-06)) + (1 - zero_arm(0 * spread + 1)) * tanh(world_mean(absolute(goal - state) / maximum(spread, 0.25 * world_rms(spread) + 1e-06)))",
+      "hit": "",
+      "diff": "--- round-04/agent_candidate.py\n+++ round-06/agent_candidate.py\n@@ -32,3 +32,3 @@\n def critic_goal(state, goal, motion, spread, center, uniform, noise):\n-    return zero_arm((goal - center) / maximum(spread, 0.25 * world_rms(spread) + 1e-06))\n+    return zero_arm((goal - center) / maximum(spread, 0.25 * world_rms(spread) + 1e-06)) + (1 - zero_arm(0 * spread + 1)) * tanh(world_mean(absolute(goal - state) / maximum(spread, 0.25 * world_rms(spread) + 1e-06)))\n \n"
+    }
+  },
+  "jobs": {
+    "A-R0": {
+      "protocol": "smoke",
+      "tasks": [
+        [
+          "R0",
+          1
+        ]
+      ],
+      "submitted": "2026-12-08T00:21:35-08:00",
+      "id": "590732",
+      "complete": true,
+      "seconds": 184
+    },
+    "A-R1": {
+      "protocol": "smoke",
+      "tasks": [
+        [
+          "R1",
+          1
+        ]
+      ],
+      "submitted": "2026-12-08T00:26:05-08:00",
+      "id": "590750",
+      "complete": true,
+      "seconds": 28
+    },
+    "C-references": {
+      "protocol": "screen",
+      "tasks": [
+        [
+          "R0",
+          1
+        ],
+        [
+          "R1",
+          1
+        ],
+        [
+          "R0",
+          2
+        ],
+        [
+          "R1",
+          2
+        ],
+        [
+          "R0",
+          3
+        ],
+        [
+          "R1",
+          3
+        ],
+        [
+          "R0",
+          4
+        ],
+        [
+          "R1",
+          4
+        ]
+      ],
+      "submitted": "2026-12-08T00:33:36-08:00",
+      "id": "590778",
+      "finished": 7,
+      "complete": true,
+      "seconds": 13133
+    },
+    "D-test-round-01": {
+      "protocol": "smoke",
+      "tasks": [
+        [
+          "round-01",
+          1
+        ]
+      ],
+      "submitted": "2026-12-08T01:19:16-08:00",
+      "id": "591255",
+      "complete": true,
+      "seconds": 28
+    },
+    "D-screen-round-01": {
+      "protocol": "screen",
+      "tasks": [
+        [
+          "round-01",
+          1
+        ],
+        [
+          "round-01",
+          2
+        ],
+        [
+          "round-01",
+          3
+        ],
+        [
+          "round-01",
+          4
+        ]
+      ],
+      "submitted": "2026-12-08T01:22:16-08:00",
+      "id": "591278",
+      "finished": 1,
+      "complete": true,
+      "seconds": 6198
+    },
+    "D-test-round-02": {
+      "protocol": "smoke",
+      "tasks": [
+        [
+          "round-02",
+          1
+        ]
+      ],
+      "submitted": "2026-12-08T01:50:09-08:00",
+      "id": "591455",
+      "complete": true,
+      "seconds": 24
+    },
+    "D-screen-round-02": {
+      "protocol": "screen",
+      "tasks": [
+        [
+          "round-02",
+          1
+        ],
+        [
+          "round-02",
+          2
+        ],
+        [
+          "round-02",
+          3
+        ],
+        [
+          "round-02",
+          4
+        ]
+      ],
+      "submitted": "2026-12-08T01:51:39-08:00",
+      "id": "591472",
+      "finished": 3,
+      "complete": true,
+      "seconds": 6125
+    },
+    "D-test-round-03": {
+      "protocol": "smoke",
+      "tasks": [
+        [
+          "round-03",
+          1
+        ]
+      ],
+      "submitted": "2026-12-08T02:19:38-08:00",
+      "id": "591584",
+      "complete": true,
+      "seconds": 25
+    },
+    "D-screen-round-03": {
+      "protocol": "screen",
+      "tasks": [
+        [
+          "round-03",
+          1
+        ],
+        [
+          "round-03",
+          2
+        ],
+        [
+          "round-03",
+          3
+        ],
+        [
+          "round-03",
+          4
+        ]
+      ],
+      "submitted": "2026-12-08T02:21:09-08:00",
+      "id": "591590",
+      "finished": 2,
+      "complete": true,
+      "seconds": 6158
+    },
+    "D-test-round-04": {
+      "protocol": "smoke",
+      "tasks": [
+        [
+          "round-04",
+          1
+        ]
+      ],
+      "submitted": "2026-12-08T02:48:43-08:00",
+      "id": "591681",
+      "complete": true,
+      "seconds": 23
+    },
+    "D-screen-round-04": {
+      "protocol": "screen",
+      "tasks": [
+        [
+          "round-04",
+          1
+        ],
+        [
+          "round-04",
+          2
+        ],
+        [
+          "round-04",
+          3
+        ],
+        [
+          "round-04",
+          4
+        ]
+      ],
+      "submitted": "2026-12-08T02:50:14-08:00",
+      "id": "591694",
+      "finished": 3,
+      "complete": true,
+      "seconds": 6078
+    },
+    "D-test-round-05": {
+      "protocol": "smoke",
+      "tasks": [
+        [
+          "round-05",
+          1
+        ]
+      ],
+      "submitted": "2026-12-08T03:18:26-08:00",
+      "id": "591807",
+      "complete": true,
+      "seconds": 24
+    },
+    "D-screen-round-05": {
+      "protocol": "screen",
+      "tasks": [
+        [
+          "round-05",
+          1
+        ],
+        [
+          "round-05",
+          2
+        ],
+        [
+          "round-05",
+          3
+        ],
+        [
+          "round-05",
+          4
+        ]
+      ],
+      "submitted": "2026-12-08T03:19:57-08:00",
+      "id": "591811",
+      "complete": true,
+      "seconds": 6253
+    },
+    "D-test-round-06": {
+      "protocol": "smoke",
+      "tasks": [
+        [
+          "round-06",
+          1
+        ]
+      ],
+      "submitted": "2026-12-08T03:47:56-08:00",
+      "id": "592003"
+    }
+  },
+  "promotions": [],
+  "misses": 1,
+  "stopped": "ValueError Slurm 592003_0 ended FAILED 1:0",
+  "created": "2026-12-07T22:48:21-08:00",
+  "updated": "2026-12-08T03:49:26-08:00",
+  "status": "Stopped | ValueError Slurm 592003_0 ended FAILED 1:0",
+  "incident": {
+    "time": "2026-12-07T23:21:32-08:00",
+    "reason": "squeue socket timeout before any submission"
+  },
+  "baseline": "R1",
+  "best": 0.51
+}

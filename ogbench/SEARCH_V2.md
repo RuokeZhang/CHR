@@ -4,15 +4,25 @@ GCIQL uses full current observations and a raw actor goal. Candidates can alter 
 
 The controller runs one candidate per round, up to 30. It stops after six consecutive rounds more than two points below the best, an invalid or duplicate proposal, an unresolved checker rejection, a run failure or a STOP file. No confirmation or transfer is authorized.
 
+R0 35.00%, R1 47.25%. B = R1 (47.25%).
 
 | Run | Hypothesis | Screen | Wins vs B | Decision | Promotion |
 | --- | --- | ---: | ---: | --- | ---: |
-| R0 | Full goals | — | — | Reference | — |
-| R1 | Remove robot entries from critic goals | — | — | Reference | — |
+| R0 | Full goals | 35.00% | — | Reference | — |
+| R1 | Remove robot entries from critic goals | 47.25% | — | Reference | — |
+| round-01 | Giving the critic each world feature’s signed displacement to its goal will improve swap success by making the direction of each required change explicit. | 43.50% | 1/4 | Screen only | — |
+| round-02 | Giving partial terminal credit for near matches across world features will raise mean success at 400k by at least 0.04 over R1, with wins on at least three of four paired seeds. | 47.00% | 2/4 | Screen only | — |
+| round-03 | If R1’s critic relies too heavily on individual world-goal features, randomly hiding those features during training will improve mean success by at least 0.04 over R1 at 400k updates, with wins on at least three of seeds 1–4. | 46.00% | 1/4 | Screen only | — |
+| round-04 | If the critic overlooks meaningful differences in world-goal features with small training spread, standardizing those features will raise mean success by at least 0.04 over R1 at 400k updates, with wins on at least three of seeds 1–4. | 51.00% | 3/4 | Screen only | — |
+| round-05 | Treating small world-feature discrepancies as exact matches in the critic goal will help the critic distinguish which features still need to move. I predict mean success of at least 0.5125 at 400k updates, with wins over R1 on at least three of seeds 1–4. | 43.50% | 0/4 | Screen only | — |
+| round-06 | Giving the critic a scalar distance to the goal alongside the absolute world target will raise mean success at 400k to at least 0.5125, with wins over R1 on at least three of seeds 1–4. | — | — | Pending | — |
 
-Completed arrays used 0.000 MIG slice-hours, including smoke tests. Each array task requested one slice. Job IDs, mechanism changes, diagnostics and predictions are in the history.
+Completed arrays used 12.300 MIG slice-hours, including smoke tests. Each array task requested one slice. Job IDs, mechanism changes, diagnostics and predictions are in the history.
 
-The controller resumed after a [read-only Slurm timeout](results/search_v2/preflight_timeout.json) before the first submission. No training run failed and no candidate was generated. Scheduler queries can retry on a later poll. An uncertain submission is never automatically repeated.
+Stopped. ValueError Slurm 592003_0 ended FAILED 1:0.
+No completed promotion supports confirmation.
+
+[Search history](results/search_v2/history.json) · [Per-seed results](results/search_v2/results.csv)
 
 ## Reproduction and live state
 
