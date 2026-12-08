@@ -15,12 +15,14 @@ R0 35.00%, R1 47.25%. B = R1 (47.25%).
 | round-03 | If R1’s critic relies too heavily on individual world-goal features, randomly hiding those features during training will improve mean success by at least 0.04 over R1 at 400k updates, with wins on at least three of seeds 1–4. | 46.00% | 1/4 | Screen only | — |
 | round-04 | If the critic overlooks meaningful differences in world-goal features with small training spread, standardizing those features will raise mean success by at least 0.04 over R1 at 400k updates, with wins on at least three of seeds 1–4. | 51.00% | 3/4 | Screen only | — |
 | round-05 | Treating small world-feature discrepancies as exact matches in the critic goal will help the critic distinguish which features still need to move. I predict mean success of at least 0.5125 at 400k updates, with wins over R1 on at least three of seeds 1–4. | 43.50% | 0/4 | Screen only | — |
-| round-06 | Giving the critic a scalar distance to the goal alongside the absolute world target will raise mean success at 400k to at least 0.5125, with wins over R1 on at least three of seeds 1–4. | — | — | Pending | — |
+| round-06 | Giving the critic a scalar distance to the goal alongside the absolute world target will raise mean success at 400k to at least 0.5125, with wins over R1 on at least three of seeds 1–4. | 28.75% | 0/4 | Screen only | — |
+| round-07 | If large standardized world-goal values make the critic less sensitive to smaller target differences, compressing those extremes will raise mean success to at least 0.5125 at 400k updates, with paired wins over R1 on at least three of seeds 1–4. | 42.25% | 2/4 | Screen only | — |
+| round-08 | If unusually slow-changing world features give the critic a shortcut, downweighting them will raise mean success to at least 0.5125 at 400k updates, with paired wins over R1 on at least three of seeds 1–4. | 51.75% | 3/4 | Promote | — |
 
-Recorded jobs used 12.304 MIG slice-hours, including smoke tests and recorded failures. Each array task requested one slice. Job IDs, mechanism changes, diagnostics and predictions are in the history.
+Recorded jobs used 17.515 MIG slice-hours, including smoke tests and recorded failures. Each array task requested one slice. Job IDs, mechanism changes, diagnostics and predictions are in the history.
 
 Smoke job 592003 failed. The robot-mask helper received a NumPy training vector before update one. Converting its input to a JAX array fixed the type error. Round 06 retried the same expression with no score from the failed attempt.
-In progress. D-test-round-06 | Slurm 592072 submitted for smoke.
+In progress. D-promote-round-08 | Slurm 592534 submitted for promotion.
 
 [Search history](results/search_v2/history.json) · [Per-seed results](results/search_v2/results.csv)
 
