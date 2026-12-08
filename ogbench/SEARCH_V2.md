@@ -1,10 +1,21 @@
 # Cube Double development search
 
-Started on 7 December 2026. Status at launch: the CPU checks passed. R0 and R1 await cluster capacity. No screening score is available yet.
+GCIQL uses full current observations and a raw actor goal. Candidates can alter critic goals or hindsight matches using training data and the robot/world split. The search uses no task mask. Each screen evaluates five tasks with 20 episodes at 200k and 400k updates on seeds 1–4. Rank by mean 400k success. Promote a gain of at least four percentage points with three or more paired wins over the better reference. At most four promotions use seeds 5–8 and 50 episodes per task at 800k, 900k and 1M. Promotion scores average those checkpoints within seed. All seeds are development seeds.
 
-Screen seeds 1–4 at 200k and 400k with 20 episodes on each of five tasks. B is the higher reference mean at 400k. A gain of 4 pp or more and at least three paired wins triggers a promotion on seeds 5–8, up to four promotions. Average the 800k, 900k and 1M evaluations at 50 episodes per task within each promotion seed. All eight seeds are development seeds.
+The controller runs one candidate per round, up to 30. It stops after six consecutive rounds more than two points below the best, an invalid or duplicate proposal, an unresolved checker rejection, a run failure or a STOP file. No confirmation or transfer is authorized.
 
-Stop at 30 candidates or six consecutive rounds more than two points below the best. Stop on a duplicate, an invalid proposal, two failed static checks for a proposal, an unexplained failed run or a STOP file.
+
+| Run | Hypothesis | Screen | Wins vs B | Decision | Promotion |
+| --- | --- | ---: | ---: | --- | ---: |
+| R0 | Full goals | — | — | Reference | — |
+| R1 | Remove robot entries from critic goals | — | — | Reference | — |
+
+Completed arrays used 0.000 MIG slice-hours, including smoke tests. Each array task requested one slice. Job IDs, mechanism changes, diagnostics and predictions are in the history.
+
+Stopped. CalledProcessError Command '('squeue', '-hp', 'gpu-h200-mig', '-t', 'PD', '-o', '%R')' returned non-zero exit status 1..
+No completed promotion supports confirmation.
+
+[Search history](results/search_v2/history.json)
 
 ## Reproduction and live state
 
