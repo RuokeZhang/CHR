@@ -133,7 +133,7 @@ case "${2:-full}" in
             eval_seed=20261206
             if [[ "$2" == confirm || "$2" == arm-* ]]; then
                 eval_seed='1000000 + 100 * FLAGS.seed + i // 100000'
-                if [[ "$arm" == arm-* ]]; then
+                if [[ "$arm" == arm-* || "$arm" == orient-drop-value ]]; then
                     patch -s -o "$run_dir/gciql_arm.py" agents/gciql.py < "$root/arm_shuffle.patch"
                     sed -i "s/^ARM_MODE = .*/ARM_MODE = '$arm'/" "$run_dir/gciql_arm.py"
                     grep -Fq "ARM_MODE = '$arm'" "$run_dir/gciql_arm.py"
@@ -174,7 +174,7 @@ case "${2:-full}" in
             fi
             sed -i "/^            if FLAGS.eval_on_cpu:/i\\            env.reset(seed=$eval_seed)" "$entry"
             grep -Fq "env.reset(seed=$eval_seed)" "$entry"
-            if [[ "$arm" != control && "$arm" != arm-* && "$arm" != oraclerep ]]; then
+            if [[ "$arm" != control && "$arm" != arm-* && "$arm" != orient-drop-value && "$arm" != oraclerep ]]; then
                 cp "$root/motion_goals.py" "$(dirname "$entry")/"
                 sed -i '/^    train_dataset = dataset_class/a\    from motion_goals import prefer_motion\n    prefer_motion(train_dataset, FLAGS.seed)' "$entry"
                 grep -Fq 'prefer_motion(train_dataset, FLAGS.seed)' "$entry"

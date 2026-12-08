@@ -164,11 +164,11 @@ Submitted 7 December 2026. Each environment uses four matched seeds (9–12) and
 
 Even array indices mask the actor goal at training and evaluation. Odd indices mask the goal for Q, target Q and V, including the critic call in the actor loss. The actor still sees the full goal in the value-only condition. All current observations, network widths, sampled indices and reward targets are unchanged. These masks use knowledge of the success predicate. Neither treatment learns which features to select.
 
-The check below reconstructs the retained inputs from raw simulator fields in the validation files, independently of the flattened observation layout. All 5,950 sampled rows passed, including a Double regression check. In the prepared Tillicum directory, the exact commands are
+The check below reconstructs the retained inputs from raw simulator fields in the validation files, independently of the flattened observation layout. The extended check also checks quaternions and the horizontal projection of yaw against simulator qpos, checks the arm boundary and tests single examples and batches. In the prepared Tillicum directory, the exact commands are
 
 ```bash
 set -euo pipefail
-cd /gpfs/projects/stf/cutecat/chr/ogbench/pathways-v1
+cd /gpfs/projects/stf/cutecat/chr/ogbench/cube-split-v1
 export OG_PYTHON=/gpfs/projects/stf/cutecat/cooking/env/bin/python3
 bash -n cubes.sh
 check_dir=$(mktemp -d)
@@ -178,8 +178,9 @@ patch -s -o "$check_dir/gciql_arm.py" upstream/impls/agents/gciql.py < arm_shuff
 import ast, sys
 import numpy as jnp
 source = open(sys.argv[1]).read()
-mask = next(node for node in ast.parse(source).body if getattr(node, 'name', '') == 'task_goal')
-exec(ast.get_source_segment(source, mask))
+for node in ast.parse(source).body:
+    if getattr(node, 'name', '') in ('task_goal', 'drop_arm', 'drop_orientation', 'value_goal'):
+        exec(ast.get_source_segment(source, node))
 for env in ('cube-double', 'cube-triple', 'puzzle-4x4', 'scene'):
     with jnp.load(f'data/{env}-play-v0-val.npz') as data:
         goals = data['observations'][::101].astype(float)
@@ -191,11 +192,42 @@ for env in ('cube-double', 'cube-triple', 'puzzle-4x4', 'scene'):
                 start = 14 + cube * 7
                 output = 19 + cube * 9
                 expected[:, output:output+3] = (qpos[:, start:start+3] - [0.425, 0, 0]) * 10
+        if env.startswith('cube-'):
+            world = expected.copy()
+            for cube in range(cubes):
+                start = 17 + 7 * cube
+                output = 22 + 9 * cube
+                quat = qpos[:, start:start+4]
+                w, x, y, z = quat.T
+                # Float32 qpos loses yaw near vertical. Compare the horizontal projection without dividing by its norm.
+                projection = jnp.stack([1 - 2*(y*y + z*z), 2*(w*z + x*y)], axis=1)
+                yaw_pair = goals[:, output+4:output+6]
+                jnp.testing.assert_allclose(jnp.linalg.norm(yaw_pair, axis=1), 1, atol=2e-6)
+                length = jnp.linalg.norm(projection, axis=1, keepdims=True)
+                jnp.testing.assert_allclose(yaw_pair * length, projection, atol=2e-6)
+                world[:, output:output+4] = quat
+                world[:, output+4:output+6] = yaw_pair
+            no_orientation = expected.copy()
+            no_orientation[:, :19] = goals[:, :19]
+            jnp.testing.assert_allclose(goals[:, :6], qpos[:, :6], atol=2e-6)
+            for ARM_MODE, transform, target in [
+                ('arm-drop-value', drop_arm, world),
+                ('orient-drop-value', drop_orientation, no_orientation),
+            ]:
+                jnp.testing.assert_allclose(transform(goals), target, atol=2e-6)
+                jnp.testing.assert_allclose(transform(goals[0]), target[0], atol=2e-6)
+                jnp.testing.assert_array_equal(value_goal(goals), transform(goals))
+                keep = (jnp.r_[jnp.zeros(19), jnp.ones(9*cubes)] if transform == drop_arm else
+                        jnp.r_[jnp.ones(19), jnp.tile([1,1,1,0,0,0,0,0,0], cubes)])
+                jnp.testing.assert_array_equal(transform(goals), goals * keep)
+                jnp.testing.assert_array_equal(transform(jnp.ones_like(goals[0])), keep)
         if env in ('puzzle-4x4', 'scene'):
             start = 19 if env == 'puzzle-4x4' else 28
             for i, states in enumerate(data['button_states'][::101].T):
                 expected[:, start+4*i:start+4*i+2] = jnp.eye(2)[states.astype(int)]
         if env == 'scene':
+            jnp.testing.assert_array_equal(drop_arm(goals)[:, 19:], goals[:, 19:])
+            jnp.testing.assert_array_equal(drop_arm(goals)[:, :19], 0)
             expected[:, 36] = qpos[:, 23] * 18
             expected[:, 38] = qpos[:, 24] * 15
         jnp.testing.assert_allclose(task_goal(goals), expected, atol=2e-6)
@@ -289,5 +321,36 @@ for spec in gciql:puzzle-4x4 gciql:scene gcivl:double gcivl:triple gcivl:puzzle-
         echo "${full%%;*}" > "$prefix.full"
     fi
     echo "$prefix smoke=$(cat "$prefix.smoke") full=$(cat "$prefix.full")"
+done
+```
+
+## Separating arm and orientation on Cube
+
+Protocol fixed before submitting the screen on 7 December 2026. The [validation analysis](results/goal_persistence.json) used [within-episode lagged correlations](goal_persistence.py). At lag 100 and threshold 0.5 it retained all Cube orientation features but only 2/6 Double and 6/9 Triple XYZ features. None of the 28 tested lag and threshold pairs recovered either Cube mask. Removing the first 19 entries retained every task feature in all four environments. Recall alone does not tell us whether keeping orientation hurts learning.
+
+Use GCIQL on Double and Triple with seeds 9–12. Compare the existing full goal and value-only XYZ runs above with two width-preserving value-only conditions. `arm-drop-value` zeros entries 0–18 and retains the entire world state. `orient-drop-value` zeros the four quaternion and two yaw entries at offsets 3–8 of every nine-entry cube block starting at 19. Both leave the policy goal intact during training and evaluation. Apply the transform to V, Q, target Q and the Q call in the DDPG+BC update. Current observations, reward relabeling, sampling, hidden layers, hyperparameters and evaluation remain fixed. Use 1M updates, five tasks and 50 rollouts per task at 100k, 800k, 900k and 1M. Average the last three within seed. Never use the 100k diagnostic for selection.
+
+For each environment compute G as mean XYZ value-only success minus mean control success on the same four seeds. Divide each intervention's mean paired improvement over control by G, using unrounded scores. Advance **proprioception-free critic goals** only if arm removal recovers at least 75% of G in **each** environment. If arm removal fails and orientation removal accounts for most of the gain instead, stop the automatic time-scale selection line. If neither explains the gain consistently, report the mixed result without promoting a variant. Report both fractions even if they overlap. No mask or cutoff will be tuned using evaluation goals.
+
+Seeds 1–16 are development data. Write down the screen decision before launching or inspecting confirmation. If the gate passes, use fresh paired seeds 17–24 on Double, Triple and Scene for both GCIQL and GCIVL. Compare control, task-mask value-only and arm-drop value-only. GCIVL masks online and target V and the current and next V inputs for AWR weights. On Scene arm removal retains cube orientation, button positions and velocities, and drawer and window velocities. The task mask drops them. Report seed differences, unadjusted paired 95% t intervals and per-task results separately from screening. Use the same evaluation and training budget for the compact OGBench oracle and the GCIQL HER-Task comparison.
+
+Use the extended NumPy check in the actor-only and value-only section above in `/gpfs/projects/stf/cutecat/chr/ogbench/cube-split-v1`, then run `bash test_gcivl_goals.sh` with the same Python environment on PATH. Submit only after both checks pass. Even indices remove the arm and odd indices remove orientation. Each pair uses seed 9 plus the integer quotient of the index and two.
+
+```bash
+set -euo pipefail
+export OG_PYTHON=/gpfs/projects/stf/cutecat/cooking/env/bin/python3
+export OG_AGENT=gciql ARM_CONDITIONS="arm-drop-value orient-drop-value"
+for task in double triple; do
+    hours=3
+    if [[ "$task" == triple ]]; then hours=4; fi
+    if [[ ! -s "$task.smoke" ]]; then
+        smoke=$(sbatch --parsable --export=ALL --array=0-1 --qos=debug -t 00:08:00 -J "split-$task-test" cubes.sh "$task" arm-confirm smoke)
+        echo "${smoke%%;*}" > "$task.smoke"
+    fi
+    if [[ ! -s "$task.full" ]]; then
+        full=$(sbatch --parsable --export=ALL --array=0-7 --dependency="afterok:$(cat "$task.smoke")" --kill-on-invalid-dep=yes -t "0$hours:00:00" -J "split-$task" cubes.sh "$task" arm-confirm)
+        echo "${full%%;*}" > "$task.full"
+    fi
+    echo "$task smoke=$(cat "$task.smoke") full=$(cat "$task.full")"
 done
 ```

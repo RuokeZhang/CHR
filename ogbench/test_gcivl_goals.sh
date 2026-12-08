@@ -15,7 +15,7 @@ root = Path(sys.argv[1])
 shared = (root / 'gciql_arm.py').read_text()
 agent = (root / 'gcivl_goal.py').read_text()
 for node in ast.parse(shared).body:
-    if getattr(node, 'name', '') == 'task_goal':
+    if getattr(node, 'name', '') in ('task_goal', 'drop_arm', 'drop_orientation', 'value_goal'):
         exec(ast.get_source_segment(shared, node))
     if isinstance(node, ast.Assign) and node.targets[0].id.startswith('MASK_'):
         exec(ast.get_source_segment(shared, node).replace('ARM_MODE', "'arm-task-both'"))
@@ -39,7 +39,9 @@ for width in (37, 46, 83, 40):
     batch = {key: jnp.full((2,width), i + 1.) for i,key in enumerate(
         ('observations', 'next_observations', 'value_goals', 'actor_goals'))}
     batch.update(rewards=jnp.zeros(2), masks=jnp.ones(2), actions=jnp.zeros(2))
-    for MASK_ACTOR, MASK_VALUE in [(True, False), (False, True), (True, True)]:
+    modes = [('arm-task-actor', True, False), ('arm-task-value', False, True), ('arm-task-both', True, True),
+             ('arm-drop-value', False, True)]
+    for ARM_MODE, MASK_ACTOR, MASK_VALUE in modes:
         calls = []
         value_loss(probe, batch, None)
         actor_loss(probe, batch, None)
@@ -49,6 +51,6 @@ for width in (37, 46, 83, 40):
             assert obs is batch['next_observations' if i in (0,4) else 'observations']
             raw = batch['value_goals' if i < 3 else 'actor_goals']
             masked = MASK_ACTOR if name == 'actor' else MASK_VALUE
-            jnp.testing.assert_array_equal(goal, task_goal(raw) if masked else raw)
+            jnp.testing.assert_array_equal(goal, (task_goal(raw) if name == "actor" else value_goal(raw)) if masked else raw)
 print('GCIVL goal routing passed for all tasks and masks.')
 PY

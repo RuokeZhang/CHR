@@ -3,8 +3,8 @@
 @@ -12,0 +13,3 @@
 +ARM_MODE = 'arm-shuffle'
 +MASK_ACTOR = ARM_MODE in ('arm-xyz-actor', 'arm-xyz-both', 'arm-task-actor', 'arm-task-both')
-+MASK_VALUE = ARM_MODE in ('arm-xyz-value', 'arm-xyz-both', 'arm-task-value', 'arm-task-both')
-@@ -13,0 +17,15 @@
++MASK_VALUE = ARM_MODE in ('arm-xyz-value', 'arm-xyz-both', 'arm-task-value', 'arm-task-both', 'arm-drop-value', 'orient-drop-value')
+@@ -13,0 +17,33 @@
 +
 +def task_goal(goals):
 +    # Preserve input width and parameter initialization across all four conditions.
@@ -20,7 +20,25 @@
 +    return jnp.where(keep, goals, 0.0)
 +
 +
-@@ -96 +114,28 @@
++def drop_arm(goals):
++    return jnp.where(jnp.arange(goals.shape[-1]) >= 19, goals, 0.0)
++
++
++def drop_orientation(goals):
++    assert goals.shape[-1] in (37, 46)
++    index = jnp.arange(goals.shape[-1])
++    return jnp.where((index < 19) | ((index - 19) % 9 < 3), goals, 0.0)
++
++
++def value_goal(goals):
++    if ARM_MODE == 'arm-drop-value':
++        return drop_arm(goals)
++    if ARM_MODE == 'orient-drop-value':
++        return drop_orientation(goals)
++    return task_goal(goals)
++
++
+@@ -96 +132,28 @@
 -            dist = self.network.select('actor')(batch['observations'], batch['actor_goals'], params=grad_params)
 +            actor_goals = batch['actor_goals']
 +            if MASK_ACTOR:
@@ -50,14 +68,14 @@
 +                    shuffled = actor_goals.at[:, :19].set(0.0)
 +                actor_goals = shuffled
 +            dist = self.network.select('actor')(batch['observations'], actor_goals, params=grad_params)
-@@ -101 +146,2 @@
+@@ -101 +164,2 @@
 -            q1, q2 = self.network.select('critic')(batch['observations'], batch['actor_goals'], q_actions)
-+            critic_goals = task_goal(batch['actor_goals']) if MASK_VALUE else batch['actor_goals']
++            critic_goals = value_goal(batch['actor_goals']) if MASK_VALUE else batch['actor_goals']
 +            q1, q2 = self.network.select('critic')(batch['observations'], critic_goals, q_actions)
-@@ -130,0 +177,2 @@
+@@ -130,0 +195,2 @@
 +        if MASK_VALUE:
-+            batch = dict(batch, value_goals=task_goal(batch['value_goals']))
-@@ -177,0 +226,4 @@
++            batch = dict(batch, value_goals=value_goal(batch['value_goals']))
+@@ -177,0 +244,4 @@
 +        if MASK_ACTOR:
 +            goals = task_goal(jnp.asarray(goals))
 +        elif ARM_MODE == 'arm-drop':
