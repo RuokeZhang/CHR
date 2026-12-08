@@ -12,10 +12,7 @@ The controller runs one candidate per round, up to 30. It stops after six consec
 
 Completed arrays used 0.000 MIG slice-hours, including smoke tests. Each array task requested one slice. Job IDs, mechanism changes, diagnostics and predictions are in the history.
 
-Stopped. CalledProcessError Command '('squeue', '-hp', 'gpu-h200-mig', '-t', 'PD', '-o', '%R')' returned non-zero exit status 1..
-No completed promotion supports confirmation.
-
-[Search history](results/search_v2/history.json)
+The controller resumed after a [read-only Slurm timeout](results/search_v2/preflight_timeout.json) before the first submission. No training run failed and no candidate was generated. Scheduler queries can retry on a later poll. An uncertain submission is never automatically repeated.
 
 ## Reproduction and live state
 

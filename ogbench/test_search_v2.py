@@ -120,6 +120,16 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(search.summarize([dict(run, seed=i) for i in range(1,5)], "screen")["score"], .4)
         self.assertEqual(run["evaluations"][-1]["v_mean"], -2)
 
+    def test_transient_scheduler_read_and_uncertain_submit(self):
+        failure = search.subprocess.TimeoutExpired("squeue", 50)
+        with patch.object(search.subprocess, "check_output", side_effect=failure):
+            for command in ("squeue", "sacct", "sinfo", "scontrol"):
+                with self.assertRaises(search.SchedulerUnavailable):
+                    search.output(command)
+            with self.assertRaises(search.subprocess.TimeoutExpired):
+                search.output("sbatch")
+        self.assertFalse(self.history["jobs"])
+
     def test_wait_for_other_jobs(self):
         with patch.object(search, "output", return_value="(Priority)"):
             self.assertEqual(search.available(), 0)

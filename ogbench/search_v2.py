@@ -130,8 +130,17 @@ Full history: {json.dumps(history, separators=(',', ':'))}"""
     return json.loads(answer.read_text())
 
 
+class SchedulerUnavailable(RuntimeError):
+    pass
+
+
 def output(*args):
-    return subprocess.check_output(args, text=True, timeout=50).strip()
+    try:
+        return subprocess.check_output(args, text=True, timeout=50).strip()
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+        if args[0] not in ("squeue", "sacct", "sinfo", "scontrol"):
+            raise
+        raise SchedulerUnavailable(args[0]) from error
 
 
 def available():
@@ -400,6 +409,8 @@ def main():
         while not history["stopped"]:
             try:
                 tick(history)
+            except SchedulerUnavailable as error:
+                record(history, f"Scheduler | Read-only {error} unavailable. Retrying without submission.")
             except Exception as error:
                 history["stopped"] = f"{type(error).__name__} {str(error)[:300]}"
                 record(history, "Stopped | " + history["stopped"])
