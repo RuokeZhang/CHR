@@ -1,0 +1,10 @@
+seed,arm,evaluation/task1_success,evaluation/task2_success,evaluation/task3_success,evaluation/task4_success,evaluation/task5_success,evaluation/overall_success,step
+9,arm-task-actor,0.5,0.1,0.2,0.12,0.24,0.23200000000000004,100000
+9,arm-task-both,0.38,0.0,0.48,0.14,0.18,0.236,100000
+9,arm-task-value,0.32,0.0,0.22,0.1,0.18,0.164,100000
+9,control,0.38,0.04,0.22,0.1,0.06,0.16,100000
+10,arm-task-actor,0.4,0.0,0.32,0.26,0.26,0.248,100000
+10,arm-task-both,0.46,0.04,0.36,0.18,0.12,0.23200000000000004,100000
+10,arm-task-value,0.38,0.02,0.4,0.12,0.18,0.22000000000000003,100000
+10,control,0.26,0.04,0.08,0.04,0.06,0.096,100000
+11,control,0.22,0.0,0.22,0.04,0.06,0.10800000000000001,100000
