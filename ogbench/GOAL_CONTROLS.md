@@ -254,3 +254,40 @@ Control sources are [Double](results/arm_confirm_575186.csv) with [retries](resu
 Filtering the value inputs gave a larger gain than filtering the policy inputs on both Cube tasks and Scene. On Triple, filtering the actor as well added 11.47 points over value-only (paired interval 3.45 to 19.48), including a 26.33-point gain on picking from a stack. The same overall contrast was −0.03 points on Double (−3.82 to 3.76). The point estimates suggest that the benefit of changing both inputs depends on the task. Puzzle showed no clear ordering of the single-path interventions. On Scene, value-only led on the first three tasks, while actor-only led on putting the cube in the drawer and on hard rearrangement.
 
 These results concern a known success predicate in state-based GCIQL. They do not separate Q from V or establish that learned goal selection would work. A follow-up should check joint masking on Puzzle and Scene, replicate the primary contrasts on fresh seeds, and test whether the effect survives a change of learner.
+
+## Joint masks and GCIVL replication
+
+The first two arrays complete the GCIQL design on Puzzle and Scene. The other four repeat the full factorial comparison on the same seeds with [OGBench GCIVL](https://github.com/seohongpark/ogbench/blob/6eda27402c69681cfe584cc9f3a3fe2a24ec9163/impls/agents/gcivl.py). Use the [published commands](https://github.com/seohongpark/ogbench/blob/6eda27402c69681cfe584cc9f3a3fe2a24ec9163/impls/hyperparameters.sh) for each agent's hyperparameters. GCIVL uses alpha 10 with advantage-weighted regression and no Q network. GCIQL uses alpha 1 with DDPG+BC. Both use expectile 0.9 and a batch size of 1,024.
+
+GCIVL uses the original agent for control runs. The actor intervention filters only policy goal inputs in training and evaluation. The value intervention filters the goals supplied to both online and target V, including the current and next V calls used to weight policy updates. The joint intervention combines these two changes. The sampler, reward labels, full current observations and network widths stay fixed. The new GCIVL patch imports the same goal mask as the GCIQL runs. These interventions use known success features.
+
+Use seeds 9–12 and compare value-only minus actor-only within each environment and algorithm. Report all four cells and the additional gain from joint masking over value-only. Keep 100k as an early diagnostic. Average success over five tasks, 50 episodes per task, at 800k, 900k and 1M updates within seed. Compare training seeds rather than individual episodes. These seeds test transfer to another learner and do not constitute an independent seed replication. A difference between agents cannot isolate the role of Q because the policy update also differs.
+
+In a prepared directory containing the pinned upstream code, the two patch files and the launcher, run `bash test_gcivl_goals.sh` to check the calls made by the patched methods against a recording network using NumPy. This CPU check is separate from the JAX smoke runs. To submit from a new prepared Tillicum directory, run the following in Bash. Each array starts after all of its own ten-update, one-rollout smoke runs pass. The GCIQL arrays use one condition and GCIVL uses four conditions in the order shown below. Seed is 9 plus the array index divided by the number of conditions, rounded down.
+
+```bash
+set -euo pipefail
+export OG_PYTHON=/gpfs/projects/stf/cutecat/cooking/env/bin/python3
+for spec in gciql:puzzle-4x4 gciql:scene gcivl:double gcivl:triple gcivl:puzzle-4x4 gcivl:scene; do
+    export OG_AGENT="${spec%:*}"
+    task="${spec#*:}"
+    prefix="$OG_AGENT-$task"
+    if [[ "$OG_AGENT" == gciql ]]; then
+        export ARM_CONDITIONS=arm-task-both
+        count=1
+    else
+        export ARM_CONDITIONS="control arm-task-actor arm-task-value arm-task-both"
+        count=4
+    fi
+    if [[ "$task" == double || "$task" == puzzle-4x4 ]]; then hours=3; else hours=4; fi
+    if [[ ! -s "$prefix.smoke" ]]; then
+        smoke=$(sbatch --parsable --export=ALL --array=0-$((count-1)) --qos=debug -t 00:08:00 -J "$prefix-test" cubes.sh "$task" arm-confirm smoke)
+        echo "${smoke%%;*}" > "$prefix.smoke"
+    fi
+    if [[ ! -s "$prefix.full" ]]; then
+        full=$(sbatch --parsable --export=ALL --array=0-$((4*count-1)) --dependency="afterok:$(cat "$prefix.smoke")" --kill-on-invalid-dep=yes -t "0$hours:00:00" -J "$prefix" cubes.sh "$task" arm-confirm)
+        echo "${full%%;*}" > "$prefix.full"
+    fi
+    echo "$prefix smoke=$(cat "$prefix.smoke") full=$(cat "$prefix.full")"
+done
+```

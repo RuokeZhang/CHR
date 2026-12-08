@@ -47,8 +47,15 @@ for suffix in "" "-val"; do
 done
 echo "Starting $dataset on $(hostname) at $(date +%Y-%m-%dT%H:%M:%S%z)"
 "$runner" -u -c 'import jax; print(jax.devices()); assert jax.default_backend()=="gpu"'
+agent=gciql
 alpha=1.0
 expectile=0.9
+if [[ "${OG_AGENT:-gciql}" == gcivl ]]; then
+    [[ "${2:-}" == arm-confirm ]]
+    agent=gcivl
+    alpha=10.0
+    ARM_CONDITIONS="control arm-task-actor arm-task-value arm-task-both"
+fi
 if [[ "${2:-}" == candidate ]]; then
     alpha="$4"
     expectile="$5"
@@ -87,7 +94,7 @@ case "${2:-full}" in
                 [[ "$SLURM_ARRAY_TASK_ID" -lt "$((8 * arm_count))" ]]
                 arm="${arms[SLURM_ARRAY_TASK_ID % arm_count]}"
                 if [[ "$cube" == puzzle-4x4 || "$cube" == scene ]]; then
-                    [[ "$arm" == control || "$arm" == arm-task-actor || "$arm" == arm-task-value ]]
+                    [[ "$arm" == control || "$arm" == arm-task-actor || "$arm" == arm-task-value || "$arm" == arm-task-both ]]
                 fi
                 SEED=$((SLURM_ARRAY_TASK_ID / arm_count + 9))
             elif [[ "$2" == confirm ]]; then
@@ -136,8 +143,14 @@ case "${2:-full}" in
                         sed -i 's/^from utils.datasets import /from arm_dataset import /' "$entry"
                         grep -Fq 'from arm_dataset import ' "$entry"
                     fi
-                    sed -i '/^    agent_class = agents/c\    from gciql_arm import GCIQLAgent as agent_class' "$entry"
-                    grep -Fq 'from gciql_arm import GCIQLAgent as agent_class' "$entry"
+                    if [[ "$agent" == gcivl ]]; then
+                        patch -s -o "$run_dir/gcivl_goal.py" agents/gcivl.py < "$root/gcivl_goal.patch"
+                        sed -i '/^    agent_class = agents/c\    from gcivl_goal import GCIVLAgent as agent_class' "$entry"
+                        grep -Fq 'from gcivl_goal import GCIVLAgent as agent_class' "$entry"
+                    else
+                        sed -i '/^    agent_class = agents/c\    from gciql_arm import GCIQLAgent as agent_class' "$entry"
+                        grep -Fq 'from gciql_arm import GCIQLAgent as agent_class' "$entry"
+                    fi
                 elif [[ "$arm" == oraclerep ]]; then
                     # Upstream impls sample goals from full observations; use the oracle goals for GCDataset.
                     sed -e "0,/= self.get_observations(value_goal_idxs)$/s//= self.dataset['oracle_reps'][value_goal_idxs]/" \
@@ -175,6 +188,6 @@ esac
 if [[ "${arm:-}" == oraclerep ]]; then
     dataset="cube-$cube-play-oraclerep-v0"
 fi
-"$runner" -u "$entry" --env_name="$dataset" --agent=agents/gciql.py --agent.alpha="$alpha" --agent.expectile="$expectile" \
+"$runner" -u "$entry" --env_name="$dataset" --agent="agents/$agent.py" --agent.alpha="$alpha" --agent.expectile="$expectile" \
     --seed="${SEED:-0}" --video_episodes=0 --save_dir="$run_dir" \
     --run_group="$cube" "${args[@]}"

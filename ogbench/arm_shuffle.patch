@@ -2,8 +2,8 @@
 +++ gciql_arm.py
 @@ -12,0 +13,3 @@
 +ARM_MODE = 'arm-shuffle'
-+MASK_ACTOR = ARM_MODE in ('arm-xyz-actor', 'arm-xyz-both', 'arm-task-actor')
-+MASK_VALUE = ARM_MODE in ('arm-xyz-value', 'arm-xyz-both', 'arm-task-value')
++MASK_ACTOR = ARM_MODE in ('arm-xyz-actor', 'arm-xyz-both', 'arm-task-actor', 'arm-task-both')
++MASK_VALUE = ARM_MODE in ('arm-xyz-value', 'arm-xyz-both', 'arm-task-value', 'arm-task-both')
 @@ -13,0 +17,15 @@
 +
 +def task_goal(goals):
