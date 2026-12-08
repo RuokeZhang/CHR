@@ -316,6 +316,197 @@
             ]
           }
         ]
+      },
+      "promotion": {
+        "score": 0.39966666666666667,
+        "scores": [
+          0.38,
+          0.332,
+          0.444,
+          0.4426666666666667
+        ],
+        "runs": [
+          {
+            "seed": 5,
+            "wall_seconds": 4347,
+            "evaluations": [
+              {
+                "step": 800000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.7,
+                  "task2_double_pnp1_success": 0.4,
+                  "task3_double_pnp2_success": 0.38,
+                  "task4_swap_success": 0.06,
+                  "task5_stack_success": 0.12
+                },
+                "overall": 0.332,
+                "value_loss": 0.08618601,
+                "v_mean": -33.310318
+              },
+              {
+                "step": 900000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.76,
+                  "task2_double_pnp1_success": 0.38,
+                  "task3_double_pnp2_success": 0.38,
+                  "task4_swap_success": 0.16,
+                  "task5_stack_success": 0.38
+                },
+                "overall": 0.41200000000000003,
+                "value_loss": 0.10978916,
+                "v_mean": -35.204117
+              },
+              {
+                "step": 1000000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.66,
+                  "task2_double_pnp1_success": 0.44,
+                  "task3_double_pnp2_success": 0.5,
+                  "task4_swap_success": 0.08,
+                  "task5_stack_success": 0.3
+                },
+                "overall": 0.396,
+                "value_loss": 0.08351857,
+                "v_mean": -33.78468
+              }
+            ]
+          },
+          {
+            "seed": 6,
+            "wall_seconds": 4399,
+            "evaluations": [
+              {
+                "step": 800000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.52,
+                  "task2_double_pnp1_success": 0.46,
+                  "task3_double_pnp2_success": 0.32,
+                  "task4_swap_success": 0.02,
+                  "task5_stack_success": 0.24
+                },
+                "overall": 0.312,
+                "value_loss": 0.090955645,
+                "v_mean": -33.68929
+              },
+              {
+                "step": 900000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.62,
+                  "task2_double_pnp1_success": 0.52,
+                  "task3_double_pnp2_success": 0.34,
+                  "task4_swap_success": 0.0,
+                  "task5_stack_success": 0.36
+                },
+                "overall": 0.36800000000000005,
+                "value_loss": 0.11071684,
+                "v_mean": -34.356644
+              },
+              {
+                "step": 1000000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.52,
+                  "task2_double_pnp1_success": 0.42,
+                  "task3_double_pnp2_success": 0.4,
+                  "task4_swap_success": 0.02,
+                  "task5_stack_success": 0.22
+                },
+                "overall": 0.31599999999999995,
+                "value_loss": 0.14573026,
+                "v_mean": -34.066177
+              }
+            ]
+          },
+          {
+            "seed": 7,
+            "wall_seconds": 4281,
+            "evaluations": [
+              {
+                "step": 800000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.8,
+                  "task2_double_pnp1_success": 0.66,
+                  "task3_double_pnp2_success": 0.68,
+                  "task4_swap_success": 0.04,
+                  "task5_stack_success": 0.24
+                },
+                "overall": 0.484,
+                "value_loss": 0.1552928,
+                "v_mean": -31.933615
+              },
+              {
+                "step": 900000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.74,
+                  "task2_double_pnp1_success": 0.48,
+                  "task3_double_pnp2_success": 0.52,
+                  "task4_swap_success": 0.04,
+                  "task5_stack_success": 0.3
+                },
+                "overall": 0.41600000000000004,
+                "value_loss": 0.13865899,
+                "v_mean": -33.503166
+              },
+              {
+                "step": 1000000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.74,
+                  "task2_double_pnp1_success": 0.4,
+                  "task3_double_pnp2_success": 0.7,
+                  "task4_swap_success": 0.06,
+                  "task5_stack_success": 0.26
+                },
+                "overall": 0.43200000000000005,
+                "value_loss": 0.079245195,
+                "v_mean": -36.172558
+              }
+            ]
+          },
+          {
+            "seed": 8,
+            "wall_seconds": 4301,
+            "evaluations": [
+              {
+                "step": 800000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.8,
+                  "task2_double_pnp1_success": 0.42,
+                  "task3_double_pnp2_success": 0.6,
+                  "task4_swap_success": 0.12,
+                  "task5_stack_success": 0.3
+                },
+                "overall": 0.44799999999999995,
+                "value_loss": 0.11870821,
+                "v_mean": -34.949104
+              },
+              {
+                "step": 900000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.84,
+                  "task2_double_pnp1_success": 0.44,
+                  "task3_double_pnp2_success": 0.62,
+                  "task4_swap_success": 0.04,
+                  "task5_stack_success": 0.14
+                },
+                "overall": 0.41600000000000004,
+                "value_loss": 0.11847549,
+                "v_mean": -34.87843
+              },
+              {
+                "step": 1000000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.78,
+                  "task2_double_pnp1_success": 0.62,
+                  "task3_double_pnp2_success": 0.6,
+                  "task4_swap_success": 0.08,
+                  "task5_stack_success": 0.24
+                },
+                "overall": 0.4640000000000001,
+                "value_loss": 0.13823232,
+                "v_mean": -34.795105
+              }
+            ]
+          }
+        ]
       }
     },
     "round-01": {
@@ -1660,7 +1851,366 @@
       },
       "wins": 3,
       "gain": 0.04500000000000004,
-      "decision": "Promote"
+      "decision": "Promote",
+      "promotion": {
+        "score": 0.4103333333333333,
+        "scores": [
+          0.4013333333333334,
+          0.31999999999999995,
+          0.44400000000000006,
+          0.47600000000000003
+        ],
+        "runs": [
+          {
+            "seed": 5,
+            "wall_seconds": 4324,
+            "evaluations": [
+              {
+                "step": 800000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.84,
+                  "task2_double_pnp1_success": 0.38,
+                  "task3_double_pnp2_success": 0.44,
+                  "task4_swap_success": 0.04,
+                  "task5_stack_success": 0.26
+                },
+                "overall": 0.392,
+                "value_loss": 0.083638914,
+                "v_mean": -33.501247
+              },
+              {
+                "step": 900000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.78,
+                  "task2_double_pnp1_success": 0.38,
+                  "task3_double_pnp2_success": 0.44,
+                  "task4_swap_success": 0.04,
+                  "task5_stack_success": 0.46
+                },
+                "overall": 0.42000000000000004,
+                "value_loss": 0.07967514,
+                "v_mean": -35.393204
+              },
+              {
+                "step": 1000000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.82,
+                  "task2_double_pnp1_success": 0.38,
+                  "task3_double_pnp2_success": 0.48,
+                  "task4_swap_success": 0.08,
+                  "task5_stack_success": 0.2
+                },
+                "overall": 0.392,
+                "value_loss": 0.08476638,
+                "v_mean": -34.0716
+              }
+            ]
+          },
+          {
+            "seed": 6,
+            "wall_seconds": 4386,
+            "evaluations": [
+              {
+                "step": 800000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.7,
+                  "task2_double_pnp1_success": 0.44,
+                  "task3_double_pnp2_success": 0.38,
+                  "task4_swap_success": 0.08,
+                  "task5_stack_success": 0.2
+                },
+                "overall": 0.36,
+                "value_loss": 0.07003648,
+                "v_mean": -33.811443
+              },
+              {
+                "step": 900000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.64,
+                  "task2_double_pnp1_success": 0.4,
+                  "task3_double_pnp2_success": 0.36,
+                  "task4_swap_success": 0.02,
+                  "task5_stack_success": 0.18
+                },
+                "overall": 0.31999999999999995,
+                "value_loss": 0.084866956,
+                "v_mean": -34.460236
+              },
+              {
+                "step": 1000000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.58,
+                  "task2_double_pnp1_success": 0.34,
+                  "task3_double_pnp2_success": 0.34,
+                  "task4_swap_success": 0.0,
+                  "task5_stack_success": 0.14
+                },
+                "overall": 0.27999999999999997,
+                "value_loss": 0.11254425,
+                "v_mean": -34.128555
+              }
+            ]
+          },
+          {
+            "seed": 7,
+            "wall_seconds": 4291,
+            "evaluations": [
+              {
+                "step": 800000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.76,
+                  "task2_double_pnp1_success": 0.48,
+                  "task3_double_pnp2_success": 0.76,
+                  "task4_swap_success": 0.08,
+                  "task5_stack_success": 0.2
+                },
+                "overall": 0.45600000000000007,
+                "value_loss": 0.14395073,
+                "v_mean": -32.287434
+              },
+              {
+                "step": 900000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.8,
+                  "task2_double_pnp1_success": 0.48,
+                  "task3_double_pnp2_success": 0.6,
+                  "task4_swap_success": 0.08,
+                  "task5_stack_success": 0.22
+                },
+                "overall": 0.43600000000000005,
+                "value_loss": 0.12235013,
+                "v_mean": -33.815536
+              },
+              {
+                "step": 1000000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.72,
+                  "task2_double_pnp1_success": 0.46,
+                  "task3_double_pnp2_success": 0.72,
+                  "task4_swap_success": 0.06,
+                  "task5_stack_success": 0.24
+                },
+                "overall": 0.44000000000000006,
+                "value_loss": 0.08084494,
+                "v_mean": -36.69549
+              }
+            ]
+          },
+          {
+            "seed": 8,
+            "wall_seconds": 4232,
+            "evaluations": [
+              {
+                "step": 800000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.82,
+                  "task2_double_pnp1_success": 0.58,
+                  "task3_double_pnp2_success": 0.4,
+                  "task4_swap_success": 0.08,
+                  "task5_stack_success": 0.24
+                },
+                "overall": 0.42400000000000004,
+                "value_loss": 0.12628989,
+                "v_mean": -35.160263
+              },
+              {
+                "step": 900000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.82,
+                  "task2_double_pnp1_success": 0.76,
+                  "task3_double_pnp2_success": 0.62,
+                  "task4_swap_success": 0.08,
+                  "task5_stack_success": 0.34
+                },
+                "overall": 0.524,
+                "value_loss": 0.10257294,
+                "v_mean": -35.17885
+              },
+              {
+                "step": 1000000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.8,
+                  "task2_double_pnp1_success": 0.64,
+                  "task3_double_pnp2_success": 0.6,
+                  "task4_swap_success": 0.06,
+                  "task5_stack_success": 0.3
+                },
+                "overall": 0.48,
+                "value_loss": 0.11887588,
+                "v_mean": -35.27648
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "round-09": {
+      "parent": "round-08",
+      "hypothesis": "If the critic gives too much weight to shifts shared by all standardized world-goal features, halving those shifts will raise mean success to at least 0.5125 at 400k updates, with wins over R1 on at least three of seeds 1\u20134.",
+      "mechanism": "For each goal, subtract half its mean standardized world-feature value from every standardized world entry, then apply round-08\u2019s motion weights. Before weighting, this halves the shared shift and preserves every pairwise feature difference.",
+      "justification": "",
+      "prediction": 0.535,
+      "diagnostic": "Round-08 cleared the screen by scoring 0.5175 against R1\u2019s 0.4725 with three paired wins. Its gain over round-04 was only 0.0075, and its lead over R1 narrowed to 0.0107 on promotion seeds, with two wins, one tie and one loss. I predict mean swap success at 400k will rise from round-08\u2019s 0.0625 to at least 0.125.",
+      "goal": "zero_arm(((goal - center) / maximum(spread, 0.25 * world_rms(spread) + 1e-06) - 0.5 * world_mean((goal - center) / maximum(spread, 0.25 * world_rms(spread) + 1e-06))) * (0.5 + 0.5 * minimum(1, motion / (spread + 1e-06) / (world_mean(motion / (spread + 1e-06)) + 1e-06))))",
+      "hit": "",
+      "diff": "--- round-08/agent_candidate.py\n+++ round-09/agent_candidate.py\n@@ -32,3 +32,3 @@\n def critic_goal(state, goal, motion, spread, center, uniform, noise):\n-    return zero_arm((goal - center) / maximum(spread, 0.25 * world_rms(spread) + 1e-06) * (0.5 + 0.5 * minimum(1, motion / (spread + 1e-06) / (world_mean(motion / (spread + 1e-06)) + 1e-06))))\n+    return zero_arm(((goal - center) / maximum(spread, 0.25 * world_rms(spread) + 1e-06) - 0.5 * world_mean((goal - center) / maximum(spread, 0.25 * world_rms(spread) + 1e-06))) * (0.5 + 0.5 * minimum(1, motion / (spread + 1e-06) / (world_mean(motion / (spread + 1e-06)) + 1e-06))))\n \n",
+      "smoke": {
+        "seed": 1,
+        "wall_seconds": 24,
+        "evaluations": [
+          {
+            "step": 10,
+            "tasks": {
+              "task1_single_pnp_success": 0.0
+            },
+            "overall": 0.0,
+            "value_loss": 0.27823257,
+            "v_mean": 1.3608751
+          }
+        ]
+      },
+      "screen": {
+        "score": 0.54,
+        "scores": [
+          0.5700000000000001,
+          0.5599999999999999,
+          0.4999999999999999,
+          0.53
+        ],
+        "runs": [
+          {
+            "seed": 1,
+            "wall_seconds": 1537,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.8,
+                  "task2_double_pnp1_success": 0.85,
+                  "task3_double_pnp2_success": 0.65,
+                  "task4_swap_success": 0.05,
+                  "task5_stack_success": 0.25
+                },
+                "overall": 0.5199999999999999,
+                "value_loss": 0.12848727,
+                "v_mean": -33.325623
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.75,
+                  "task2_double_pnp1_success": 0.9,
+                  "task3_double_pnp2_success": 0.8,
+                  "task4_swap_success": 0.05,
+                  "task5_stack_success": 0.35
+                },
+                "overall": 0.5700000000000001,
+                "value_loss": 0.09286031,
+                "v_mean": -32.133995
+              }
+            ]
+          },
+          {
+            "seed": 2,
+            "wall_seconds": 1518,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.95,
+                  "task2_double_pnp1_success": 0.8,
+                  "task3_double_pnp2_success": 0.55,
+                  "task4_swap_success": 0.15,
+                  "task5_stack_success": 0.15
+                },
+                "overall": 0.5199999999999999,
+                "value_loss": 0.07882178,
+                "v_mean": -32.059784
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 1.0,
+                  "task2_double_pnp1_success": 0.85,
+                  "task3_double_pnp2_success": 0.75,
+                  "task4_swap_success": 0.05,
+                  "task5_stack_success": 0.15
+                },
+                "overall": 0.5599999999999999,
+                "value_loss": 0.082405485,
+                "v_mean": -33.76593
+              }
+            ]
+          },
+          {
+            "seed": 3,
+            "wall_seconds": 1545,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.9,
+                  "task2_double_pnp1_success": 0.7,
+                  "task3_double_pnp2_success": 0.7,
+                  "task4_swap_success": 0.15,
+                  "task5_stack_success": 0.15
+                },
+                "overall": 0.5199999999999999,
+                "value_loss": 0.09031609,
+                "v_mean": -32.90041
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.95,
+                  "task2_double_pnp1_success": 0.6,
+                  "task3_double_pnp2_success": 0.55,
+                  "task4_swap_success": 0.1,
+                  "task5_stack_success": 0.3
+                },
+                "overall": 0.4999999999999999,
+                "value_loss": 0.075273044,
+                "v_mean": -34.480293
+              }
+            ]
+          },
+          {
+            "seed": 4,
+            "wall_seconds": 1518,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.9,
+                  "task2_double_pnp1_success": 0.85,
+                  "task3_double_pnp2_success": 0.7,
+                  "task4_swap_success": 0.1,
+                  "task5_stack_success": 0.5
+                },
+                "overall": 0.6100000000000001,
+                "value_loss": 0.0843007,
+                "v_mean": -33.050507
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.9,
+                  "task2_double_pnp1_success": 0.8,
+                  "task3_double_pnp2_success": 0.5,
+                  "task4_swap_success": 0.1,
+                  "task5_stack_success": 0.35
+                },
+                "overall": 0.53,
+                "value_loss": 0.12802765,
+                "v_mean": -33.753662
+              }
+            ]
+          }
+        ]
+      },
+      "wins": 2,
+      "gain": 0.0675,
+      "decision": "Screen only"
     }
   },
   "jobs": {
@@ -2092,7 +2642,49 @@
         ]
       ],
       "submitted": "2026-12-08T05:24:07-08:00",
-      "id": "592534"
+      "id": "592534",
+      "finished": 4,
+      "complete": true,
+      "seconds": 34561
+    },
+    "D-test-round-09": {
+      "protocol": "smoke",
+      "tasks": [
+        [
+          "round-09",
+          1
+        ]
+      ],
+      "submitted": "2026-12-08T06:39:10-08:00",
+      "id": "592820",
+      "complete": true,
+      "seconds": 24
+    },
+    "D-screen-round-09": {
+      "protocol": "screen",
+      "tasks": [
+        [
+          "round-09",
+          1
+        ],
+        [
+          "round-09",
+          2
+        ],
+        [
+          "round-09",
+          3
+        ],
+        [
+          "round-09",
+          4
+        ]
+      ],
+      "submitted": "2026-12-08T06:40:41-08:00",
+      "id": "592840",
+      "finished": 2,
+      "complete": true,
+      "seconds": 6118
     }
   },
   "promotions": [
@@ -2101,12 +2693,12 @@
   "misses": 0,
   "stopped": "",
   "created": "2026-12-07T22:48:21-08:00",
-  "updated": "2026-12-08T05:24:07-08:00",
-  "status": "D-promote-round-08 | Slurm 592534 submitted for promotion.",
+  "updated": "2026-12-08T07:07:41-08:00",
+  "status": "D | Requesting round-10 from Astra.",
   "incident": {
     "time": "2026-12-07T23:21:32-08:00",
     "reason": "squeue socket timeout before any submission"
   },
   "baseline": "R1",
-  "best": 0.5175000000000001
+  "best": 0.54
 }
