@@ -1,4 +1,6 @@
-# CHR | Small-network agent research
+# Goal Learning Lab | Small-network agent research
+
+[OGBench experiments and paired results](ogbench/GOAL_CONTROLS.md) · [Training setup](ogbench/README.md)
 
 **Research notes · 5 December 2026 · provisional benchmark selection**
 
