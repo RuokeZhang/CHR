@@ -23,7 +23,20 @@ R0 35.00%, R1 47.25%. B = R1 (47.25%).
 Recorded jobs used 28.822 MIG slice-hours, including smoke tests and recorded failures. Each array task requested one slice. Job IDs, mechanism changes, diagnostics and predictions are in the history.
 
 Smoke job 592003 failed. The robot-mask helper received a NumPy training vector before update one. Converting its input to a JAX array fixed the type error. Round 06 retried the same expression with no score from the failed attempt.
-In progress. D-screen-round-09 | Slurm 592840 complete. round-09=54.00%
+
+## Overnight checkpoint, 8 December 2026
+
+The last verified snapshot at 07:07 PST contains nine complete screens and one promotion. Astra was asked for round 10. Both Tillicum login addresses were unreachable at the start of the scheduled 09:00–17:00 maintenance window. Later results and the state of the remote controller are unknown. The recorded slice-hours cover only this snapshot. See the [status log](search/STATUS.md) for job receipts and the recovery procedure.
+
+**Recommendation at this checkpoint.** Keep the confirmation set untouched. Round 9 had the highest screen mean, 54.00%, but won two seeds and tied two against R1 (57/56/50/53% versus 38/48/50/53%). Round 8 was the only candidate eligible for promotion. Its gain shrank from 4.50 pp in screening to 1.07 pp on seeds 5–8. The paired 95% t interval spans −2.19 to +4.32 pp. Both seeds and training budget changed between stages, so the cause of the smaller gain is unresolved.
+
+| Promotion, mean of 800k/900k/1M | Seed 5 | Seed 6 | Seed 7 | Seed 8 | Mean |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| R1 | 38.00% | 33.20% | 44.40% | 44.27% | 39.97% |
+| Round 8 | 40.13% | 32.00% | 44.40% | 47.60% | 41.03% |
+| Difference (pp) | +2.13 | −1.20 | 0.00 | +3.33 | +1.07 |
+
+Round 8 standardized the world goal from training observations and gave lower weight to features with little one-step motion relative to their spread. Its promotion gain was concentrated in single pick-and-place (+5.00 pp). Double pick-and-place improved by 0.67 and 0.83 pp, while swap and stack fell by 0.17 and 1.00 pp. The longer run gives little evidence of improved coordination across multiple objects.
 
 [Search history](results/search_v2/history.json) · [Per-seed results](results/search_v2/results.csv)
 
