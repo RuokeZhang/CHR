@@ -1,0 +1,16 @@
+seed,arm,evaluation/task1_open_success,evaluation/task2_unlock_and_lock_success,evaluation/task3_rearrange_medium_success,evaluation/task4_put_in_drawer_success,evaluation/task5_rearrange_hard_success,evaluation/overall_success,step
+9,arm-task-actor,1.0,0.6,0.86,0.0,0.0,0.492,100000
+9,arm-task-both,0.98,0.82,0.98,0.06,0.0,0.568,100000
+9,arm-task-value,0.98,0.9,0.84,0.04,0.02,0.5559999999999999,100000
+9,control,0.9,0.04,0.64,0.06,0.0,0.328,100000
+10,arm-task-actor,0.98,0.18,0.92,0.04,0.0,0.42400000000000004,100000
+10,arm-task-both,0.98,0.96,0.9,0.04,0.0,0.576,100000
+10,arm-task-value,1.0,0.56,0.82,0.0,0.0,0.476,100000
+10,control,0.88,0.18,0.68,0.0,0.0,0.34800000000000003,100000
+11,arm-task-actor,0.98,0.08,0.86,0.0,0.0,0.384,100000
+11,arm-task-both,1.0,0.9,0.66,0.68,0.02,0.652,100000
+11,arm-task-value,0.96,0.94,0.74,0.32,0.04,0.5999999999999999,100000
+11,control,0.98,0.28,0.76,0.06,0.0,0.41600000000000004,100000
+12,arm-task-actor,1.0,0.88,0.86,0.0,0.0,0.5479999999999999,100000
+12,arm-task-value,0.84,0.88,0.76,0.08,0.0,0.512,100000
+12,control,0.9,0.26,0.74,0.02,0.0,0.384,100000

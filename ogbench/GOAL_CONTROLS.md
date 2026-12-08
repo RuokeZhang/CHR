@@ -378,3 +378,15 @@ In `/gpfs/projects/stf/cutecat/chr/ogbench/matched-goals-v1` run `PATH=/gpfs/pro
 The subsequent overnight plan supersedes the conditional launch described above. The screen determines eligibility only. Fresh confirmation, new transfer runs, GCIVL and external baselines require later human approval. Previously submitted jobs remain untouched. The [Cube Double search](SEARCH_V2.md) uses only development seeds and can start its references independently of this screen.
 
 From the repository root, run `python3 -B ogbench/cube_split_report.py ogbench/results` after both screening CSVs are present. The collector runs `/gpfs/projects/stf/cutecat/cooking/env/bin/python3 -B cube_split_report.py screen-inputs ../runs` in the prepared Tillicum search-v2 directory after Slurm reports all 16 full runs completed successfully. It checks the seed, condition, horizon, task scores, flags and final checkpoint before creating the new CSVs. It refuses to replace a different file.
+
+### Completed joint conditions and first GCIVL comparison
+
+All eight GCIQL joint runs and the 16 GCIVL Double runs completed. These development comparisons use seeds 9–12 and the mean of the final three evaluations. Intervals are paired, unadjusted 95% t intervals in percentage points.
+
+| Learner and environment | Control | Actor only | Value only | Both | Both minus value (pp) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [GCIQL Puzzle](results/puzzle_4x4_joint_590263.csv) | 27.87% | 30.00% | 30.70% | 30.30% | −0.40 [−7.69, 6.89] |
+| [GCIQL Scene](results/scene_joint_590265.csv) | 51.67% | 54.57% | 58.87% | 60.13% | +1.27 [−1.09, 3.62] |
+| [GCIVL Double](results/gcivl_double_590267.csv) | 36.70% | 55.30% | 50.70% | 59.20% | +8.50 [−6.59, 23.59] |
+
+The two new joint masks complete the previously unmeasured cells. Neither establishes a clear gain over value-only. On Double the ordering of the single-path interventions reversed across learners. GCIVL value-only minus actor-only was −4.60 points [−20.67, 11.47], with one win in four seeds. The GCIQL estimate was +10.43 points. The GCIVL interval is wide. Neither an advantage of actor-only nor a learner-independent value advantage follows from these four seeds. All 1,600 paired GCIQL log records agreed on value and critic losses when adding the actor mask. All 1,600 paired GCIVL Double records agreed on value loss and mean advantage when only the actor mask changed.
