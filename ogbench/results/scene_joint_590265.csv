@@ -1,0 +1,5 @@
+seed,arm,evaluation/task1_open_success,evaluation/task2_unlock_and_lock_success,evaluation/task3_rearrange_medium_success,evaluation/task4_put_in_drawer_success,evaluation/task5_rearrange_hard_success,evaluation/overall_success,step
+9,arm-task-both,0.96,0.54,0.9,0.0,0.0,0.48,100000
+10,arm-task-both,1.0,0.02,0.94,0.78,0.02,0.552,100000
+11,arm-task-both,1.0,0.48,0.94,0.02,0.0,0.488,100000
+12,arm-task-both,1.0,0.98,0.94,0.08,0.06,0.612,100000
