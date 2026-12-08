@@ -403,3 +403,31 @@ All 64 GCIVL runs completed with four evaluations and a saved 1M checkpoint. The
 | [Scene](results/gcivl_scene_590273.csv) | 45.23% | 56.60% | 64.80% | 66.97% | +8.20 [−8.62, 25.02] | +2.17 [−7.72, 12.05] |
 
 The strongest shared pattern is the additional benefit of the actor mask on Triple after value masking. On both learners it improved every paired seed. GCIVL on Puzzle illustrates why a positive value-minus-actor contrast can mislead. All three interventions scored below full goals, with the joint condition losing 6.97 points [−9.39, −4.55]. A universal advantage for value-only filtering is unsupported.
+
+## Cube screen decision
+
+The preregistered statistic is the ratio of mean paired gains. Each seed score averages five tasks at 800k, 900k and 1M. The 100k diagnostic is excluded. Percentages below use the same four development seeds in every cell.
+
+| Environment | Seed | Control | XYZ value | Arm removed | Orientation removed | G (pp) | Arm recovery | Orientation recovery |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Double](results/double_split_590346.csv) | 9 | 38.93% | 61.33% | 54.67% | 42.80% | 22.40 | 70.24% | 17.26% |
+| [Double](results/double_split_590346.csv) | 10 | 33.47% | 62.67% | 45.33% | 48.53% | 29.20 | 40.64% | 51.60% |
+| [Double](results/double_split_590346.csv) | 11 | 36.93% | 62.93% | 37.07% | 46.80% | 26.00 | 0.51% | 37.95% |
+| [Double](results/double_split_590346.csv) | 12 | 44.13% | 62.80% | 39.33% | 40.80% | 18.67 | -25.71% | -17.86% |
+| [Double](results/double_split_590346.csv) | Mean | 38.37% | 62.43% | 44.10% | 44.73% | 24.07 | 23.82% | 26.45% |
+| [Triple](results/triple_split_590348.csv) | 9 | 2.27% | 33.73% | 29.33% | 3.60% | 31.47 | 86.02% | 4.24% |
+| [Triple](results/triple_split_590348.csv) | 10 | 4.67% | 34.27% | 36.40% | 6.67% | 29.60 | 107.21% | 6.76% |
+| [Triple](results/triple_split_590348.csv) | 11 | 2.40% | 40.27% | 23.20% | 6.80% | 37.87 | 54.93% | 11.62% |
+| [Triple](results/triple_split_590348.csv) | 12 | 4.27% | 33.87% | 30.80% | 9.87% | 29.60 | 89.64% | 18.92% |
+| [Triple](results/triple_split_590348.csv) | Mean | 3.40% | 35.53% | 29.93% | 6.73% | 32.13 | 82.57% | 10.37% |
+
+Paired 95% t intervals use three degrees of freedom. The recovery column in each mean row divides the mean improvement by mean G. Its interval in the next table inverts the paired t test (Fieller). The final column averages individual seed ratios and gives their paired t interval. These exploratory intervals are unadjusted. Recovery can exceed 100% or be negative.
+
+| Environment | Removed | Gain vs control (pp) | Gain vs XYZ (pp) | Ratio of means (%) | Mean of ratios (%) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Double | Arm | 5.73 [-9.64, 21.10] | -18.33 [-31.97, -4.70] | 23.82% [-47.83, 80.71] | 21.42 [-46.16, 89.00] |
+| Double | Orientation | 6.37 [-6.24, 18.97] | -17.70 [-23.09, -12.31] | 26.45% [-37.06, 60.63] | 22.24 [-25.86, 70.34] |
+| Triple | Arm | 26.53 [19.41, 33.66] | -5.60 [-18.56, 7.36] | 82.57% [51.27, 128.24] | 84.45 [49.84, 119.05] |
+| Triple | Orientation | 3.33 [0.14, 6.52] | -28.80 [-35.17, -22.43] | 10.37% [0.47, 20.23] | 10.38 [0.10, 20.67] |
+
+**Decision.** Arm removal missed the two-environment gate. Orientation removal did not consistently explain most of the gain instead. No automatic-selection method advances. No fresh-seed confirmation was launched. These marginal effects can interact and are not additive shares.
