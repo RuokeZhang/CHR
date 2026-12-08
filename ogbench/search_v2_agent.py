@@ -81,7 +81,7 @@ from jax.nn import sigmoid
 
 
 def zero_arm(values):
-    return values.at[..., :PROPRIO_DIM].set(0.0)
+    return jnp.asarray(values).at[..., :PROPRIO_DIM].set(0.0)
 
 
 def world_mean(values):

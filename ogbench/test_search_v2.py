@@ -130,6 +130,15 @@ class SearchTests(unittest.TestCase):
                 search.output("sbatch")
         self.assertFalse(self.history["jobs"])
 
+    def test_training_vector_as_robot_mask(self):
+        import numpy as np
+        import jax.numpy as jnp
+        namespace = dict(jnp=jnp)
+        exec(agent.HELPERS, namespace)
+        spread = np.arange(37, dtype=np.float32)
+        masked = namespace["zero_arm"](0 * spread + 1)
+        np.testing.assert_array_equal(masked, np.r_[np.zeros(19), np.ones(18)])
+
     def test_wait_for_other_jobs(self):
         with patch.object(search, "output", return_value="(Priority)"):
             self.assertEqual(search.available(), 0)

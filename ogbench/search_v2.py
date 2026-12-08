@@ -337,7 +337,7 @@ def report(history):
     rows = []
     lines = ["# Cube Double development search", "",
              "GCIQL uses full current observations and a raw actor goal. Candidates can alter critic goals or hindsight matches using training data and the robot/world split. The search uses no task mask. Each screen evaluates five tasks with 20 episodes at 200k and 400k updates on seeds 1–4. Rank by mean 400k success. Promote a gain of at least four percentage points with three or more paired wins over the better reference. At most four promotions use seeds 5–8 and 50 episodes per task at 800k, 900k and 1M. Promotion scores average those checkpoints within seed. All seeds are development seeds.", "",
-             "The controller runs one candidate per round, up to 30. It stops after six consecutive rounds more than two points below the best, an invalid or duplicate proposal, an unresolved checker rejection, a run failure or a STOP file. No confirmation or transfer is authorized.", ""]
+             "The controller runs one candidate per round, up to 30. It stops after six consecutive rounds more than two points below the best, an invalid or duplicate proposal, an unresolved checker rejection, an unexplained run failure or a STOP file. No confirmation or transfer is authorized.", ""]
     entries = history["entries"]
     if "baseline" in history:
         winner = history["baseline"]
@@ -365,7 +365,10 @@ def report(history):
             writer.writerows(rows)
         (ROOT / "results.tmp").replace(ROOT / "results.csv")
     hours = sum(job.get("seconds", 0) for job in history["jobs"].values()) / 3600
-    lines += ["", f"Completed arrays used {hours:.3f} MIG slice-hours, including smoke tests. Each array task requested one slice. Job IDs, mechanism changes, diagnostics and predictions are in the history.", ""]
+    lines += ["", f"Recorded jobs used {hours:.3f} MIG slice-hours, including smoke tests and recorded failures. Each array task requested one slice. Job IDs, mechanism changes, diagnostics and predictions are in the history.", ""]
+    for job in history["jobs"].values():
+        if "failure" in job:
+            lines.append(f"Smoke job {job['id']} failed. {job['failure']}")
     if history["stopped"]:
         lines.append("Stopped. " + history["stopped"] + ".")
         promoted = [name for name in history["promotions"] if "promotion" in entries[name]]

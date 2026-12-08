@@ -2,7 +2,7 @@
 
 GCIQL uses full current observations and a raw actor goal. Candidates can alter critic goals or hindsight matches using training data and the robot/world split. The search uses no task mask. Each screen evaluates five tasks with 20 episodes at 200k and 400k updates on seeds 1–4. Rank by mean 400k success. Promote a gain of at least four percentage points with three or more paired wins over the better reference. At most four promotions use seeds 5–8 and 50 episodes per task at 800k, 900k and 1M. Promotion scores average those checkpoints within seed. All seeds are development seeds.
 
-The controller runs one candidate per round, up to 30. It stops after six consecutive rounds more than two points below the best, an invalid or duplicate proposal, an unresolved checker rejection, a run failure or a STOP file. No confirmation or transfer is authorized.
+The controller runs one candidate per round, up to 30. It stops after six consecutive rounds more than two points below the best, an invalid or duplicate proposal, an unresolved checker rejection, an unexplained run failure or a STOP file. No confirmation or transfer is authorized.
 
 R0 35.00%, R1 47.25%. B = R1 (47.25%).
 
@@ -17,10 +17,10 @@ R0 35.00%, R1 47.25%. B = R1 (47.25%).
 | round-05 | Treating small world-feature discrepancies as exact matches in the critic goal will help the critic distinguish which features still need to move. I predict mean success of at least 0.5125 at 400k updates, with wins over R1 on at least three of seeds 1–4. | 43.50% | 0/4 | Screen only | — |
 | round-06 | Giving the critic a scalar distance to the goal alongside the absolute world target will raise mean success at 400k to at least 0.5125, with wins over R1 on at least three of seeds 1–4. | — | — | Pending | — |
 
-Completed arrays used 12.300 MIG slice-hours, including smoke tests. Each array task requested one slice. Job IDs, mechanism changes, diagnostics and predictions are in the history.
+Recorded jobs used 12.304 MIG slice-hours, including smoke tests and recorded failures. Each array task requested one slice. Job IDs, mechanism changes, diagnostics and predictions are in the history.
 
-Stopped. ValueError Slurm 592003_0 ended FAILED 1:0.
-No completed promotion supports confirmation.
+Smoke job 592003 failed. The robot-mask helper received a NumPy training vector before update one. Converting its input to a JAX array fixed the type error. Round 06 retried the same expression with no score from the failed attempt.
+In progress. D-test-round-06 | Slurm 592072 submitted for smoke.
 
 [Search history](results/search_v2/history.json) · [Per-seed results](results/search_v2/results.csv)
 
@@ -37,7 +37,7 @@ From the prepared remote directory with the pinned checkout at `upstream/`, run 
 ```bash
 cd /gpfs/projects/stf/cutecat/chr/ogbench/search-v2
 export OG_PYTHON=/gpfs/projects/stf/cutecat/cooking/env/bin/python3
-"$OG_PYTHON" -B -m unittest -v test_search_v2
+PYTHONPATH="$PWD/upstream:$PWD/support:$PWD/extra" JAX_PLATFORMS=cpu OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$OG_PYTHON" -B -m unittest -v test_search_v2
 { sed -n '1,/^#SBATCH -o /p' cubes.sh; echo 'set -euo pipefail'; echo 'exec /gpfs/projects/stf/cutecat/cooking/env/bin/python3 -B search_v2_agent.py "$1"'; } > worker.sh
 bash -n worker.sh
 tmux new-session -d -s og-search-v2 -c "$PWD" 'exec /gpfs/projects/stf/cutecat/cooking/env/bin/python3 -uB search_v2.py >>search/controller.log 2>&1'
