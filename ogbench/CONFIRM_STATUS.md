@@ -23,3 +23,8 @@ For local statistical and dispatch tests from the repository root use `cd ogbenc
 - 2026-12-08T13:27-08:00 Offline preparation. Both patched learners passed synthetic routing checks against the pinned source for four observation widths, batches and individual evaluation inputs.
 - 2026-12-08T13:29-08:00 Offline preparation. Three synthetic tests passed, including incomplete-tier refusal, interval and Holm checks, mock dispatch and duplicate protection. No Slurm jobs or fresh evaluations used.
 - 2026-12-08T18:47-08:00 No authenticated socket. Saved offline preparation on a separate Git branch pending Phase 0 reconciliation. No submission or fresh-seed results.
+- 2026-12-08T18:53:42-08:00 Phase 0 complete. Search STOP verified. Archived jobs 593045 and 593049 in main 15e9883.
+- 2026-12-08T18:53:42-08:00 Phase 1 complete. GitHub main 1875f7b verified before any submission. Budget use USD 104.01 of 250.00 before launch.
+- 2026-12-08T18:53:42-08:00 Phase 2 complete. Both upstream learner SHA-256 hashes matched the pinned sources. Verified 992 Double, 2974 Triple, 992 Puzzle and 992 Scene validation rows. All 33 dry launches and three synthetic analysis/dispatch tests passed.
+- 2026-12-08T18:53:43-08:00 Tier 1 smoke gciql triple control · Slurm 595275 · no dependency
+- 2026-12-08T18:53:43-08:00 Tier 1 smoke gciql triple arm-drop-value · Slurm 595276 · no dependency
