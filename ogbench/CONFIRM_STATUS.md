@@ -28,3 +28,19 @@ For local statistical and dispatch tests from the repository root use `cd ogbenc
 - 2026-12-08T18:53:42-08:00 Phase 2 complete. Both upstream learner SHA-256 hashes matched the pinned sources. Verified 992 Double, 2974 Triple, 992 Puzzle and 992 Scene validation rows. All 33 dry launches and three synthetic analysis/dispatch tests passed.
 - 2026-12-08T18:53:43-08:00 Tier 1 smoke gciql triple control · Slurm 595275 · no dependency
 - 2026-12-08T18:53:43-08:00 Tier 1 smoke gciql triple arm-drop-value · Slurm 595276 · no dependency
+- 2026-12-08T18:56:58-08:00 Tier 1 full gciql triple control · Slurm 595281 · afterok:595275
+- 2026-12-08T18:56:58-08:00 Tier 1 full gciql triple arm-drop-value · Slurm 595282 · afterok:595276
+- 2026-12-08T18:57:00-08:00 Tier 2 smoke gciql double control · Slurm 595297 · no dependency
+- 2026-12-08T18:57:00-08:00 Tier 2 smoke gciql double arm-drop-value · Slurm 595298 · no dependency
+- 2026-12-08T18:57:00-08:00 Tier 2 smoke gciql scene control · Slurm 595299 · no dependency
+- 2026-12-08T18:57:00-08:00 Tier 2 smoke gciql scene arm-drop-value · Slurm 595300 · no dependency
+- 2026-12-08T18:57:00-08:00 Tier 2 smoke gciql puzzle-4x4 control · Slurm 595301 · no dependency
+- 2026-12-08T18:57:00-08:00 Tier 2 smoke gciql puzzle-4x4 arm-drop-value · Slurm 595302 · no dependency
+- 2026-12-08T18:57:00-08:00 Tier 2 smoke gcivl triple control · Slurm 595303 · no dependency
+- 2026-12-08T18:57:00-08:00 Tier 2 smoke gcivl triple arm-drop-value · Slurm 595304 · no dependency
+- 2026-12-08T18:57:00-08:00 Tier 2 smoke gcivl double control · Slurm 595305 · no dependency
+- 2026-12-08T18:57:00-08:00 Tier 2 smoke gcivl double arm-drop-value · Slurm 595306 · no dependency
+- 2026-12-08T18:57:01-08:00 Tier 2 smoke gcivl scene control · Slurm 595307 · no dependency
+- 2026-12-08T18:57:01-08:00 Tier 2 smoke gcivl scene arm-drop-value · Slurm 595308 · no dependency
+- 2026-12-08T18:57:01-08:00 Tier 2 smoke gcivl puzzle-4x4 control · Slurm 595309 · no dependency
+- 2026-12-08T18:57:01-08:00 Tier 2 smoke gcivl puzzle-4x4 arm-drop-value · Slurm 595310 · no dependency
