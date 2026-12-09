@@ -85,7 +85,8 @@ def dispatch():
                            seconds_per_100k_steady=steady,evaluation_seconds=evaluation,wall_minutes=minutes))
     write_once(Path("results/quadruple_timing.csv"), timing)
     for index, cell in enumerate(CELLS):
-        dependencies = ["afterok:" + smokes[cell]]
+        # Each smoke is verified above. Completed IDs can expire from Slurm during the timing pilots.
+        dependencies = []
         if index >= 4:
             dependencies.append("afterany:" + full[index-4])
         full.append(launch(cell,"full",budgets[cell[0]],dependencies))
