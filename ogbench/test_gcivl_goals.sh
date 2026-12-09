@@ -4,6 +4,9 @@ bash -n cubes.sh
 work=$(mktemp -d)
 patch -s -o "$work/gciql_arm.py" upstream/impls/agents/gciql.py < arm_shuffle.patch
 patch -s -o "$work/gcivl_goal.py" upstream/impls/agents/gcivl.py < gcivl_goal.patch
+if [[ "${1:-}" == --quadruple ]]; then
+    patch -s -o "$work/gciql_her_task.py" upstream/impls/agents/gciql.py < her_task.patch
+fi
 python3 -m py_compile "$work/gciql_arm.py" "$work/gcivl_goal.py"
 python3 - "$work" "${1:-}" <<'PY'
 import ast, sys
@@ -67,6 +70,16 @@ def raw_goals(env):
         if env == 'scene':
             world[:, 36:40:2] = qpos[:, 23:25] * [18, 15]
             world[:, 37:40:2] = qvel[:, 22:24]
+        if env == 'cube-quadruple':
+            source = (root / 'gciql_her_task.py').read_text()
+            function = next(node for node in ast.parse(source).body if getattr(node, 'name', '') == 'her_task_goal')
+            namespace = {'jnp': jnp}
+            exec(ast.get_source_segment(source, function), namespace)
+            xyz = jnp.concatenate([(qpos[:, start:start+3] - [.425, 0, 0]) * 10 for start in (14,21,28,35)], axis=1)
+            projected = jnp.zeros_like(goals)
+            projected[:, :24] = jnp.column_stack((xyz[::-1], xyz))
+            jnp.testing.assert_allclose(namespace['her_task_goal'](goals[::-1], goals), projected, atol=2e-6)
+            jnp.testing.assert_allclose(namespace['her_task_goal'](goals[-1], goals[0]), projected[0], atol=2e-6)
         for raw, expected in ((goals, world), (goals[0], world[0])):
             jnp.testing.assert_allclose(drop_arm(raw), expected, atol=2e-6)
         print(env, len(goals), 'raw validation rows verified')
