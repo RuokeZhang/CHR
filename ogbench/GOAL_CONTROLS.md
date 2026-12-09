@@ -453,3 +453,125 @@ The published Triple-play success figures use this endpoint. GCIQL scored 3 ± 1
 ### Execution and reporting
 
 The [frozen analysis](confirm_report.py) checks Slurm success for all array elements through the requested tier, unique receipts, run identity, four complete evaluation rows and a nonempty final checkpoint before emitting results. CSVs are write-once with identical reruns permitted. The [status log](CONFIRM_STATUS.md) records execution and problems. No partial Tier 1 scores enter scheduling. Thirty-three separate 10-update, one-rollout smoke jobs use development seed 9. Every full array requires its own successful smoke and all prior smoke checks. Tiers contain 16, 112, 64 and 72 full runs respectively. Four lanes of eight full runs leave room for smoke jobs. Tier 2 may smoke 14 cells alongside the 16 primary runs. A fifth full lane opens only after all smoke tests pass. Maximum concurrency is 40 MIG slices.
+
+### Primary result
+
+Overall success is mean ± sample SD across seeds. T1–T5 are mean success rates in benchmark order (%).
+
+| Learner | Environment | Condition | Overall (%) | T1 | T2 | T3 | T4 | T5 |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| gciql | triple | control | 3.15 ± 1.37 | 14.17 | 1.08 | 0.17 | 0.00 | 0.33 |
+| gciql | triple | arm-drop-value | 21.20 ± 4.12 | 66.17 | 21.50 | 9.92 | 3.17 | 5.25 |
+
+| Learner | Environment | Difference | Mean pp [unadjusted 95% CI] | Wins | Two-sided p | Holm p |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| gciql | triple | arm-drop-value − control | +18.05 [+14.00, +22.10] | 8/8 | 1.5229e-05 | — |
+
+H1 is supported.
+
+[Evaluations](results/confirm_v1_tier1_evaluations.csv)
+
+[Paired](results/confirm_v1_tier1_paired.csv)
+
+### Secondary outcomes before family correction
+
+Overall success is mean ± sample SD across seeds. T1–T5 are mean success rates in benchmark order (%).
+
+| Learner | Environment | Condition | Overall (%) | T1 | T2 | T3 | T4 | T5 |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| gciql | double | control | 38.28 ± 4.08 | 64.33 | 55.67 | 42.83 | 4.83 | 23.75 |
+| gciql | double | arm-drop-value | 43.80 ± 8.10 | 74.42 | 52.50 | 53.92 | 6.50 | 31.67 |
+| gciql | scene | control | 52.20 ± 2.81 | 93.42 | 84.50 | 77.25 | 5.42 | 0.42 |
+| gciql | scene | arm-drop-value | 41.43 ± 3.77 | 82.50 | 60.67 | 60.33 | 3.25 | 0.42 |
+| gciql | puzzle-4x4 | control | 26.62 ± 2.57 | 43.00 | 2.00 | 43.00 | 19.75 | 25.33 |
+| gciql | puzzle-4x4 | arm-drop-value | 32.57 ± 2.18 | 46.33 | 1.08 | 54.42 | 29.25 | 31.75 |
+| gcivl | triple | control | 0.75 ± 0.38 | 3.58 | 0.00 | 0.17 | 0.00 | 0.00 |
+| gcivl | triple | arm-drop-value | 5.32 ± 1.08 | 24.00 | 0.42 | 1.67 | 0.00 | 0.50 |
+| gcivl | double | control | 36.55 ± 3.71 | 58.33 | 54.17 | 43.00 | 6.33 | 20.92 |
+| gcivl | double | arm-drop-value | 32.67 ± 5.40 | 61.33 | 40.50 | 35.08 | 4.75 | 21.67 |
+| gcivl | scene | control | 40.87 ± 4.65 | 76.33 | 59.33 | 58.92 | 6.67 | 3.08 |
+| gcivl | scene | arm-drop-value | 44.93 ± 3.27 | 82.33 | 68.25 | 62.92 | 8.25 | 2.92 |
+| gcivl | puzzle-4x4 | control | 12.95 ± 1.70 | 17.83 | 13.42 | 12.42 | 12.00 | 9.08 |
+| gcivl | puzzle-4x4 | arm-drop-value | 7.78 ± 2.52 | 12.17 | 6.75 | 7.92 | 7.08 | 5.00 |
+
+The next table of paired contrasts reports the joint Holm correction for all 15 secondary comparisons.
+
+[Evaluations](results/confirm_v1_tier2_evaluations.csv)
+
+### Secondary tests and training invariance
+
+Overall success is mean ± sample SD across seeds. T1–T5 are mean success rates in benchmark order (%).
+
+| Learner | Environment | Condition | Overall (%) | T1 | T2 | T3 | T4 | T5 |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| gciql | triple | arm-drop-both | 33.97 ± 7.36 | 86.92 | 53.17 | 18.67 | 4.83 | 6.25 |
+| gciql | double | arm-drop-both | 42.93 ± 4.61 | 76.17 | 52.25 | 54.92 | 4.50 | 26.83 |
+| gciql | scene | arm-drop-both | 45.37 ± 3.62 | 86.17 | 67.75 | 64.58 | 7.58 | 0.75 |
+| gciql | puzzle-4x4 | arm-drop-both | 32.48 ± 4.59 | 47.08 | 1.42 | 57.17 | 25.92 | 30.83 |
+| gcivl | triple | arm-drop-both | 6.22 ± 2.52 | 28.25 | 0.08 | 2.50 | 0.08 | 0.17 |
+| gcivl | double | arm-drop-both | 34.80 ± 3.39 | 64.00 | 40.33 | 40.67 | 4.50 | 24.50 |
+| gcivl | scene | arm-drop-both | 43.23 ± 4.00 | 79.25 | 65.33 | 59.00 | 9.42 | 3.17 |
+| gcivl | puzzle-4x4 | arm-drop-both | 6.78 ± 1.42 | 11.25 | 5.92 | 6.50 | 5.42 | 4.83 |
+
+| Learner | Environment | Difference | Mean pp [unadjusted 95% CI] | Wins | Two-sided p | Holm p |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| gciql | double | arm-drop-value − control | +5.52 [-2.00, +13.03] | 6/8 | 0.12608 | 1 |
+| gciql | scene | arm-drop-value − control | -10.77 [-12.92, -8.61] | 0/8 | 7.0719e-06 | 0.00010608 |
+| gciql | puzzle-4x4 | arm-drop-value − control | +5.95 [+3.06, +8.84] | 8/8 | 0.0018205 | 0.021846 |
+| gcivl | triple | arm-drop-value − control | +4.57 [+3.47, +5.67] | 8/8 | 2.4379e-05 | 0.00034131 |
+| gcivl | double | arm-drop-value − control | -3.88 [-10.19, +2.43] | 2/8 | 0.18892 | 1 |
+| gcivl | scene | arm-drop-value − control | +4.07 [-1.33, +9.46] | 3/8 | 0.11789 | 1 |
+| gcivl | puzzle-4x4 | arm-drop-value − control | -5.17 [-7.76, -2.57] | 0/8 | 0.0022004 | 0.024205 |
+| gciql | triple | arm-drop-both − arm-drop-value | +12.77 [+6.74, +18.79] | 8/8 | 0.0015475 | 0.020118 |
+| gciql | double | arm-drop-both − arm-drop-value | -0.87 [-7.48, +5.74] | 4/8 | 0.76557 | 1 |
+| gciql | scene | arm-drop-both − arm-drop-value | +3.93 [+0.50, +7.37] | 8/8 | 0.030344 | 0.30344 |
+| gciql | puzzle-4x4 | arm-drop-both − arm-drop-value | -0.08 [-3.02, +2.86] | 4/8 | 0.94843 | 1 |
+| gcivl | triple | arm-drop-both − arm-drop-value | +0.90 [-0.82, +2.62] | 5/8 | 0.25598 | 1 |
+| gcivl | double | arm-drop-both − arm-drop-value | +2.13 [-2.59, +6.85] | 5/8 | 0.32067 | 1 |
+| gcivl | scene | arm-drop-both − arm-drop-value | -1.70 [-6.38, +2.98] | 2/8 | 0.41875 | 1 |
+| gcivl | puzzle-4x4 | arm-drop-both − arm-drop-value | -1.00 [-2.43, +0.43] | 2/8 | 0.14278 | 1 |
+
+GCIQL matched exactly on 4,800 of 6,400 paired training records.
+
+GCIVL matched exactly on 6,400 of 6,400 paired training records.
+
+**Invariance failed. Investigate before attributing changes to the actor input.**
+
+[Evaluations](results/confirm_v1_tier3_evaluations.csv)
+
+[Paired](results/confirm_v1_tier3_paired.csv)
+
+[Invariance](results/confirm_v1_tier3_invariance.csv)
+
+All 1,600 discrepancies came from GCIQL on Puzzle 4×4. Value and critic losses already differed at the first logged step (5k) in every seed. The largest absolute differences over training were 0.05442 for value loss and 0.55981 for critic loss. The paired flags matched apart from output paths, and generated sources matched apart from the condition constant. The cause is unresolved. On Triple, all 1,600 paired GCIQL records matched exactly.
+
+### Matched context
+
+Overall success is mean ± sample SD across seeds. T1–T5 are mean success rates in benchmark order (%).
+
+| Learner | Environment | Condition | Overall (%) | T1 | T2 | T3 | T4 | T5 |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| gciql | triple | oraclerep-fixed | 50.15 ± 4.49 | 94.58 | 79.42 | 57.00 | 5.33 | 14.42 |
+| gciql | triple | her-task | 47.08 ± 4.99 | 90.67 | 71.42 | 54.00 | 6.67 | 12.67 |
+| gciql | double | oraclerep-fixed | 62.43 ± 2.26 | 94.08 | 80.25 | 83.50 | 8.92 | 45.42 |
+| gciql | double | her-task | 64.85 ± 1.74 | 93.92 | 83.58 | 84.75 | 12.17 | 49.83 |
+| gciql | scene | oraclerep-fixed | 60.35 ± 2.46 | 98.58 | 93.67 | 92.67 | 12.83 | 4.00 |
+| gciql | scene | her-task | 58.07 ± 1.36 | 98.42 | 93.58 | 90.50 | 7.42 | 0.42 |
+| gcivl | triple | oraclerep-fixed | 20.27 ± 3.66 | 69.75 | 3.17 | 22.58 | 0.83 | 5.00 |
+| gcivl | double | oraclerep-fixed | 61.80 ± 3.71 | 91.00 | 76.00 | 77.17 | 6.75 | 58.08 |
+| gcivl | scene | oraclerep-fixed | 65.52 ± 5.49 | 98.50 | 91.42 | 87.33 | 33.17 | 17.17 |
+
+Context only. No significance tests were performed.
+
+[Evaluations](results/confirm_v1_tier4_evaluations.csv)
+
+The same-seed overall means (%) below place each supported context method next to the three goal conditions. Both context methods use task-specific representations.
+
+| Learner | Environment | Control | Drop arm from critic goal | Drop arm from both goals | OGBench oracle | HER-Task |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| GCIQL | triple | 3.15 | 21.20 | 33.97 | 50.15 | 47.08 |
+| GCIQL | double | 38.28 | 43.80 | 42.93 | 62.43 | 64.85 |
+| GCIQL | scene | 52.20 | 41.43 | 45.37 | 60.35 | 58.07 |
+| GCIVL | triple | 0.75 | 5.32 | 6.22 | 20.27 | — |
+| GCIVL | double | 36.55 | 32.67 | 34.80 | 61.80 | — |
+| GCIVL | scene | 40.87 | 44.93 | 43.23 | 65.52 | — |

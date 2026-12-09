@@ -1,0 +1,2 @@
+agent,environment,treatment,reference,mean_pp,low_pp,high_pp,wins,p,seed_17_pp,seed_18_pp,seed_19_pp,seed_20_pp,seed_21_pp,seed_22_pp,seed_23_pp,seed_24_pp
+gciql,triple,arm-drop-value,control,18.05,13.99576027633689,22.104239723663113,8,1.5228730017249158e-05,15.466666666667,19.2,12.8,18.266666666667,26.533333333333,14.133333333333,23.466666666667,14.533333333333

@@ -95,3 +95,8 @@ For local statistical and dispatch tests from the repository root use `cd ogbenc
 - 2026-12-08T19:05:35-08:00 Phase 3 dispatch complete. All 33 ten-update smokes passed. All 33 full arrays have distinct receipts covering 264 runs. No official confirmation evaluation opened. Other jobs unchanged.
 - 2026-12-08T19:06:22-08:00 Started the remote report process. It checks accounting every two minutes and runs the frozen analysis only after every array element in a tier succeeds. No credentials are stored on the cluster for GitHub publication.
 - 2026-12-08T20:46:41-08:00 Mac control socket absent. Remote Slurm and reporting were previously started. Their current state cannot be verified until the account holder restores the connection. No fresh login or resubmission attempted.
+- 2026-12-08T21:24:26-08:00 Tier 1 complete and validated by the frozen analysis. Four evaluations and a nonempty 1M checkpoint per seed. CSVs archived.
+- 2026-12-09T04:28:33-08:00 Tier 2 complete and validated by the frozen analysis. Four evaluations and a nonempty 1M checkpoint per seed. CSVs archived.
+- 2026-12-09T08:58:40-08:00 Tier 3 complete and validated by the frozen analysis. Four evaluations and a nonempty 1M checkpoint per seed. CSVs archived.
+- 2026-12-09T10:42:45-08:00 Tier 4 complete and validated by the frozen analysis. Four evaluations and a nonempty 1M checkpoint per seed. CSVs archived.
+- 2026-12-09T12:38:39-08:00 Reconnected and verified Slurm success (16/112/64/72), 1,056 checkpoint evaluations and matching SHA-256 digests for four reports and seven CSVs. Located the GCIQL training-log discrepancy on Puzzle 4×4. Closed the confirmation.
