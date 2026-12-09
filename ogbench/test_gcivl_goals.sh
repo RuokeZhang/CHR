@@ -45,7 +45,7 @@ def raw_goals(env):
         jnp.testing.assert_allclose(goals[:, :6], qpos[:, :6], atol=2e-6)
         jnp.testing.assert_allclose(goals[:, 6:12], qvel[:, :6], atol=2e-6)
         world = jnp.zeros_like(goals)
-        cubes = {'cube-double': 2, 'cube-triple': 3, 'scene': 1, 'puzzle-4x4': 0}[env]
+        cubes = {'cube-double': 2, 'cube-triple': 3, 'cube-quadruple': 4, 'scene': 1, 'puzzle-4x4': 0}[env]
         for cube in range(cubes):
             start = 14 + 7 * cube
             output = 19 + 9 * cube
@@ -73,8 +73,11 @@ def raw_goals(env):
         return goals
 
 
-for env, width in [('cube-double', 37), ('cube-triple', 46), ('puzzle-4x4', 83), ('scene', 40)]:
-    goals = raw_goals(env) if sys.argv[2] == '--raw' else jnp.arange(1., 2*width+1).reshape(2, width)
+environments = [('cube-double', 37), ('cube-triple', 46), ('puzzle-4x4', 83), ('scene', 40)]
+if sys.argv[2] == '--quadruple':
+    environments = [('cube-quadruple', 55)]
+for env, width in environments:
+    goals = raw_goals(env) if sys.argv[2] in ('--raw', '--quadruple') else jnp.arange(1., 2*width+1).reshape(2, width)
     batch = dict(observations=goals + 1, next_observations=goals + 2, value_goals=goals, actor_goals=goals[::-1])
     batch.update(rewards=jnp.zeros(len(goals)), masks=jnp.ones(len(goals)), actions=jnp.zeros(len(goals)))
     for learner, filename in [('gciql', 'gciql_arm.py'), ('gcivl', 'gcivl_goal.py')]:
@@ -89,6 +92,8 @@ for env, width in [('cube-double', 37), ('cube-triple', 46), ('puzzle-4x4', 83),
                 method = globals()[node.name]
                 setattr(probe, node.name, method if node.name == 'expectile_loss' else partial(method, probe))
         for ARM_MODE in ('arm-task-actor', 'arm-task-value', 'arm-task-both', 'arm-drop-value', 'arm-drop-both'):
+            if width == 55 and ARM_MODE.startswith('arm-task-'):
+                continue
             exec('\n'.join(flags))
             assert MASK_ACTOR == ARM_MODE.endswith(('-actor', '-both'))
             assert MASK_VALUE == ARM_MODE.endswith(('-value', '-both'))
@@ -115,5 +120,5 @@ for env, width in [('cube-double', 37), ('cube-triple', 46), ('puzzle-4x4', 83),
                     current, expected = current[0], expected[0]
                 jnp.testing.assert_array_equal(obs, current)
                 jnp.testing.assert_array_equal(goal, expected)
-print('GCIQL and GCIVL goal routing passed for both input ranks and all four environments.')
+print('GCIQL and GCIVL goal routing passed for both input ranks in the selected environments.')
 PY

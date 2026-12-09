@@ -53,7 +53,7 @@ def read_run(cell, job, seed, smoke=False):
     folder = folder.parent
     steps = (10,) if smoke else STEPS
     require((folder / f"params_{steps[-1]}.pkl").stat().st_size > 0, folder)
-    dataset = ("cube-" if env in ("double", "triple") else "") + env + "-play"
+    dataset = ("cube-" if env in ("double", "triple", "quadruple") else "") + env + "-play"
     dataset += "-oraclerep-v0" if arm == "oraclerep-fixed" else "-v0"
     config = flags["agent"]
     require(flags["seed"] == seed and flags["train_steps"] == steps[-1] and flags["env_name"] == dataset
@@ -105,7 +105,7 @@ def collect(tier):
     return records, folders, scores
 
 
-def paired(first, second):
+def paired(first, second, seeds=SEEDS):
     delta = [round(100 * (left[0] - right[0]), 12) for left, right in zip(first, second, strict=True)]
     require(len(delta) == 8, "seed pairs")
     center = mean(delta)
@@ -113,7 +113,7 @@ def paired(first, second):
     margin = t.ppf(.975, 7) * error
     probability = 2 * t.sf(abs(center) / error, 7) if error else float(center == 0)
     return dict(mean_pp=center, low_pp=center-margin, high_pp=center+margin, wins=sum(x > 0 for x in delta),
-                p=float(probability), **{f"seed_{seed}_pp": value for seed, value in zip(SEEDS, delta)})
+                p=float(probability), **{f"seed_{seed}_pp": value for seed, value in zip(seeds, delta)})
 
 
 def holm(probabilities):

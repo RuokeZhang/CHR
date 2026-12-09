@@ -33,7 +33,7 @@ if [[ "${2:-}" == arm-probe ]]; then
 fi
 cd "$root/upstream/impls"
 case "$1" in
-    double|triple) cube="$1"; dataset="cube-$cube-play-v0";;
+    double|triple|quadruple) cube="$1"; dataset="cube-$cube-play-v0";;
     puzzle-4x4|scene)
         [[ "${2:-}" == arm-confirm ]]
         cube="$1"
@@ -113,6 +113,12 @@ case "${2:-full}" in
             if [[ "$2" == arm-confirm && "${3:-}" == smoke ]]; then
                 args=(--train_steps=10 --log_interval=10 --eval_tasks=1 --eval_episodes=1 --save_interval=10)
                 evaluation='i == 10'
+            elif [[ "$cube" == quadruple && "${3:-}" == timing ]]; then
+                args=(--train_steps=100000 --eval_episodes=50 --log_interval=5000 --save_interval=100000)
+                evaluation='i == 100000'
+            elif [[ "$cube" == puzzle-4x4 && "${3:-}" == repeat ]]; then
+                args=(--train_steps=20000 --log_interval=1000 --save_interval=20000)
+                evaluation='False'
             fi
         elif [[ "$2" != train-only ]]; then
             args=(--train_steps=100000 --eval_tasks=5 --eval_episodes=10 --eval_interval=100000 --save_interval=100000)
@@ -124,6 +130,10 @@ case "${2:-full}" in
         mkdir -p "$(dirname "$entry")"
         grep -Fq 'if i == 1 or i % FLAGS.eval_interval == 0:' main.py
         sed "s/if i == 1 or i % FLAGS.eval_interval == 0:/if $evaluation:/" main.py > "$entry"
+        if [[ "${3:-}" == timing ]]; then
+            sed -i '/^            if FLAGS.eval_on_cpu:/i\            evaluation_start = time.monotonic()' "$entry"
+            sed -i '/^            eval_logger.log(/a\            print("evaluation_seconds", time.monotonic() - evaluation_start, flush=True)' "$entry"
+        fi
         if [[ "$2" != train-only && "$2" != screen ]]; then
             [[ "$cube" == double || "$2" == arm-confirm ]]
             if [[ "$cube" == triple ]]; then
