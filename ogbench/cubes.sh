@@ -94,7 +94,7 @@ case "${2:-full}" in
                 [[ "$SLURM_ARRAY_TASK_ID" -lt "$((8 * arm_count))" ]]
                 arm="${arms[SLURM_ARRAY_TASK_ID % arm_count]}"
                 if [[ "$cube" == scene ]]; then
-                    [[ "$arm" == control || "$arm" == arm-task-* || "$arm" == arm-drop-value || "$arm" == arm-drop-both || "$arm" == oraclerep-fixed || "$arm" == her-task ]]
+                    [[ "$arm" == control || "$arm" == arm-task-* || "$arm" == arm-joints-value || "$arm" == arm-drop-value || "$arm" == arm-drop-both || "$arm" == oraclerep-fixed || "$arm" == her-task ]]
                 elif [[ "$cube" == puzzle-4x4 ]]; then
                     [[ "$arm" == control || "$arm" == arm-task-actor || "$arm" == arm-task-value || "$arm" == arm-task-both || "$arm" == arm-drop-value || "$arm" == arm-drop-both ]]
                 fi

@@ -3,8 +3,8 @@
 @@ -12,0 +13,3 @@
 +ARM_MODE = 'arm-shuffle'
 +MASK_ACTOR = ARM_MODE in ('arm-xyz-actor', 'arm-xyz-both', 'arm-task-actor', 'arm-task-both', 'arm-drop-both')
-+MASK_VALUE = ARM_MODE in ('arm-xyz-value', 'arm-xyz-both', 'arm-task-value', 'arm-task-both', 'arm-drop-value', 'arm-drop-both', 'orient-drop-value')
-@@ -13,0 +17,33 @@
++MASK_VALUE = ARM_MODE in ('arm-xyz-value', 'arm-xyz-both', 'arm-task-value', 'arm-task-both', 'arm-drop-value', 'arm-drop-both', 'orient-drop-value', 'arm-joints-value')
+@@ -13,0 +17,35 @@
 +
 +def task_goal(goals):
 +    # Preserve input width and parameter initialization across all four conditions.
@@ -31,6 +31,8 @@
 +
 +
 +def value_goal(goals):
++    if ARM_MODE == 'arm-joints-value':
++        return jnp.where(jnp.arange(goals.shape[-1]) >= 12, goals, 0.0)
 +    if ARM_MODE in ('arm-drop-value', 'arm-drop-both'):
 +        return drop_arm(goals)
 +    if ARM_MODE == 'orient-drop-value':
@@ -38,7 +40,7 @@
 +    return task_goal(goals)
 +
 +
-@@ -96 +132,28 @@
+@@ -96 +134,28 @@
 -            dist = self.network.select('actor')(batch['observations'], batch['actor_goals'], params=grad_params)
 +            actor_goals = batch['actor_goals']
 +            if MASK_ACTOR:
@@ -68,14 +70,14 @@
 +                    shuffled = actor_goals.at[:, :19].set(0.0)
 +                actor_goals = shuffled
 +            dist = self.network.select('actor')(batch['observations'], actor_goals, params=grad_params)
-@@ -101 +164,2 @@
+@@ -101 +166,2 @@
 -            q1, q2 = self.network.select('critic')(batch['observations'], batch['actor_goals'], q_actions)
 +            critic_goals = value_goal(batch['actor_goals']) if MASK_VALUE else batch['actor_goals']
 +            q1, q2 = self.network.select('critic')(batch['observations'], critic_goals, q_actions)
-@@ -130,0 +195,2 @@
+@@ -130,0 +197,2 @@
 +        if MASK_VALUE:
 +            batch = dict(batch, value_goals=value_goal(batch['value_goals']))
-@@ -177,0 +244,4 @@
+@@ -177,0 +246,4 @@
 +        if MASK_ACTOR:
 +            goals = value_goal(jnp.asarray(goals))
 +        elif ARM_MODE == 'arm-drop':

@@ -611,3 +611,30 @@ All rows use the full current observation. During training the pinned sampler dr
 | Search-v2 candidates | Current/next observations, sampled goals, training-split means, spreads and one-step motion, and optional seeded noise. Some candidates change reward/mask via an approximate match | Full state and raw actor goal | Optional learned-by-search match changes the training reward. Proposal selection uses official development-task outcomes | None | The robot/world boundary, a hand-specified expression space, and adaptation to repeated Cube Double evaluations |
 
 The raw-state checks read qpos, qvel and button-state metadata to validate the implementation. These checks do not supply inputs to the arm-removal learners. [Goal transforms](arm_shuffle.patch) · [Official oracle code](https://github.com/seohongpark/ogbench/blob/6eda27402c69681cfe584cc9f3a3fe2a24ec9163/ogbench/relabel_utils.py#L93-L155) · [HER-Task port](her_task.patch) · [Search inputs](search_v2_agent.py)
+
+### Why arm removal hurts on Scene
+
+The archived GCIQL comparison on seeds 17–24 gave Scene success of 52.20% for control and 41.43% for value-only arm removal. The five task rates (control → arm removal) were 93.42 → 82.50% on open, 84.50 → 60.67% on unlock-and-lock, 77.25 → 60.33% on rearrange-medium, 5.42 → 3.25% on put-in-drawer, and 0.42 → 0.42% on rearrange-hard. These are earlier confirmation outcomes. The following measurements reuse those checkpoints.
+
+Sixteen starts per validation episode gave 1,600 Scene starts and 4,800 Triple starts. Each model evaluated the same five future goals per start. For each subset the table reports mean metrics across eight archived checkpoints per condition. Pair counts are distinct goal pairs per checkpoint. The two restricted subsets use opposite quartiles of standardized distance between goal endpoints, stratified by environment. Long-lag goals can be reached by winding trajectories, so these metrics measure temporal ordering in the data.
+
+| Environment | Subset | Pairs | Spearman, control → drop | Ranking %, control → drop |
+| --- | --- | ---: | ---: | ---: |
+| Scene | All | 14,400 | .8780 → .8480 | 92.49 → 91.16 |
+| Scene | Similar world, different arm | 736 | .7839 → .7003 | 90.00 → 84.38 |
+| Scene | Similar arm, different world | 639 | .8516 → .8341 | 90.69 → 88.93 |
+| Triple | All | 43,200 | .8708 → .8800 | 92.19 → 93.07 |
+| Triple | Similar world, different arm | 1,427 | .7827 → .8020 | 89.02 → 90.47 |
+| Triple | Similar arm, different world | 1,556 | .8990 → .9111 | 97.06 → 98.32 |
+
+**Object identity from the goal.** We trained a class-balanced multinomial logistic regression on 80% of play-data episodes and tested on the other 20% (200 Scene and 600 Triple episodes). The label is the largest normalized endpoint displacement. One unit is 4 cm for a cube, 2 cm for a slide and one state change for a button. Values below one give the stationary class. Equal maxima use dataset object order. All five classifiers share examples and labels. The goal inputs exclude the start state. Balanced accuracy is mean recall across object and stationary classes.
+
+| Goal features | Scene balanced accuracy (%) | Triple balanced accuracy (%) |
+| --- | ---: | ---: |
+| World | 33.09 | 47.85 |
+| Effector XYZ and gripper | 33.91 | 31.47 |
+| World + gripper | 34.13 | 48.07 |
+| World + effector XYZ | 37.18 | 47.92 |
+| World + effector XYZ and gripper | 37.23 | 48.05 |
+
+Both predicted temporal directions were observed. Endpoint effector location adds information about which object changes in Scene, with a smaller contribution from gripper features alone. Triple showed little additional object predictability from XYZ. These results support an effector cue on Scene. Whether that cue accounts for the policy's success loss remains open. The prespecified exploratory screen keeps goal indices 12–18 (XYZ, yaw and gripper) and removes only the 12 joint positions and velocities from value goals. [Scene temporal metrics](results/scene_value_diagnosis.csv) · [Triple temporal metrics](results/triple_value_diagnosis.csv) · [Scene classification](results/scene_object_diagnosis.csv) · [Triple classification](results/triple_object_diagnosis.csv)
