@@ -1,7 +1,7 @@
 --- agents/gcivl.py
 +++ gcivl_goal.py
 @@ -8,0 +9 @@
-+from gciql_arm import MASK_ACTOR, MASK_VALUE, task_goal, value_goal
++from gciql_arm import MASK_ACTOR, MASK_VALUE, value_goal
 @@ -38,0 +40,2 @@
 +        if MASK_VALUE:
 +            batch = dict(batch, value_goals=value_goal(batch['value_goals']))
@@ -13,8 +13,8 @@
 +        nv1, nv2 = self.network.select('value')(batch['next_observations'], advantage_goals)
 @@ -74 +78,2 @@
 -        dist = self.network.select('actor')(batch['observations'], batch['actor_goals'], params=grad_params)
-+        actor_goals = task_goal(batch['actor_goals']) if MASK_ACTOR else batch['actor_goals']
++        actor_goals = value_goal(batch['actor_goals']) if MASK_ACTOR else batch['actor_goals']
 +        dist = self.network.select('actor')(batch['observations'], actor_goals, params=grad_params)
 @@ -142,0 +148,2 @@
 +        if MASK_ACTOR:
-+            goals = task_goal(jnp.asarray(goals))
++            goals = value_goal(jnp.asarray(goals))
