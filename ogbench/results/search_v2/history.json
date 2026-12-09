@@ -2211,6 +2211,174 @@
       "wins": 2,
       "gain": 0.0675,
       "decision": "Screen only"
+    },
+    "round-10": {
+      "parent": "round-08",
+      "hypothesis": "Making agreement between each world feature\u2019s observed and target values explicit to the critic will raise mean success to at least 0.5125 at 400k updates, with wins over R1 on at least three of seeds 1\u20134.",
+      "mechanism": "Multiply each round-08 goal entry by one plus half the tanh of its standardized observation. The added product is positive when observation and target lie on the same side of the feature\u2019s training mean and negative when they lie on opposite sides. For a fixed observation, the encoding preserves target ordering.",
+      "justification": "",
+      "prediction": 0.5375,
+      "diagnostic": "Round-09 scored 0.5400, beating R1 on seeds 1 and 2 and tying on seeds 3 and 4. Subtracting half the shared goal offset raised mean double pick/place 1 success from round-08\u2019s 0.7000 to 0.7875, while stack fell from 0.3625 to 0.2875. I predict the featurewise agreement term will raise mean stack success to at least 0.4000 at 400k.",
+      "goal": "zero_arm((goal - center) / maximum(spread, 0.25 * world_rms(spread) + 1e-06) * (0.5 + 0.5 * minimum(1, motion / (spread + 1e-06) / (world_mean(motion / (spread + 1e-06)) + 1e-06))) * (1 + 0.5 * tanh((state - center) / (spread + 1e-06))))",
+      "hit": "",
+      "diff": "--- round-08/agent_candidate.py\n+++ round-10/agent_candidate.py\n@@ -32,3 +32,3 @@\n def critic_goal(state, goal, motion, spread, center, uniform, noise):\n-    return zero_arm((goal - center) / maximum(spread, 0.25 * world_rms(spread) + 1e-06) * (0.5 + 0.5 * minimum(1, motion / (spread + 1e-06) / (world_mean(motion / (spread + 1e-06)) + 1e-06))))\n+    return zero_arm((goal - center) / maximum(spread, 0.25 * world_rms(spread) + 1e-06) * (0.5 + 0.5 * minimum(1, motion / (spread + 1e-06) / (world_mean(motion / (spread + 1e-06)) + 1e-06))) * (1 + 0.5 * tanh((state - center) / (spread + 1e-06))))\n \n",
+      "smoke": {
+        "seed": 1,
+        "wall_seconds": 23,
+        "evaluations": [
+          {
+            "step": 10,
+            "tasks": {
+              "task1_single_pnp_success": 0.0
+            },
+            "overall": 0.0,
+            "value_loss": 0.34028855,
+            "v_mean": 1.5962691
+          }
+        ]
+      },
+      "screen": {
+        "score": 0.5025,
+        "scores": [
+          0.51,
+          0.43999999999999995,
+          0.5,
+          0.5599999999999999
+        ],
+        "runs": [
+          {
+            "seed": 1,
+            "wall_seconds": 1534,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.9,
+                  "task2_double_pnp1_success": 0.55,
+                  "task3_double_pnp2_success": 0.55,
+                  "task4_swap_success": 0.2,
+                  "task5_stack_success": 0.25
+                },
+                "overall": 0.49000000000000005,
+                "value_loss": 0.16795576,
+                "v_mean": -32.795395
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.75,
+                  "task2_double_pnp1_success": 0.8,
+                  "task3_double_pnp2_success": 0.65,
+                  "task4_swap_success": 0.1,
+                  "task5_stack_success": 0.25
+                },
+                "overall": 0.51,
+                "value_loss": 0.09823409,
+                "v_mean": -31.844034
+              }
+            ]
+          },
+          {
+            "seed": 2,
+            "wall_seconds": 1543,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.9,
+                  "task2_double_pnp1_success": 0.35,
+                  "task3_double_pnp2_success": 0.3,
+                  "task4_swap_success": 0.0,
+                  "task5_stack_success": 0.15
+                },
+                "overall": 0.33999999999999997,
+                "value_loss": 0.091623895,
+                "v_mean": -32.074024
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.8,
+                  "task2_double_pnp1_success": 0.6,
+                  "task3_double_pnp2_success": 0.4,
+                  "task4_swap_success": 0.0,
+                  "task5_stack_success": 0.4
+                },
+                "overall": 0.43999999999999995,
+                "value_loss": 0.12888296,
+                "v_mean": -33.46037
+              }
+            ]
+          },
+          {
+            "seed": 3,
+            "wall_seconds": 1509,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.9,
+                  "task2_double_pnp1_success": 0.8,
+                  "task3_double_pnp2_success": 0.7,
+                  "task4_swap_success": 0.0,
+                  "task5_stack_success": 0.3
+                },
+                "overall": 0.54,
+                "value_loss": 0.098888166,
+                "v_mean": -32.687614
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.9,
+                  "task2_double_pnp1_success": 0.65,
+                  "task3_double_pnp2_success": 0.7,
+                  "task4_swap_success": 0.0,
+                  "task5_stack_success": 0.25
+                },
+                "overall": 0.5,
+                "value_loss": 0.06991525,
+                "v_mean": -33.977074
+              }
+            ]
+          },
+          {
+            "seed": 4,
+            "wall_seconds": 1504,
+            "evaluations": [
+              {
+                "step": 200000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.65,
+                  "task2_double_pnp1_success": 0.7,
+                  "task3_double_pnp2_success": 0.8,
+                  "task4_swap_success": 0.0,
+                  "task5_stack_success": 0.6
+                },
+                "overall": 0.55,
+                "value_loss": 0.09047711,
+                "v_mean": -32.52944
+              },
+              {
+                "step": 400000,
+                "tasks": {
+                  "task1_single_pnp_success": 0.95,
+                  "task2_double_pnp1_success": 0.7,
+                  "task3_double_pnp2_success": 0.75,
+                  "task4_swap_success": 0.15,
+                  "task5_stack_success": 0.25
+                },
+                "overall": 0.5599999999999999,
+                "value_loss": 0.17299041,
+                "v_mean": -33.362503
+              }
+            ]
+          }
+        ]
+      },
+      "wins": 2,
+      "gain": 0.029999999999999916,
+      "decision": "Screen only"
     }
   },
   "jobs": {
@@ -2685,16 +2853,54 @@
       "finished": 2,
       "complete": true,
       "seconds": 6118
+    },
+    "D-test-round-10": {
+      "protocol": "smoke",
+      "tasks": [
+        [
+          "round-10",
+          1
+        ]
+      ],
+      "submitted": "2026-12-08T07:08:57-08:00",
+      "id": "593045",
+      "complete": true,
+      "seconds": 23
+    },
+    "D-screen-round-10": {
+      "protocol": "screen",
+      "tasks": [
+        [
+          "round-10",
+          1
+        ],
+        [
+          "round-10",
+          2
+        ],
+        [
+          "round-10",
+          3
+        ],
+        [
+          "round-10",
+          4
+        ]
+      ],
+      "submitted": "2026-12-08T07:10:27-08:00",
+      "id": "593049",
+      "complete": true,
+      "seconds": 6090
     }
   },
   "promotions": [
     "round-08"
   ],
-  "misses": 0,
-  "stopped": "",
+  "misses": 1,
+  "stopped": "paused in favour of fresh-seed confirmation; Double screens are within screening noise and the legal prior's effect is concentrated on Triple",
   "created": "2026-12-07T22:48:21-08:00",
-  "updated": "2026-12-08T07:07:41-08:00",
-  "status": "D | Requesting round-10 from Astra.",
+  "updated": "2026-12-08T18:51:33-08:00",
+  "status": "Stopped | paused in favour of fresh-seed confirmation; Double screens are within screening noise and the legal prior's effect is concentrated on Triple",
   "incident": {
     "time": "2026-12-07T23:21:32-08:00",
     "reason": "squeue socket timeout before any submission"

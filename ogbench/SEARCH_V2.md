@@ -19,10 +19,16 @@ R0 35.00%, R1 47.25%. B = R1 (47.25%).
 | round-07 | If large standardized world-goal values make the critic less sensitive to smaller target differences, compressing those extremes will raise mean success to at least 0.5125 at 400k updates, with paired wins over R1 on at least three of seeds 1–4. | 42.25% | 2/4 | Screen only | — |
 | round-08 | If unusually slow-changing world features give the critic a shortcut, downweighting them will raise mean success to at least 0.5125 at 400k updates, with paired wins over R1 on at least three of seeds 1–4. | 51.75% | 3/4 | Promote | 41.03% |
 | round-09 | If the critic gives too much weight to shifts shared by all standardized world-goal features, halving those shifts will raise mean success to at least 0.5125 at 400k updates, with wins over R1 on at least three of seeds 1–4. | 54.00% | 2/4 | Screen only | — |
+| round-10 | Making agreement between each world feature’s observed and target values explicit to the critic will raise mean success to at least 0.5125 at 400k updates, with wins over R1 on at least three of seeds 1–4. | 50.25% | 2/4 | Screen only | — |
 
-Recorded jobs used 28.822 MIG slice-hours, including smoke tests and recorded failures. Each array task requested one slice. Job IDs, mechanism changes, diagnostics and predictions are in the history.
+Recorded jobs used 30.520 MIG slice-hours, including smoke tests and recorded failures. Each array task requested one slice. Job IDs, mechanism changes, diagnostics and predictions are in the history.
 
 Smoke job 592003 failed. The robot-mask helper received a NumPy training vector before update one. Converting its input to a JAX array fixed the type error. Round 06 retried the same expression with no score from the failed attempt.
+Stopped. paused in favour of fresh-seed confirmation; Double screens are within screening noise and the legal prior's effect is concentrated on Triple.
+Best promotion round-08 minus R1 was +1.07 pp.
+No search candidate advances. The separately preregistered Triple test uses the original arm split.
+
+At 18:51 PST we reconciled the two post-snapshot jobs. Smoke 593045 and all four elements of screen 593049 completed successfully. Round 10 scored 50.25% against 47.25% for R1, with 2/4 paired wins. It missed the promotion rule. The STOP file is present and the controller was not resumed.
 
 ## Overnight checkpoint, 8 December 2026
 
@@ -48,7 +54,7 @@ All jobs use the pinned OGBench GCIQL source. The controller checks the source h
 
 The first two smoke jobs use ten updates and one rollout each. R0 passes through the full goal. R1 zeros only the robot part for the value pathway, including the policy loss critic. No masking is applied to the policy input. The controller waits for eight available slots for the references and submits a single array at a time. An already measured R1 promotion on seeds 5–8 is reused for the same paired comparison. Each search job uses a single MIG slice per seed. The cap is eight simultaneous slices, below the requested limit of sixteen. A pending resource request from another job blocks new submissions. Searches and promotions are restricted to Cube Double.
 
-From the prepared remote directory with the pinned checkout at `upstream/`, run these CPU tests and start or resume a non-stopped controller. The process lock prevents a second active controller.
+Historical reproduction commands follow. This search was closed on 8 December. Leave the STOP file and controller unchanged.
 
 ```bash
 cd /gpfs/projects/stf/cutecat/chr/ogbench/search-v2
@@ -56,7 +62,7 @@ export OG_PYTHON=/gpfs/projects/stf/cutecat/cooking/env/bin/python3
 PYTHONPATH="$PWD/upstream:$PWD/support:$PWD/extra" JAX_PLATFORMS=cpu OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$OG_PYTHON" -B -m unittest -v test_search_v2
 { sed -n '1,/^#SBATCH -o /p' cubes.sh; echo 'set -euo pipefail'; echo 'exec /gpfs/projects/stf/cutecat/cooking/env/bin/python3 -B search_v2_agent.py "$1"'; } > worker.sh
 bash -n worker.sh
-tmux new-session -d -s og-search-v2 -c "$PWD" 'exec /gpfs/projects/stf/cutecat/cooking/env/bin/python3 -uB search_v2.py >>search/controller.log 2>&1'
+# Historical launch only: tmux new-session -d -s og-search-v2 -c "$PWD" 'exec /gpfs/projects/stf/cutecat/cooking/env/bin/python3 -uB search_v2.py >>search/controller.log 2>&1'
 ```
 
 No fresh-seed confirmation, transfer or new external baseline is part of this run. The Step 1 decision in [GOAL_CONTROLS.md](GOAL_CONTROLS.md) concerns eligibility only.

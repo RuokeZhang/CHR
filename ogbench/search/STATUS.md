@@ -35,3 +35,8 @@ Snapshot reconstructed from Slurm receipts in the [verified history](../results/
 Use the original directory on Tillicum. Inspect the remote history before starting the controller. Never copy this older snapshot over the remote files. If an existing job lacks a receipt, check Slurm accounting using its original name. A live controller owns a process lock. The [runbook](../SEARCH_V2.md#reproduction-and-live-state) gives the launch and test commands. Resume only if there is no STOP file, no recorded stop condition and no running controller. Leave all previously submitted jobs unchanged.
 
 At 09:12 PST on 8 December the local archive helper switched to socket-only checks. It makes no SSH login attempt without an existing authenticated Tillicum control socket. For up to 36 hours of polling it can reconcile the known Slurm receipts and scores when a connection returns. It checks the controller source hashes, stop conditions, session and process lock before any resume. Restoration has not been verified during maintenance. The helper does not create credentials. If the SSH session has expired, the account holder can restore it from their Mac with `ssh -MNf tillicum` and UW authentication after the cluster reopens.
+
+## Final archive
+
+- 2026-12-08T18:51:11-08:00 Reused the authenticated socket. The queue contained no active search task. Wrote `search/STOP`. No controller resumed.
+- 2026-12-08T18:51:33-08:00 Archived the two post-snapshot receipts. Smoke 593045 and screen 593049 (4/4) completed with exit code zero. Round 10 scored 50.25% with two paired wins. Final archive contains 25 Slurm receipts and 120 evaluation records. The local automatic recovery process is disabled.
