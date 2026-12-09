@@ -93,3 +93,5 @@ For local statistical and dispatch tests from the repository root use `cd ogbenc
 - 2026-12-08T19:04:47-08:00 Tier 4 full gcivl double oraclerep-fixed · Slurm 595380 · afterok:595368, afterany:595358
 - 2026-12-08T19:04:47-08:00 Tier 4 full gcivl scene oraclerep-fixed · Slurm 595381 · afterok:595369, afterany:595359
 - 2026-12-08T19:05:35-08:00 Phase 3 dispatch complete. All 33 ten-update smokes passed. All 33 full arrays have distinct receipts covering 264 runs. No official confirmation evaluation opened. Other jobs unchanged.
+- 2026-12-08T19:06:22-08:00 Started the remote report process. It checks accounting every two minutes and runs the frozen analysis only after every array element in a tier succeeds. No credentials are stored on the cluster for GitHub publication.
+- 2026-12-08T20:46:41-08:00 Mac control socket absent. Remote Slurm and reporting were previously started. Their current state cannot be verified until the account holder restores the connection. No fresh login or resubmission attempted.
