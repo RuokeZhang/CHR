@@ -9,11 +9,12 @@ for item in upstream data cubes.sh arm_shuffle.patch gcivl_goal.patch her_task.p
     ln -s "$root/$item" "$item"
 done
 export OG_PYTHON=/bin/true OG_FIRST_SEED=17 SLURM_JOB_ID=check
-for task in double triple scene; do
+for task in double triple scene puzzle-4x4; do
     for OG_AGENT in gciql gcivl; do
         export OG_AGENT SLURM_ARRAY_JOB_ID="$task-$OG_AGENT"
-        export ARM_CONDITIONS="control arm-task-value arm-drop-value oraclerep-fixed"
-        if [[ "$OG_AGENT" == gciql ]]; then ARM_CONDITIONS+=" her-task"; fi
+        export ARM_CONDITIONS="control arm-drop-value arm-drop-both"
+        if [[ "$task" != puzzle-4x4 ]]; then ARM_CONDITIONS+=" oraclerep-fixed"; fi
+        if [[ "$OG_AGENT" == gciql && "$task" != puzzle-4x4 ]]; then ARM_CONDITIONS+=" her-task"; fi
         read -ra arms <<< "$ARM_CONDITIONS"
         for index in "${!arms[@]}"; do
             SLURM_ARRAY_TASK_ID=$((7 * ${#arms[@]} + index)) bash cubes.sh "$task" arm-confirm >/dev/null
@@ -47,5 +48,5 @@ for task, width, indices in [('double',37,[19,20,21,28,29,30]), ('triple',46,[19
         folder = Path(f'runs/confirm-{task}-{agent}/seed-24/oraclerep-fixed')
         assert (folder/'oracle_dataset.py').read_text().count("self.dataset['oracle_reps']") == 2
         assert 'np.pad' in (folder/'oracle_evaluation.py').read_text()
-print("All 27 dry launches and HER-Task input checks passed.")
+print("All 33 dry launches and HER-Task input checks passed.")
 PY
