@@ -1,0 +1,2 @@
+operation,value_only,both
+jit(update)/jit(main)/jvp(jit(total_loss))/ModuleDict/modules_value/value_net/Dense_0/dot_general,cuBLAS default,"Triton {""block_k"": ""32"", ""block_m"": ""128"", ""block_n"": ""64"", ""num_ctas"": ""1"", ""num_stages"": ""4"", ""num_warps"": ""4"", ""split_k"": ""1""}"

@@ -1,0 +1,3 @@
+arm,value_max_abs_vs_archived_step10,critic_max_abs_vs_archived_step10,target_critic_max_abs_vs_archived_step10,actor_max_abs_vs_archived_step10
+arm-drop-value,0.0,0.0,0.0,0.0
+arm-drop-both,0.0,0.0,0.0,0.0

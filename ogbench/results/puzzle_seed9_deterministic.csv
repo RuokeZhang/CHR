@@ -1,0 +1,6 @@
+mode,first,second,job_a,job_b,value_matches,value_first_mismatch,value_max_abs,critic_matches,critic_first_mismatch,critic_max_abs,actor_matches,actor_first_mismatch,actor_max_abs,value_param_max_abs,critic_param_max_abs,target_critic_param_max_abs,actor_param_max_abs
+deterministic,control-1,control-2,603142,603143,20,,0.0,20,,0.0,20,,0.0,0.0,0.0,0.0,0.0
+deterministic,arm-drop-value-1,arm-drop-value-2,603144,603145,20,,0.0,20,,0.0,20,,0.0,0.0,0.0,0.0,0.0
+deterministic,arm-drop-both-1,arm-drop-both-2,603146,603147,20,,0.0,20,,0.0,20,,0.0,0.0,0.0,0.0,0.0
+deterministic,arm-drop-value-1,arm-drop-both-1,603144,603146,20,,0.0,20,,0.0,0,1000,0.0016350999999996674,0.0,0.0,0.0,1.9081621170043945
+deterministic,arm-drop-value-2,arm-drop-both-2,603145,603147,20,,0.0,20,,0.0,0,1000,0.0016350999999996674,0.0,0.0,0.0,1.9081621170043945

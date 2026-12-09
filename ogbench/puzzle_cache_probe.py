@@ -63,7 +63,36 @@ def probe(arm, output):
     from flax.traverse_util import flatten_dict
     arrays={"/".join(key):np.asarray(value) for key,value in flatten_dict(updated.network.params).items()}
     np.savez(output/f"{arm}.npz",**arrays)
+    for _ in range(9):
+        updated,_=updated.update(dataset.sample(1024))
+    import pickle
+    checkpoint,=source.glob("dummy/puzzle-4x4/*/params_10.pkl")
+    with checkpoint.open("rb") as stream:
+        original=flatten_dict(pickle.load(stream)["agent"]["network"]["params"])
+    current=flatten_dict(updated.network.params)
+    for name in ("value","critic","target_critic","actor"):
+        metadata[name+"_max_abs_vs_archived_step10"]=max(float(np.max(abs(np.asarray(current[k])-original[k])))
+                                                          for k in original if k[0]=="modules_"+name)
     (output/f"{arm}.json").write_text(json.dumps(metadata,indent=2)+"\n")
+
+
+def kernels(path):
+    import re
+    from collections import defaultdict
+    result=defaultdict(list)
+    for line in path.read_text().splitlines():
+        op=re.search(r'metadata=\{op_name="([^"]+)"',line)
+        if not op or "modules_actor" in op[1] or "backend_config={" not in line:
+            continue
+        config=json.JSONDecoder().raw_decode(line.split("backend_config=",1)[1])[0]
+        if "gemm_backend_config" in config:
+            backend="cuBLAS "+str(config["gemm_backend_config"].get("selected_algorithm","default"))
+        elif "triton_gemm_config" in config.get("fusion_backend_config",{}):
+            backend="Triton "+json.dumps(config["fusion_backend_config"]["triton_gemm_config"],sort_keys=True)
+        else:
+            continue
+        result[op[1]].append(backend)
+    return result
 
 
 def compare(output):
@@ -77,10 +106,20 @@ def compare(output):
             diff=np.abs(first[key]-second[key])
             rows.append(dict(parameter=key,different=int(np.count_nonzero(diff)),entries=diff.size,max_abs=float(diff.max())))
     write_once(Path("results/puzzle_archived_update.csv"),rows)
-    write_once(Path("results/puzzle_archived_provenance.csv"),[left,right])
+    # Preserve the one-step provenance file and store the ten-step cross-check separately.
+    verification=[{k:v for k,v in row.items() if k=="arm" or k.endswith("_step10")} for row in (left,right)]
+    if len(verification[0])>1:
+        write_once(Path("results/puzzle_archived_step10.csv"),verification)
+    write_once(Path("results/puzzle_archived_provenance.csv"),[{k:v for k,v in row.items() if not k.endswith("_step10")}
+                                                                for row in (left,right)])
     for row in rows:
         if row["different"] and not row["parameter"].startswith("modules_actor/"):
             print(row)
+    first,second=[kernels(output/f"{arm}.hlo") for arm in ("arm-drop-value","arm-drop-both")]
+    choices=[dict(operation=name,value_only="; ".join(sorted(first[name])),both="; ".join(sorted(second[name])))
+             for name in sorted(first.keys()|second.keys()) if sorted(first[name])!=sorted(second[name])]
+    if choices:
+        write_once(Path("results/puzzle_archived_kernels.csv"),choices)
     print(left,right)
 
 
