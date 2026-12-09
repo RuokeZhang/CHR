@@ -1,0 +1,6 @@
+mode,first,second,job_a,job_b,value_matches,value_first_mismatch,value_max_abs,critic_matches,critic_first_mismatch,critic_max_abs,actor_matches,actor_first_mismatch,actor_max_abs,value_param_max_abs,critic_param_max_abs,target_critic_param_max_abs,actor_param_max_abs
+default,control-1,control-2,603124,603125,20,,0.0,20,,0.0,20,,0.0,0.0,0.0,0.0,0.0
+default,arm-drop-value-1,arm-drop-value-2,603126,603127,20,,0.0,20,,0.0,0,1000,4.1500000000027626e-05,0.0,0.0,0.0,0.14885351061820984
+default,arm-drop-both-1,arm-drop-both-2,603128,603129,20,,0.0,20,,0.0,20,,0.0,0.0,0.0,0.0,0.0
+default,arm-drop-value-1,arm-drop-both-1,603126,603128,20,,0.0,20,,0.0,0,1000,0.0016350999999996674,0.0,0.0,0.0,1.9081621170043945
+default,arm-drop-value-2,arm-drop-both-2,603127,603129,20,,0.0,20,,0.0,0,1000,0.0016394000000001796,0.0,0.0,0.0,1.8960001468658447

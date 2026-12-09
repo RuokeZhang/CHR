@@ -158,5 +158,33 @@ def object_probe(env):
     write_once(Path(f"results/{env}_object_diagnosis.csv"),rows)
 
 
+def screen(control_path):
+    from statistics import mean
+    from confirm_report import completed, read_run
+
+    job=Path("receipts/full.id").read_text().strip()
+    assert {f"{job}_{index}" for index in range(8)} <= completed([job])
+    with open(control_path) as stream:
+        controls=[row for row in csv.DictReader(stream) if row["arm"]=="control"]
+    records, summary=[],[]
+    for seed in range(9,13):
+        old=[row for row in controls if int(row["seed"])==seed]
+        assert sorted(int(row["step"]) for row in old)==[100000,800000,900000,1000000]
+        scores={"control":mean(float(row["evaluation/overall_success"]) for row in old if int(row["step"])>=800000)}
+        for arm in ("arm-joints-value","arm-drop-value"):
+            rows,_=read_run(("gciql","scene",arm),job,seed)
+            source=Path(f"runs/confirm-{job}/seed-{seed}/{arm}/gciql_arm.py").read_text()
+            assert f"ARM_MODE = '{arm}'" in source
+            records.extend(rows)
+            scores[arm]=mean(row["overall"] for row in rows[1:])
+        summary.append(dict(seed=seed,**scores,keep_minus_control_pp=100*(scores["arm-joints-value"]-scores["control"]),
+                            keep_minus_drop_pp=100*(scores["arm-joints-value"]-scores["arm-drop-value"])))
+    write_once(Path("results/scene_development_evaluations.csv"),records)
+    write_once(Path("results/scene_development_screen.csv"),summary)
+    for name in summary[0]:
+        if name!="seed":
+            print(name,mean(row[name] for row in summary))
+
+
 if __name__=="__main__":
-    {"checkpoint":checkpoint_probe,"object":object_probe}[sys.argv[1]](sys.argv[2])
+    {"checkpoint":checkpoint_probe,"object":object_probe,"screen":screen}[sys.argv[1]](sys.argv[2])
