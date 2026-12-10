@@ -621,7 +621,23 @@ None of the three secondary contrasts passed Holm correction. For GCIVL, all eig
 | Cube Triple | 17–24, archived | 3.15 | 33.97 | +30.82 |
 | Cube Quadruple | 25–32, held out | 0.00 | 0.58 | +0.58 |
 
-The largest observed gain was on Triple. Quadruple provides evidence of a small benefit on previously unused tasks. The different task sets, seed cohorts and baseline success rates preclude a scaling inference from these three numbers. [All checkpoint evaluations](results/quadruple_evaluations.csv) · [All eight seed differences per contrast and paired tests](results/quadruple_paired.csv)
+GCIQL arm-drop-both reached 67.7% of the matched oracle success on Triple (33.97/50.15) and 9.5% on Quadruple (0.5833/6.1333). The Quadruple effect has the same direction. Control recorded zero successes and GCIVL scored zero under every condition, including the official oracle representation. Quadruple is too close to the floor to test generalisation or scaling. The pinned task name for the 34 of 35 successes is double pick-and-place (two target positions change).
+
+Observed endpoint success counts out of 1,200 per task and condition follow in benchmark order.
+
+| Learner | Goal condition | T1 | T2 | T3 | T4 | T5 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| GCIQL | arm-drop-both | 34 | 1 | 0 | 0 | 0 |
+| GCIQL | control | 0 | 0 | 0 | 0 | 0 |
+| GCIQL | arm-drop-value | 10 | 0 | 0 | 0 | 0 |
+| GCIQL | oraclerep-fixed | 302 | 50 | 13 | 1 | 2 |
+| GCIQL | her-task | 316 | 51 | 19 | 1 | 1 |
+| GCIVL | arm-drop-both | 0 | 0 | 0 | 0 | 0 |
+| GCIVL | control | 0 | 0 | 0 | 0 | 0 |
+| GCIVL | arm-drop-value | 0 | 0 | 0 | 0 | 0 |
+| GCIVL | oraclerep-fixed | 0 | 0 | 0 | 0 | 0 |
+
+[All checkpoint evaluations](results/quadruple_evaluations.csv) · [All eight seed differences per contrast and paired tests](results/quadruple_paired.csv)
 
 ### Scene diagnosis predictions and measurement plan
 
