@@ -1,0 +1,41 @@
+--- agents/gciql.py
++++ gciql_arm.py
+@@ -13,0 +14,25 @@
++
++ARM_MODE = 'robot-dropout-value'
++
++
++def robot_dropout(goals, key):
++    mask = jax.random.bernoulli(key, 0.5, goals.shape[:-1] + (1,))
++    return jnp.where(mask & (jnp.arange(goals.shape[-1]) < 19), 0., goals)
++
++
++def drop_hand(goals):
++    indices = jnp.arange(goals.shape[-1])
++    return jnp.where((indices >= 12) & (indices < 19), 0., goals)
++
++
++def training_goals(batch, rng):
++    if ARM_MODE == 'hand-drop-both':
++        return dict(batch, value_goals=drop_hand(batch['value_goals']), actor_goals=drop_hand(batch['actor_goals']))
++    # Derive a private substream without advancing the learner's keys or the NumPy goal sampler.
++    value_key, actor_key = jax.random.split(jax.random.fold_in(rng, 0x524F424F))
++    actor_goals = robot_dropout(batch['actor_goals'], actor_key)
++    policy_goals = actor_goals if ARM_MODE == 'robot-dropout-both' else batch['actor_goals']
++    return dict(batch, value_goals=robot_dropout(batch['value_goals'], value_key),
++                actor_goals=actor_goals, policy_goals=policy_goals)
++
++
+@@ -73 +98 @@
+-            dist = self.network.select('actor')(batch['observations'], batch['actor_goals'], params=grad_params)
++            dist = self.network.select('actor')(batch['observations'], batch.get('policy_goals', batch['actor_goals']), params=grad_params)
+@@ -96 +121 @@
+-            dist = self.network.select('actor')(batch['observations'], batch['actor_goals'], params=grad_params)
++            dist = self.network.select('actor')(batch['observations'], batch.get('policy_goals', batch['actor_goals']), params=grad_params)
+@@ -130,0 +156,3 @@
++        if grad_params is not None or ARM_MODE == 'hand-drop-both':
++            batch = training_goals(batch, rng)
++
+@@ -177,0 +206,2 @@
++        if ARM_MODE == 'hand-drop-both':
++            goals = drop_hand(jnp.asarray(goals))

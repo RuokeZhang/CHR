@@ -75,6 +75,17 @@ class RefinedTests(unittest.TestCase):
                 completed.return_value.remove("123_7")
                 with self.assertRaises(ValueError):
                     report.collect(1)
+                replacement = "456"
+                report.receipt(cell, f"retry-{seed}").write_text(replacement)
+                alternate = Path(f"runs/confirm-{replacement}") / root.parent.name / root.name
+                alternate.parent.mkdir(parents=True)
+                root.rename(alternate)
+                with self.assertRaises(ValueError):
+                    report.collect(1)
+                completed.return_value.add("456_7")
+                rows, _, _ = report.collect(1)
+                self.assertEqual({r["job"] for r in rows if r["seed"]==seed}, {replacement})
+                self.assertEqual({r["job"] for r in rows if r["seed"]!=seed}, {"123"})
                 self.assertFalse(Path("results").exists())
             finally:
                 os.chdir(initial_dir)

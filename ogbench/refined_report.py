@@ -25,6 +25,15 @@ def primary_decision(triple, scene):
     return triple["low_pp"] > 0, scene["low_pp"] > -3
 
 
+def full_job(cell, seed, original_job):
+    retry = receipt(cell, f"retry-{seed}")
+    if not retry.exists():
+        return original_job
+    job = retry.read_text().strip()
+    require(job.isdigit() and job != original_job, retry)
+    return job
+
+
 def collect(tier, tiers=None, seeds=None, only_tier=False):
     tiers = TIERS if tiers is None else tiers
     seeds = SEEDS if seeds is None else seeds
@@ -33,12 +42,15 @@ def collect(tier, tiers=None, seeds=None, only_tier=False):
     hardware = {cell: [] for cell in cells}
     jobs = {cell: receipt(cell, "full").read_text().strip() for cell in cells}
     require(len(set(jobs.values())) == len(cells) and all(x.isdigit() for x in jobs.values()), "receipts")
+    runs = {(cell, seed): full_job(cell, seed, jobs[cell]) for cell in cells for seed in seeds}
     if not Path("receipts/standalone").exists():
-        require({f"{job}_{i}" for job in jobs.values() for i in range(8)} <= completed(jobs.values()), "Slurm completion")
+        keys = {f"{runs[cell, seed]}_{i}" for cell in cells for i, seed in enumerate(seeds)}
+        require(keys <= completed(runs.values()), "Slurm completion")
     evaluations, folders, scores = [], {}, {}
-    for cell, job in jobs.items():
+    for cell in cells:
         scores[cell] = []
         for seed in seeds:
+            job = runs[cell, seed]
             rows, folder = read_run(cell, job, seed)
             device = verify_default(folder)
             hardware[cell].append(device)

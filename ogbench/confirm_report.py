@@ -70,7 +70,7 @@ def read_run(cell, job, seed, smoke=False):
         require(config["alpha"] == (1 if agent == "gciql" else 10) and config["expectile"] == .9, folder)
     entry = (root / "main.py").read_text()
     require("env.reset(seed=1000000 + 100 * FLAGS.seed + i // 100000)" in entry, root)
-    if arm.startswith(("arm-drop-", "joints-drop-")):
+    if arm.startswith(("arm-drop-", "joints-drop-", "robot-dropout-", "hand-drop-")):
         require(f"ARM_MODE = '{arm}'" in (root / "gciql_arm.py").read_text(), root)
         module = {"gciql": "gciql_arm", "gcivl": "gcivl_goal", "crl": "crl_goal"}[agent]
         require(f"from {module} import" in entry, root)

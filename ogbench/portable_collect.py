@@ -49,8 +49,9 @@ def export_tier(study,tier,work,output):
     save(output/(prefix+".md"),report.getvalue().encode())
     checkpoints=[]
     for cell in program.TIERS[tier]:
-        job=receipt(cell,"full").read_text().strip()
+        original_job=receipt(cell,"full").read_text().strip()
         for seed in program.SEEDS:
+            job=refined.full_job(cell,seed,original_job)
             root=Path(f"runs/confirm-{job}/seed-{seed}/{cell[2]}")
             checkpoint,=root.glob(f"dummy/{cell[1]}/*/params_1000000.pkl")
             with checkpoint.open("rb") as stream:

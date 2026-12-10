@@ -103,7 +103,7 @@ case "${2:-full}" in
                 [[ "$task_index" -lt "$((8 * arm_count))" ]]
                 arm="${arms[task_index % arm_count]}"
                 if [[ "$cube" == scene ]]; then
-                    [[ "$arm" == control || "$arm" == arm-task-* || "$arm" == arm-joints-value || "$arm" == joints-drop-value || "$arm" == joints-drop-both || "$arm" == arm-drop-value || "$arm" == arm-drop-both || "$arm" == oraclerep-fixed || "$arm" == her-task ]]
+                    [[ "$arm" == control || "$arm" == arm-task-* || "$arm" == robot-dropout-value || "$arm" == robot-dropout-both || "$arm" == arm-joints-value || "$arm" == joints-drop-value || "$arm" == joints-drop-both || "$arm" == arm-drop-value || "$arm" == arm-drop-both || "$arm" == oraclerep-fixed || "$arm" == her-task ]]
                 elif [[ "$cube" == puzzle-4x4 ]]; then
                     [[ "$arm" == control || "$arm" == arm-task-actor || "$arm" == arm-task-value || "$arm" == arm-task-both || "$arm" == arm-drop-value || "$arm" == arm-drop-both || "$arm" == joints-drop-value || "$arm" == joints-drop-both ]]
                 fi
@@ -164,7 +164,12 @@ case "${2:-full}" in
             eval_seed=20261206
             if [[ "$2" == confirm || "$2" == arm-* ]]; then
                 eval_seed='1000000 + 100 * FLAGS.seed + i // 100000'
-                if [[ "$arm" == arm-* || "$arm" == joints-drop-* || "$arm" == orient-drop-value ]]; then
+                if [[ "$arm" == robot-dropout-* || "$arm" == hand-drop-both ]]; then
+                    [[ "$agent" == gciql && ( "$cube" == triple || "$cube" == scene ) ]]
+                    patch -s -o "$run_dir/gciql_arm.py" agents/gciql.py < "$root/robot_dropout.patch"
+                    sed -i "s/^ARM_MODE = .*/ARM_MODE = '$arm'/" "$run_dir/gciql_arm.py"
+                    sed -i '/^    agent_class = agents/c\    from gciql_arm import GCIQLAgent as agent_class' "$entry"
+                elif [[ "$arm" == arm-* || "$arm" == joints-drop-* || "$arm" == orient-drop-value ]]; then
                     patch -s -o "$run_dir/gciql_arm.py" agents/gciql.py < "$root/arm_shuffle.patch"
                     sed -i "s/^ARM_MODE = .*/ARM_MODE = '$arm'/" "$run_dir/gciql_arm.py"
                     grep -Fq "ARM_MODE = '$arm'" "$run_dir/gciql_arm.py"
@@ -224,7 +229,7 @@ case "${2:-full}" in
             fi
             sed -i "/^            if FLAGS.eval_on_cpu:/i\\            env.reset(seed=$eval_seed)" "$entry"
             grep -Fq "env.reset(seed=$eval_seed)" "$entry"
-            if [[ "$arm" != control && "$arm" != arm-* && "$arm" != joints-drop-* && "$arm" != orient-drop-value && "$arm" != oraclerep && "$arm" != oraclerep-fixed && "$arm" != her-task ]]; then
+            if [[ "$arm" != control && "$arm" != arm-* && "$arm" != joints-drop-* && "$arm" != robot-dropout-* && "$arm" != hand-drop-both && "$arm" != orient-drop-value && "$arm" != oraclerep && "$arm" != oraclerep-fixed && "$arm" != her-task ]]; then
                 cp "$root/motion_goals.py" "$(dirname "$entry")/"
                 sed -i '/^    train_dataset = dataset_class/a\    from motion_goals import prefer_motion\n    prefer_motion(train_dataset, FLAGS.seed)' "$entry"
                 grep -Fq 'prefer_motion(train_dataset, FLAGS.seed)' "$entry"
