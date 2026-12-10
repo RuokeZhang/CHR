@@ -10,7 +10,11 @@
 #SBATCH -o logs/cube-%j.log
 set -euo pipefail
 root="$PWD"
-run_dir="$root/runs/$SLURM_JOB_ID"
+# Standalone runs supply the same per-cell run ID and index as a cluster array.
+run_id="${OG_RUN_ID:-${SLURM_JOB_ID:-}}"
+array_id="${OG_CELL_ID:-${SLURM_ARRAY_JOB_ID:-}}"
+task_index="${OG_TASK_INDEX:-${SLURM_ARRAY_TASK_ID:-}}"
+run_dir="$root/runs/$run_id"
 if [[ "${2:-}" == search ]]; then
     exec python3 -u search.py
 fi
@@ -25,11 +29,11 @@ runner="${OG_PYTHON:-$root/../../cooking/env/bin/python3}"
 if [[ "${2:-}" == arm-probe ]]; then
     [[ "$1" == double ]]
     export PYTHONPATH="$root/upstream/impls:$PYTHONPATH" JAX_PLATFORMS=cpu
-    probe_dir="$root/runs/probe-$SLURM_ARRAY_JOB_ID"
+    probe_dir="$root/runs/probe-$array_id"
     mkdir -p "$probe_dir"
-    checkpoint=("$root/runs/confirm-$3/seed-$SLURM_ARRAY_TASK_ID/$4"/dummy/double/*/params_1000000.pkl)
+    checkpoint=("$root/runs/confirm-$3/seed-$task_index/$4"/dummy/double/*/params_1000000.pkl)
     [[ ${#checkpoint[@]} -eq 1 && -s "${checkpoint[0]}" ]]
-    exec "$runner" -u arm_probe.py "${checkpoint[0]}" "$probe_dir/seed-$SLURM_ARRAY_TASK_ID.json"
+    exec "$runner" -u arm_probe.py "${checkpoint[0]}" "$probe_dir/seed-$task_index.json"
 fi
 cd "$root/upstream/impls"
 case "$1" in
@@ -96,32 +100,32 @@ case "${2:-full}" in
                     read -ra arms <<< "${ARM_CONDITIONS:-control arm-shuffle arm-horizon arm-matched arm-warmup}"
                 fi
                 arm_count=${#arms[@]}
-                [[ "$SLURM_ARRAY_TASK_ID" -lt "$((8 * arm_count))" ]]
-                arm="${arms[SLURM_ARRAY_TASK_ID % arm_count]}"
+                [[ "$task_index" -lt "$((8 * arm_count))" ]]
+                arm="${arms[task_index % arm_count]}"
                 if [[ "$cube" == scene ]]; then
                     [[ "$arm" == control || "$arm" == arm-task-* || "$arm" == arm-joints-value || "$arm" == joints-drop-value || "$arm" == joints-drop-both || "$arm" == arm-drop-value || "$arm" == arm-drop-both || "$arm" == oraclerep-fixed || "$arm" == her-task ]]
                 elif [[ "$cube" == puzzle-4x4 ]]; then
                     [[ "$arm" == control || "$arm" == arm-task-actor || "$arm" == arm-task-value || "$arm" == arm-task-both || "$arm" == arm-drop-value || "$arm" == arm-drop-both || "$arm" == joints-drop-value || "$arm" == joints-drop-both ]]
                 fi
-                SEED=$((SLURM_ARRAY_TASK_ID / arm_count + ${OG_FIRST_SEED:-9}))
+                SEED=$((task_index / arm_count + ${OG_FIRST_SEED:-9}))
             elif [[ "$2" == confirm ]]; then
-                [[ "$SLURM_ARRAY_TASK_ID" -lt 24 ]]
+                [[ "$task_index" -lt 24 ]]
                 arms=(control 16 20)
-                arm="${arms[SLURM_ARRAY_TASK_ID % 3]}"
-                SEED=$((SLURM_ARRAY_TASK_ID / 3 + 1))
+                arm="${arms[task_index % 3]}"
+                SEED=$((task_index / 3 + 1))
             else
-                SEED="$SLURM_ARRAY_TASK_ID"
+                SEED="$task_index"
             fi
-            run_dir="$root/runs/confirm-$SLURM_ARRAY_JOB_ID/seed-$SEED/$arm"
+            run_dir="$root/runs/confirm-$array_id/seed-$SEED/$arm"
             export JAX_COMPILATION_CACHE_DIR="$root/search/jax-cache"
             evaluation='i in (100000, 800000, 900000, 1000000)'
             if [[ "$2" == arm-confirm && "${3:-}" == smoke ]]; then
                 args=(--train_steps=10 --log_interval=10 --eval_tasks=1 --eval_episodes=1 --save_interval=10)
                 evaluation='i == 10'
-            elif [[ "${3:-}" == timing && ( "$cube" == quadruple || "${OG_REFINED:-0}" == 1 ) ]]; then
+            elif [[ "${3:-}" == timing && ( "$cube" == quadruple || "${OG_REFINED:-0}" == 1 || -n "${OG_STUDY_PLATFORM:-}" ) ]]; then
                 args=(--train_steps=100000 --eval_episodes=50 --log_interval=5000 --save_interval=100000)
                 evaluation='i == 100000'
-            elif [[ "$cube" == puzzle-4x4 && "${3:-}" == repeat ]]; then
+            elif [[ "${3:-}" == repeat && ( "$cube" == puzzle-4x4 || -n "${OG_STUDY_PLATFORM:-}" ) ]]; then
                 args=(--train_steps=20000 --log_interval=1000 --save_interval=20000)
                 evaluation='False'
             fi
@@ -133,6 +137,12 @@ case "${2:-full}" in
         # Skip the step-one evaluation in a job-local copy.
         entry="$run_dir/main.py"
         mkdir -p "$(dirname "$entry")"
+        if [[ -n "${OG_STUDY_PLATFORM:-}" ]]; then
+            "$runner" "$root/study_hardware.py" "$run_dir"
+            if [[ "${3:-}" != repeat ]]; then
+                [[ -z "${XLA_FLAGS:-}" && -z "${CUBLAS_WORKSPACE_CONFIG:-}" ]]
+            fi
+        fi
         if [[ "${OG_REFINED:-0}" == 1 ]]; then
             [[ "$XLA_FLAGS" == "--xla_gpu_deterministic_ops=true --xla_gpu_exclude_nondeterministic_ops=true --xla_gpu_autotune_level=0" && "$CUBLAS_WORKSPACE_CONFIG" == ":4096:8" ]]
             printf '%s\n' "$XLA_FLAGS" "$CUBLAS_WORKSPACE_CONFIG" > "$run_dir/determinism.txt"
@@ -233,3 +243,5 @@ if [[ "$agent" == crl ]]; then agent_options=(); fi
 "$runner" -u "$entry" --env_name="$dataset" --agent="agents/$agent.py" --agent.alpha="$alpha" "${agent_options[@]}" \
     --seed="${SEED:-0}" --video_episodes=0 --save_dir="$run_dir" \
     --run_group="$cube" "${args[@]}"
+
+if [[ -n "${OG_STUDY_PLATFORM:-}" ]]; then printf '0\n' > "$run_dir/completed.txt"; fi

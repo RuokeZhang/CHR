@@ -37,7 +37,9 @@ class RefinedTests(unittest.TestCase):
                     root = Path(f"runs/confirm-123/seed-{seed}/joints-drop-both")
                     folder = root / "dummy/triple/example"
                     folder.mkdir(parents=True)
-                    (root / "determinism.txt").write_text(report.XLA + "\n" + report.WORKSPACE + "\n")
+                    (root / "completed.txt").write_text("0\n")
+                    device=dict(platform="test", gpu_model="Test GPU", gpu_profile="full", xla_flags="", cublas_workspace="")
+                    (root / "hardware.json").write_text(json.dumps(device))
                     (root / "main.py").write_text("from gciql_arm import GCIQLAgent\nenv.reset(seed=1000000 + 100 * FLAGS.seed + i // 100000)")
                     (root / "gciql_arm.py").write_text("ARM_MODE = 'joints-drop-both'")
                     (folder / "flags.json").write_text(json.dumps(dict(seed=seed, train_steps=1000000,
@@ -54,6 +56,13 @@ class RefinedTests(unittest.TestCase):
                 records, _, values = report.collect(1)
                 self.assertEqual(len(records), 32)
                 self.assertAlmostEqual(values[cell][0][0], .2)
+                (root / "hardware.json").write_text(json.dumps(dict(device, gpu_model="Different GPU")))
+                with self.assertRaisesRegex(ValueError,"Mixed"):
+                    report.collect(1)
+                (root / "hardware.json").write_text(json.dumps(dict(device, platform="different site")))
+                with self.assertRaisesRegex(ValueError,"Mixed"):
+                    report.collect(1)
+                (root / "hardware.json").write_text(json.dumps(device))
                 checkpoint.write_bytes(b"")
                 with self.assertRaises(ValueError):
                     report.collect(1)

@@ -3,6 +3,7 @@ import argparse
 from pathlib import Path
 from statistics import mean, stdev
 
+from study_hardware import tier_hardware, verify_default
 from confirm_report import completed, holm, invariance, paired, read_run, receipt, require, write_once
 
 SEEDS = range(33, 41)
@@ -24,21 +25,31 @@ def primary_decision(triple, scene):
     return triple["low_pp"] > 0, scene["low_pp"] > -3
 
 
-def collect(tier):
-    cells = [cell for level in range(1, tier + 1) for cell in TIERS[level]]
+def collect(tier, tiers=None, seeds=None, only_tier=False):
+    tiers = TIERS if tiers is None else tiers
+    seeds = SEEDS if seeds is None else seeds
+    levels = [tier] if only_tier else range(1, tier + 1)
+    cells = [cell for level in levels for cell in tiers[level]]
+    hardware = {cell: [] for cell in cells}
     jobs = {cell: receipt(cell, "full").read_text().strip() for cell in cells}
     require(len(set(jobs.values())) == len(cells) and all(x.isdigit() for x in jobs.values()), "receipts")
-    require({f"{job}_{i}" for job in jobs.values() for i in range(8)} <= completed(jobs.values()), "Slurm completion")
+    if not Path("receipts/standalone").exists():
+        require({f"{job}_{i}" for job in jobs.values() for i in range(8)} <= completed(jobs.values()), "Slurm completion")
     evaluations, folders, scores = [], {}, {}
     for cell, job in jobs.items():
         scores[cell] = []
-        for seed in SEEDS:
+        for seed in seeds:
             rows, folder = read_run(cell, job, seed)
-            require((folder.parents[2] / "determinism.txt").read_text().splitlines() == [XLA, WORKSPACE], folder)
+            device = verify_default(folder)
+            hardware[cell].append(device)
+            for row in rows:
+                row.update({key:device[key] for key in ("platform","gpu_model","gpu_profile")})
             scores[cell].append([mean(row[key] for row in rows[1:]) for key in FIELDS])
             folders[cell, seed] = folder
-            if cell in TIERS[tier]:
+            if cell in tiers[tier]:
                 evaluations.extend(rows)
+    for level in levels:
+        tier_hardware([device for cell in tiers[level] for device in hardware[cell]])
     return evaluations, folders, scores
 
 
