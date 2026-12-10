@@ -1,0 +1,3 @@
+study,tier,environment,expected_seconds,wall_minutes,expected_usd,capacity_usd,headroom_usd,prior_reservations_usd
+refined,1,triple,7892.875,160,9.029449,10.9824,67.69999999999999,1.8554249999999997
+refined,1,scene,6432,155,7.358207999999999,10.639199999999997,67.69999999999999,1.8554249999999997
