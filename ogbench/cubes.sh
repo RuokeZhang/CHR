@@ -94,9 +94,9 @@ case "${2:-full}" in
                 [[ "$SLURM_ARRAY_TASK_ID" -lt "$((8 * arm_count))" ]]
                 arm="${arms[SLURM_ARRAY_TASK_ID % arm_count]}"
                 if [[ "$cube" == scene ]]; then
-                    [[ "$arm" == control || "$arm" == arm-task-* || "$arm" == arm-joints-value || "$arm" == arm-drop-value || "$arm" == arm-drop-both || "$arm" == oraclerep-fixed || "$arm" == her-task ]]
+                    [[ "$arm" == control || "$arm" == arm-task-* || "$arm" == arm-joints-value || "$arm" == joints-drop-value || "$arm" == joints-drop-both || "$arm" == arm-drop-value || "$arm" == arm-drop-both || "$arm" == oraclerep-fixed || "$arm" == her-task ]]
                 elif [[ "$cube" == puzzle-4x4 ]]; then
-                    [[ "$arm" == control || "$arm" == arm-task-actor || "$arm" == arm-task-value || "$arm" == arm-task-both || "$arm" == arm-drop-value || "$arm" == arm-drop-both ]]
+                    [[ "$arm" == control || "$arm" == arm-task-actor || "$arm" == arm-task-value || "$arm" == arm-task-both || "$arm" == arm-drop-value || "$arm" == arm-drop-both || "$arm" == joints-drop-value || "$arm" == joints-drop-both ]]
                 fi
                 SEED=$((SLURM_ARRAY_TASK_ID / arm_count + ${OG_FIRST_SEED:-9}))
             elif [[ "$2" == confirm ]]; then
@@ -113,7 +113,7 @@ case "${2:-full}" in
             if [[ "$2" == arm-confirm && "${3:-}" == smoke ]]; then
                 args=(--train_steps=10 --log_interval=10 --eval_tasks=1 --eval_episodes=1 --save_interval=10)
                 evaluation='i == 10'
-            elif [[ "$cube" == quadruple && "${3:-}" == timing ]]; then
+            elif [[ "${3:-}" == timing && ( "$cube" == quadruple || "${OG_REFINED:-0}" == 1 ) ]]; then
                 args=(--train_steps=100000 --eval_episodes=50 --log_interval=5000 --save_interval=100000)
                 evaluation='i == 100000'
             elif [[ "$cube" == puzzle-4x4 && "${3:-}" == repeat ]]; then
@@ -128,6 +128,10 @@ case "${2:-full}" in
         # Skip the step-one evaluation in a job-local copy.
         entry="$run_dir/main.py"
         mkdir -p "$(dirname "$entry")"
+        if [[ "${OG_REFINED:-0}" == 1 ]]; then
+            [[ "$XLA_FLAGS" == "--xla_gpu_deterministic_ops=true --xla_gpu_exclude_nondeterministic_ops=true --xla_gpu_autotune_level=0" && "$CUBLAS_WORKSPACE_CONFIG" == ":4096:8" ]]
+            printf '%s\n' "$XLA_FLAGS" "$CUBLAS_WORKSPACE_CONFIG" > "$run_dir/determinism.txt"
+        fi
         grep -Fq 'if i == 1 or i % FLAGS.eval_interval == 0:' main.py
         sed "s/if i == 1 or i % FLAGS.eval_interval == 0:/if $evaluation:/" main.py > "$entry"
         if [[ "${3:-}" == timing ]]; then
@@ -145,7 +149,7 @@ case "${2:-full}" in
             eval_seed=20261206
             if [[ "$2" == confirm || "$2" == arm-* ]]; then
                 eval_seed='1000000 + 100 * FLAGS.seed + i // 100000'
-                if [[ "$arm" == arm-* || "$arm" == orient-drop-value ]]; then
+                if [[ "$arm" == arm-* || "$arm" == joints-drop-* || "$arm" == orient-drop-value ]]; then
                     patch -s -o "$run_dir/gciql_arm.py" agents/gciql.py < "$root/arm_shuffle.patch"
                     sed -i "s/^ARM_MODE = .*/ARM_MODE = '$arm'/" "$run_dir/gciql_arm.py"
                     grep -Fq "ARM_MODE = '$arm'" "$run_dir/gciql_arm.py"
@@ -201,7 +205,7 @@ case "${2:-full}" in
             fi
             sed -i "/^            if FLAGS.eval_on_cpu:/i\\            env.reset(seed=$eval_seed)" "$entry"
             grep -Fq "env.reset(seed=$eval_seed)" "$entry"
-            if [[ "$arm" != control && "$arm" != arm-* && "$arm" != orient-drop-value && "$arm" != oraclerep && "$arm" != oraclerep-fixed && "$arm" != her-task ]]; then
+            if [[ "$arm" != control && "$arm" != arm-* && "$arm" != joints-drop-* && "$arm" != orient-drop-value && "$arm" != oraclerep && "$arm" != oraclerep-fixed && "$arm" != her-task ]]; then
                 cp "$root/motion_goals.py" "$(dirname "$entry")/"
                 sed -i '/^    train_dataset = dataset_class/a\    from motion_goals import prefer_motion\n    prefer_motion(train_dataset, FLAGS.seed)' "$entry"
                 grep -Fq 'prefer_motion(train_dataset, FLAGS.seed)' "$entry"

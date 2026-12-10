@@ -40,8 +40,60 @@ def select(name):
     return forward
 
 
+def refined_fields(name, archive):
+    import gymnasium as gym
+    import mujoco
+    import ogbench.manipspace
+
+    # Contact force is absent from the NPZ. Recompute it by replaying one
+    # recorded action from the preceding raw state, following the collector.
+    wrapped = gym.make(name + '-v0', mode='data_collection', terminate_at_goal=False, max_episode_steps=1001)
+    wrapped.reset(seed=9)
+    env = wrapped.unwrapped
+    model, state = env._model, env._data
+    observations = archive['observations'][:100]
+    positions, velocities = archive['qpos'][:100], archive['qvel'][:100]
+    actions = archive['actions'][:99]
+    buttons = archive['button_states'][:99] if 'button_states' in archive else None
+    assert not archive['terminals'][:99].any()
+    force_values = []
+    for idx, action in enumerate(actions):
+        if buttons is not None:
+            env._cur_button_states[:] = buttons[idx]
+            env._apply_button_states()
+        state.qpos[:] = positions[idx]
+        state.qvel[:] = velocities[idx]
+        mujoco.mj_forward(model, state)
+        if idx and buttons is None:
+            # Cube caches the site pose before the final integration substep.
+            mujoco.mj_integratePos(model, state.qpos, state.qvel, -model.opt.timestep)
+            mujoco.mj_kinematics(model, state)
+            state.qpos[:] = positions[idx]
+        env.set_control(action.astype(float))
+        env.pre_step()
+        mujoco.mj_step(model, state, nstep=env._n_steps)
+        mujoco.mj_rnePostConstraint(model, state)
+        env.post_step()
+        xyz = (state.site_xpos[env._pinch_site_id] - [.425, 0, 0]) * 10
+        rot = state.site_xmat[env._pinch_site_id].reshape(3, 3)
+        yaw = jnp.arctan2(rot[1, 0], rot[0, 0])
+        opening = 3 * jnp.clip(positions[idx+1, env._gripper_opening_joint_id] / .8, 0, 1)
+        expected = jnp.r_[xyz, jnp.cos(yaw), jnp.sin(yaw), opening]
+        jnp.testing.assert_allclose(observations[idx+1, 12:18], expected, atol=.001)
+        force = jnp.linalg.norm(state.body('ur5e/robotiq/right_pad').cfrc_ext)
+        force_values.append(jnp.clip(force / 50, 0, 1))
+    measured = observations[1:, 18]
+    error = jnp.abs(measured - force_values)
+    assert measured.min() < .01 and measured.max() > .1
+    assert error.max() < .02 and jnp.median(error) < .001, (name, error.max(), jnp.median(error))
+    print(name, '99 replayed hand states, max/median normalized force error', error.max(), jnp.median(error))
+    wrapped.close()
+
+
 def raw_goals(env):
     with jnp.load(f'data/{env}-play-v0-val.npz') as data:
+        if sys.argv[2] == '--refined':
+            refined_fields(env, data)
         goals = data['observations'][::101].astype(float)
         qpos = data['qpos'][::101].astype(float)
         qvel = data['qvel'][::101].astype(float)
@@ -90,7 +142,7 @@ environments = [('cube-double', 37), ('cube-triple', 46), ('puzzle-4x4', 83), ('
 if sys.argv[2] == '--quadruple':
     environments = [('cube-quadruple', 55)]
 for env, width in environments:
-    goals = raw_goals(env) if sys.argv[2] in ('--raw', '--quadruple') else jnp.arange(1., 2*width+1).reshape(2, width)
+    goals = raw_goals(env) if sys.argv[2] in ('--raw', '--quadruple', '--refined') else jnp.arange(1., 2*width+1).reshape(2, width)
     batch = dict(observations=goals + 1, next_observations=goals + 2, value_goals=goals, actor_goals=goals[::-1])
     batch.update(rewards=jnp.zeros(len(goals)), masks=jnp.ones(len(goals)), actions=jnp.zeros(len(goals)))
     for learner, filename in [('gciql', 'gciql_arm.py'), ('gcivl', 'gcivl_goal.py')]:
@@ -104,7 +156,7 @@ for env, width in environments:
                 exec(ast.unparse(node))
                 method = globals()[node.name]
                 setattr(probe, node.name, method if node.name == 'expectile_loss' else partial(method, probe))
-        for ARM_MODE in ('arm-task-actor', 'arm-task-value', 'arm-task-both', 'arm-drop-value', 'arm-drop-both'):
+        for ARM_MODE in ('arm-task-actor', 'arm-task-value', 'arm-task-both', 'arm-drop-value', 'arm-drop-both', 'joints-drop-value', 'joints-drop-both'):
             if width == 55 and ARM_MODE.startswith('arm-task-'):
                 continue
             exec('\n'.join(flags))
@@ -127,6 +179,8 @@ for env, width in environments:
                 if MASK_ACTOR if name == 'actor' else MASK_VALUE:
                     if ARM_MODE.startswith('arm-drop-'):
                         expected[..., :19] = 0
+                    elif ARM_MODE.startswith('joints-drop-'):
+                        expected[..., :12] = 0
                     else:
                         expected = task_goal(expected)
                 if index == len(calls)-1:

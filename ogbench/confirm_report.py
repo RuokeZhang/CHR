@@ -62,7 +62,7 @@ def read_run(cell, job, seed, smoke=False):
             and config["expectile"] == .9 and config["batch_size"] == 1024, folder)
     entry = (root / "main.py").read_text()
     require("env.reset(seed=1000000 + 100 * FLAGS.seed + i // 100000)" in entry, root)
-    if arm.startswith("arm-drop-"):
+    if arm.startswith(("arm-drop-", "joints-drop-")):
         require(f"ARM_MODE = '{arm}'" in (root / "gciql_arm.py").read_text(), root)
         require(("from gcivl_goal import" if agent == "gcivl" else "from gciql_arm import") in entry, root)
     if arm == "oraclerep-fixed":
@@ -125,13 +125,13 @@ def holm(probabilities):
     return adjusted
 
 
-def invariance(folders):
+def invariance(folders, pairs=PAIRS, seeds=SEEDS, value_arm="arm-drop-value", both_arm="arm-drop-both"):
     checks = []
-    for agent, env in PAIRS:
+    for agent, env in pairs:
         fields = ["training/value/value_loss", "training/critic/critic_loss" if agent == "gciql" else "training/actor/adv"]
-        for seed in SEEDS:
+        for seed in seeds:
             logs = [read_csv(folders[(agent, env, arm), seed] / "train.csv")
-                    for arm in ("arm-drop-value", "arm-drop-both")]
+                    for arm in (value_arm, both_arm)]
             for log in logs:
                 require([int(row["step"]) for row in log] == list(range(5000, 1000001, 5000)), (agent, env, seed))
             matches = sum(all(math.isfinite(float(left[field])) and left[field] == right[field] for field in fields)
