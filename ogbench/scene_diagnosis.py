@@ -14,11 +14,13 @@ from confirm_report import write_once
 LAGS = np.array([10, 50, 100, 200, 400])
 
 
-def examples(env, split):
+def examples(env, split, with_actions=False):
     name = "cube-triple" if env == "triple" else "scene"
     suffix = "-val" if split == "val" else ""
     with np.load(f"data/{name}-play-v0{suffix}.npz") as archive:
         observations = archive["observations"]
+        if with_actions:
+            actions = archive["actions"]
         ends = np.flatnonzero(archive["terminals"]) + 1
     assert ends[-1] == len(observations)
     starts = np.r_[0, ends[:-1]]
@@ -30,7 +32,8 @@ def examples(env, split):
             anchors.extend(begin + rng.choice(end-begin-LAGS[-1], size=count, replace=False))
             episode_ids.extend([episode]*count)
     anchors = np.array(anchors)
-    return observations[anchors], observations[anchors[:, None] + LAGS], np.array(episode_ids)
+    sample = observations[anchors], observations[anchors[:, None] + LAGS], np.array(episode_ids)
+    return (*sample, actions[anchors]) if with_actions else sample
 
 
 def pair_masks(goals):
@@ -45,6 +48,23 @@ def pair_masks(goals):
              "similar-world":(world<=low_world)&(arm>=high_arm)&(arm>0),
              "similar-arm":(arm<=low_arm)&(world>=high_world)&(world>0)}
     return near, far, masks
+
+
+def order_metrics(env, arm, seed, starts, episodes, near, far, masks, values):
+    rows = []
+    for subset,mask in masks.items():
+        first,second=values[:,near][mask],values[:,far][mask]
+        if subset=="all":
+            scores=values.ravel()
+            lags=np.tile(LAGS,len(starts))
+        else:
+            scores=np.r_[first,second]
+            lags=np.r_[np.broadcast_to(LAGS[near],mask.shape)[mask],np.broadcast_to(LAGS[far],mask.shape)[mask]]
+        corr=float(spearmanr(scores,-lags).statistic) if len(scores)>1 else np.nan
+        rows.append(dict(env=env,condition=arm,seed=seed,subset=subset,episodes=len(np.unique(episodes)),
+                         starts=len(starts),pairs=len(first),coverage=mask.mean(),ties=int(np.sum(first==second)),
+                         spearman=corr,ranking=np.mean((first>second)+.5*(first==second)) if len(first) else np.nan))
+    return rows
 
 
 def checkpoint_probe(env):
@@ -78,18 +98,7 @@ def checkpoint_probe(env):
             values=np.concatenate([np.asarray(predict(agent,observations[i:i+1024],targets[i:i+1024]))
                                    for i in range(0,len(targets),1024)]).reshape(len(starts),len(LAGS))
             assert np.all(np.isfinite(values))
-            for subset,mask in masks.items():
-                first,second=values[:,near][mask],values[:,far][mask]
-                if subset=="all":
-                    scores=values.ravel()
-                    lags=np.tile(LAGS,len(starts))
-                else:
-                    scores=np.r_[first,second]
-                    lags=np.r_[np.broadcast_to(LAGS[near],mask.shape)[mask],np.broadcast_to(LAGS[far],mask.shape)[mask]]
-                corr=float(spearmanr(scores,-lags).statistic) if len(scores)>1 else np.nan
-                rows.append(dict(env=env,condition=arm,seed=seed,subset=subset,episodes=len(np.unique(episodes)),
-                                 starts=len(starts),pairs=len(first),coverage=mask.mean(),ties=int(np.sum(first==second)),
-                                 spearman=corr,ranking=np.mean((first>second)+.5*(first==second)) if len(first) else np.nan))
+            rows.extend(order_metrics(env, arm, seed, starts, episodes, near, far, masks, values))
     write_once(Path(f"results/{env}_value_diagnosis.csv"),rows)
 
 

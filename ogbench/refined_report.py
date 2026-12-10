@@ -79,10 +79,10 @@ def differences_table(rows):
               f"{row['wins']}/8 | {row['p']:.5g} | {adjusted} |")
 
 
-def report(tier):
-    budget = int(Path("receipts/funded-tiers").read_text().strip())
+def report(tier, only_tier=False):
+    budget = 3 if only_tier else int(Path("receipts/funded-tiers").read_text().strip())
     require(1 <= tier <= budget <= 3, "funded tiers")
-    evaluations, folders, scores = collect(tier)
+    evaluations, folders, scores = collect(tier, only_tier=only_tier)
     pairs = list(dict.fromkeys(cell[:2] for cell in TIERS[tier]))
     checks = invariance(folders, pairs, SEEDS, "joints-drop-value", "joints-drop-both")
     prefix = Path(f"results/refined_v1_tier{tier}")
@@ -97,7 +97,7 @@ def report(tier):
         print(f"\nP1 superiority on Triple {'passed' if passed[0] else 'did not pass'}. "
               f"P2 non-inferiority on Scene {'passed' if passed[1] else 'did not pass'} (margin −3.0 pp). "
               f"The joint method claim {'passed' if all(passed) else 'did not pass'}.")
-    if tier == budget:
+    if tier == budget and not only_tier:
         family = secondary(scores, final=True)
         write_once(Path(f"{prefix}_secondary.csv"), family)
         print(f"\n### Secondary family\n\n{len(family)} of 16 planned contrasts were estimable. "
