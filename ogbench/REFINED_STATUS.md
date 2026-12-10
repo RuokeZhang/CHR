@@ -12,3 +12,44 @@ Run the following from the Tillicum refined-v1 directory with the pinned Python 
 - `python3 -B refined_report.py --tier 1` (use 2 and 3 only when funded and complete).
 
 One normal H200 MIG slice costs USD 0.1287 per elapsed hour with one CPU. [UW Tillicum rates](https://hyak.uw.edu/docs/systems/tillicum/scheduling-jobs/)
+- 2026-12-09T20:42:49-08:00 Preflight headroom USD 68.19. Expected tiers before slowdown calibration: 16.39, 12.65, 27.93 USD. Smoke and pilot combined wall-limit cost USD 2.15.
+- 2026-12-09T20:42:49-08:00 smoke gciql triple control job 604557, 15 min.
+- 2026-12-09T20:42:50-08:00 smoke gciql triple arm-drop-both job 604558, 15 min.
+- 2026-12-09T20:42:50-08:00 smoke gciql triple joints-drop-value job 604559, 15 min.
+- 2026-12-09T20:42:50-08:00 smoke gciql triple joints-drop-both job 604560, 15 min.
+- 2026-12-09T20:42:50-08:00 smoke gciql scene control job 604561, 15 min.
+- 2026-12-09T20:42:50-08:00 smoke gciql scene arm-drop-both job 604562, 15 min.
+- 2026-12-09T20:42:50-08:00 smoke gciql scene joints-drop-value job 604563, 15 min.
+- 2026-12-09T20:42:50-08:00 smoke gciql scene joints-drop-both job 604564, 15 min.
+- 2026-12-09T20:42:50-08:00 smoke gciql double control job 604565, 15 min.
+- 2026-12-09T20:42:50-08:00 smoke gciql double arm-drop-both job 604566, 15 min.
+- 2026-12-09T20:42:51-08:00 smoke gciql double joints-drop-value job 604567, 15 min.
+- 2026-12-09T20:42:51-08:00 smoke gciql double joints-drop-both job 604568, 15 min.
+- 2026-12-09T20:42:51-08:00 smoke gciql puzzle-4x4 control job 604569, 15 min.
+- 2026-12-09T20:42:51-08:00 smoke gciql puzzle-4x4 arm-drop-both job 604570, 15 min.
+- 2026-12-09T20:42:51-08:00 smoke gciql puzzle-4x4 joints-drop-value job 604571, 15 min.
+- 2026-12-09T20:42:51-08:00 smoke gciql puzzle-4x4 joints-drop-both job 604572, 15 min.
+- 2026-12-09T20:42:51-08:00 smoke gcivl triple control job 604573, 15 min.
+- 2026-12-09T20:42:51-08:00 smoke gcivl triple arm-drop-both job 604574, 15 min.
+- 2026-12-09T20:42:51-08:00 smoke gcivl triple joints-drop-value job 604575, 15 min.
+- 2026-12-09T20:42:52-08:00 smoke gcivl triple joints-drop-both job 604576, 15 min.
+- 2026-12-09T20:42:52-08:00 smoke gcivl scene control job 604577, 15 min.
+- 2026-12-09T20:42:52-08:00 smoke gcivl scene arm-drop-both job 604578, 15 min.
+- 2026-12-09T20:42:52-08:00 smoke gcivl scene joints-drop-value job 604579, 15 min.
+- 2026-12-09T20:42:52-08:00 smoke gcivl scene joints-drop-both job 604580, 15 min.
+- 2026-12-09T20:42:52-08:00 smoke gcivl double control job 604581, 15 min.
+- 2026-12-09T20:42:52-08:00 smoke gcivl double arm-drop-both job 604582, 15 min.
+- 2026-12-09T20:42:52-08:00 smoke gcivl double joints-drop-value job 604583, 15 min.
+- 2026-12-09T20:42:52-08:00 smoke gcivl double joints-drop-both job 604584, 15 min.
+- 2026-12-09T20:42:52-08:00 smoke gcivl puzzle-4x4 control job 604585, 15 min.
+- 2026-12-09T20:42:53-08:00 smoke gcivl puzzle-4x4 arm-drop-both job 604586, 15 min.
+- 2026-12-09T20:42:53-08:00 smoke gcivl puzzle-4x4 joints-drop-value job 604587, 15 min.
+- 2026-12-09T20:42:53-08:00 smoke gcivl puzzle-4x4 joints-drop-both job 604588, 15 min.
+- 2026-12-09T20:42:53-08:00 timing gciql triple control job 604589, 65 min.
+- 2026-12-09T20:42:53-08:00 timing gciql scene control job 604590, 65 min.
+- 2026-12-09T20:42:53-08:00 timing gciql double control job 604591, 65 min.
+- 2026-12-09T20:42:53-08:00 timing gciql puzzle-4x4 control job 604592, 65 min.
+- 2026-12-09T20:42:53-08:00 timing gcivl triple control job 604593, 65 min.
+- 2026-12-09T20:42:53-08:00 timing gcivl scene control job 604594, 65 min.
+- 2026-12-09T20:42:55-08:00 timing gcivl double control job 604595, 65 min.
+- 2026-12-09T20:42:55-08:00 timing gcivl puzzle-4x4 control job 604596, 65 min.
