@@ -605,6 +605,7 @@ All rows use the full current observation. During training the pinned sampler dr
 | Control | Full state and full sampled goal on every path | Full state and goal | None for input construction or reward relabeling | None | No hand-selected goal coordinates |
 | Arm-drop-value | Full state and full actor goal. Zeros the first 19 goal coordinates in all value calls | Full state and full actor goal | None | None | Uses the robot/world boundary at 19 and the object-goal assumption |
 | Arm-drop-both | Same value inputs and same zeroed goal for the actor | Full state and goal with the first 19 entries zeroed | None | None | Same robot/world and object-goal assumptions |
+| Arm-joints-value (exploratory Scene) | Full state and actor goal. Critic goals omit joint positions and velocities (indices 0–11) and retain the end-effector and gripper (12–18) | Full state and full actor goal | None | None | Uses the published robot layout and the hypothesis that the hand location helps identify the manipulated object |
 | Task masks (actor, value or both) | Only the specified paths get selected fields from a full-width goal. Cube XYZ, Puzzle button states, or selected Scene object states | Actor-masked variants use the same selection. Value-only uses the full actor goal | Task definition guides mask design. No predicate call in the mask | None beyond observation coordinates | Environment-specific index lists encode which state matters for success |
 | OGBench oraclerep-fixed | Official oracle vector at the same replay goal index, padded to full width | Corresponding oracle goal from the environment, padded identically | Uses the benchmark's task-aware goal representation | Cube positions from simulator qpos, plus button states and slide coordinates where applicable | Official environment-specific projection exposes designated object state |
 | HER-Task | Selected current and goal fields concatenated and padded, with the next-state part recomputed for bootstrapping | Same projection on current state and goal | Task knowledge selects components. No direct predicate call | None beyond the observation vector in this port | Published Double/Scene indices and explicit extrapolation of cube XYZ to Triple/Quadruple |
@@ -612,7 +613,7 @@ All rows use the full current observation. During training the pinned sampler dr
 
 The raw-state checks read qpos, qvel and button-state metadata to validate the implementation. These checks do not supply inputs to the arm-removal learners. [Goal transforms](arm_shuffle.patch) · [Official oracle code](https://github.com/seohongpark/ogbench/blob/6eda27402c69681cfe584cc9f3a3fe2a24ec9163/ogbench/relabel_utils.py#L93-L155) · [HER-Task port](her_task.patch) · [Search inputs](search_v2_agent.py)
 
-### Why arm removal hurts on Scene
+## Why arm removal hurts on Scene
 
 The archived GCIQL comparison on seeds 17–24 gave Scene success of 52.20% for control and 41.43% for value-only arm removal. The five task rates (control → arm removal) were 93.42 → 82.50% on open, 84.50 → 60.67% on unlock-and-lock, 77.25 → 60.33% on rearrange-medium, 5.42 → 3.25% on put-in-drawer, and 0.42 → 0.42% on rearrange-hard. These are earlier confirmation outcomes. The following measurements reuse those checkpoints.
 
@@ -638,6 +639,16 @@ Sixteen starts per validation episode gave 1,600 Scene starts and 4,800 Triple s
 | World + effector XYZ and gripper | 37.23 | 48.05 |
 
 Both predicted temporal directions were observed. Endpoint effector location adds information about which object changes in Scene, with a smaller contribution from gripper features alone. Triple showed little additional object predictability from XYZ. These results support an effector cue on Scene. Whether that cue accounts for the policy's success loss remains open. The prespecified exploratory screen keeps goal indices 12–18 (XYZ, yaw and gripper) and removes only the 12 joint positions and velocities from value goals. [Scene temporal metrics](results/scene_value_diagnosis.csv) · [Triple temporal metrics](results/triple_value_diagnosis.csv) · [Scene classification](results/scene_object_diagnosis.csv) · [Triple classification](results/triple_object_diagnosis.csv)
+
+**Exploratory Scene screen on development seeds 9–12.** Each rate is the mean success percentage at 800k, 900k and 1M updates, averaged within seed and then over four seeds. Full current observations and actor goals were used throughout. We reused the four archived controls. The matching full-arm-removal runs were missing at these seeds, so job 603132 ran those four references alongside the four joint-removal runs.
+
+| Critic goal | Overall | Open | Unlock and lock | Rearrange medium | Put in drawer | Rearrange hard |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Full goal | 51.67 | 94.67 | 84.00 | 74.67 | 4.33 | 0.67 |
+| Remove all 19 arm features | 47.00 | 90.67 | 72.17 | 61.17 | 10.67 | 0.33 |
+| Remove 12 joint features, keep the hand | 51.57 | 90.50 | 77.83 | 77.17 | 11.17 | 1.17 |
+
+Keeping the seven hand features improved success over full arm removal on every seed (+4.80, +1.60, +5.07 and +6.80 pp, mean +4.57 pp). The mean difference from control was −0.10 pp. The largest task gain over full removal was on rearrange-medium (+16.00 pp). This supports the hypothesis that the retained hand features provide a useful goal cue on Scene and argues against the claim that joint positions and velocities are necessary to recover the average score here. The near-equal overall means do not establish equivalence. XYZ, yaw and gripper were retained together, so the policy-level contribution of XYZ alone and performance on unseen seeds remain open. [Per-seed comparisons](results/scene_development_screen.csv) · [New evaluations](results/scene_development_evaluations.csv) · [Archived controls](results/scene_585250.csv)
 
 ## Puzzle training invariance diagnosis
 
