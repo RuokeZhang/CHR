@@ -56,6 +56,11 @@ if [[ "${OG_AGENT:-gciql}" == gcivl ]]; then
     alpha=10.0
     ARM_CONDITIONS="${ARM_CONDITIONS:-control arm-task-actor arm-task-value arm-task-both}"
 fi
+if [[ "${OG_AGENT:-gciql}" == crl ]]; then
+    [[ "${2:-}" == arm-confirm ]]
+    agent=crl
+    alpha=3.0
+fi
 if [[ "${2:-}" == candidate ]]; then
     alpha="$4"
     expectile="$5"
@@ -159,7 +164,11 @@ case "${2:-full}" in
                         sed -i 's/^from utils.datasets import /from arm_dataset import /' "$entry"
                         grep -Fq 'from arm_dataset import ' "$entry"
                     fi
-                    if [[ "$agent" == gcivl ]]; then
+                    if [[ "$agent" == crl ]]; then
+                        patch -s -o "$run_dir/crl_goal.py" agents/crl.py < "$root/crl_goal.patch"
+                        sed -i '/^    agent_class = agents/c\    from crl_goal import CRLAgent as agent_class' "$entry"
+                        grep -Fq 'from crl_goal import CRLAgent as agent_class' "$entry"
+                    elif [[ "$agent" == gcivl ]]; then
                         patch -s -o "$run_dir/gcivl_goal.py" agents/gcivl.py < "$root/gcivl_goal.patch"
                         sed -i '/^    agent_class = agents/c\    from gcivl_goal import GCIVLAgent as agent_class' "$entry"
                         grep -Fq 'from gcivl_goal import GCIVLAgent as agent_class' "$entry"
@@ -219,6 +228,8 @@ esac
 if [[ "${arm:-}" == oraclerep || "${arm:-}" == oraclerep-fixed ]]; then
     dataset="${dataset%-v0}-oraclerep-v0"
 fi
-"$runner" -u "$entry" --env_name="$dataset" --agent="agents/$agent.py" --agent.alpha="$alpha" --agent.expectile="$expectile" \
+agent_options=(--agent.expectile="$expectile")
+if [[ "$agent" == crl ]]; then agent_options=(); fi
+"$runner" -u "$entry" --env_name="$dataset" --agent="agents/$agent.py" --agent.alpha="$alpha" "${agent_options[@]}" \
     --seed="${SEED:-0}" --video_episodes=0 --save_dir="$run_dir" \
     --run_group="$cube" "${args[@]}"

@@ -53,3 +53,4 @@ One normal H200 MIG slice costs USD 0.1287 per elapsed hour with one CPU. [UW Ti
 - 2026-12-09T20:42:53-08:00 timing gcivl scene control job 604594, 65 min.
 - 2026-12-09T20:42:55-08:00 timing gcivl double control job 604595, 65 min.
 - 2026-12-09T20:42:55-08:00 timing gcivl puzzle-4x4 control job 604596, 65 min.
+- 2026-12-09T21:05:19-08:00 Protocol amendment approved before any seed 33–40 submission. All eight 10k–95k training windows cleared 50% slowdown (88.5–94.2%). Use matched default compilation for full training and deterministic 20k seed-9 diagnostics. Tier 3 is assigned to future rental hardware.

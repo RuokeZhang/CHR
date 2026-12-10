@@ -1,0 +1,27 @@
+--- agents/crl.py
++++ crl_goal.py
+@@ -7,0 +8 @@
++from gciql_arm import MASK_ACTOR, MASK_VALUE, value_goal
+@@ -34 +35 @@
+-            batch['value_goals'],
++            value_goal(batch['value_goals']) if MASK_VALUE else batch['value_goals'],
+@@ -72,0 +74,2 @@
++        actor_goals = value_goal(batch['actor_goals']) if MASK_ACTOR else batch['actor_goals']
++        critic_goals = value_goal(batch['actor_goals']) if MASK_VALUE else batch['actor_goals']
+@@ -75,2 +78,2 @@
+-            v = self.network.select('value')(batch['observations'], batch['actor_goals'])
+-            q1, q2 = self.network.select('critic')(batch['observations'], batch['actor_goals'], batch['actions'])
++            v = self.network.select('value')(batch['observations'], critic_goals)
++            q1, q2 = self.network.select('critic')(batch['observations'], critic_goals, batch['actions'])
+@@ -83 +86 @@
+-            dist = self.network.select('actor')(batch['observations'], batch['actor_goals'], params=grad_params)
++            dist = self.network.select('actor')(batch['observations'], actor_goals, params=grad_params)
+@@ -106 +109 @@
+-            dist = self.network.select('actor')(batch['observations'], batch['actor_goals'], params=grad_params)
++            dist = self.network.select('actor')(batch['observations'], actor_goals, params=grad_params)
+@@ -111 +114 @@
+-            q1, q2 = self.network.select('critic')(batch['observations'], batch['actor_goals'], q_actions)
++            q1, q2 = self.network.select('critic')(batch['observations'], critic_goals, q_actions)
+@@ -180,0 +184,2 @@
++        if MASK_ACTOR:
++            goals = value_goal(jnp.asarray(goals))

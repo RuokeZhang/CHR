@@ -58,13 +58,22 @@ def read_run(cell, job, seed, smoke=False):
     config = flags["agent"]
     require(flags["seed"] == seed and flags["train_steps"] == steps[-1] and flags["env_name"] == dataset
             and flags["eval_episodes"] == (1 if smoke else 50) and flags.get("eval_tasks") == (1 if smoke else None)
-            and config["agent_name"] == agent and config["alpha"] == (1 if agent == "gciql" else 10)
-            and config["expectile"] == .9 and config["batch_size"] == 1024, folder)
+            and config["agent_name"] == agent and config["batch_size"] == 1024, folder)
+    if agent == "crl":
+        required = dict(actor_loss="ddpgbc", alpha=3., lr=.0003, discount=.99, layer_norm=True,
+                        latent_dim=512, actor_hidden_dims=[512]*3, value_hidden_dims=[512]*3,
+                        value_p_curgoal=0., value_p_trajgoal=1., value_p_randomgoal=0., value_geom_sample=True,
+                        actor_p_curgoal=0., actor_p_trajgoal=1., actor_p_randomgoal=0., actor_geom_sample=False,
+                        const_std=True, discrete=False, encoder=None, dataset_class="GCDataset")
+        require(all(config[k] == v for k, v in required.items()), folder)
+    else:
+        require(config["alpha"] == (1 if agent == "gciql" else 10) and config["expectile"] == .9, folder)
     entry = (root / "main.py").read_text()
     require("env.reset(seed=1000000 + 100 * FLAGS.seed + i // 100000)" in entry, root)
     if arm.startswith(("arm-drop-", "joints-drop-")):
         require(f"ARM_MODE = '{arm}'" in (root / "gciql_arm.py").read_text(), root)
-        require(("from gcivl_goal import" if agent == "gcivl" else "from gciql_arm import") in entry, root)
+        module = {"gciql": "gciql_arm", "gcivl": "gcivl_goal", "crl": "crl_goal"}[agent]
+        require(f"from {module} import" in entry, root)
     if arm == "oraclerep-fixed":
         require("from oracle_dataset import" in entry and "from oracle_evaluation import" in entry, root)
     if arm == "her-task":
