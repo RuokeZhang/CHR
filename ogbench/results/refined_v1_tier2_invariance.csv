@@ -1,0 +1,17 @@
+agent,environment,seed,matches,total
+gciql,double,33,200,200
+gciql,double,34,200,200
+gciql,double,35,200,200
+gciql,double,36,200,200
+gciql,double,37,200,200
+gciql,double,38,200,200
+gciql,double,39,200,200
+gciql,double,40,200,200
+gciql,puzzle-4x4,33,200,200
+gciql,puzzle-4x4,34,200,200
+gciql,puzzle-4x4,35,200,200
+gciql,puzzle-4x4,36,200,200
+gciql,puzzle-4x4,37,200,200
+gciql,puzzle-4x4,38,200,200
+gciql,puzzle-4x4,39,200,200
+gciql,puzzle-4x4,40,200,200

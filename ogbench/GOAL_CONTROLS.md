@@ -748,6 +748,10 @@ All 64 GCIQL runs on Triple and Scene completed the four scheduled evaluations o
 
 In the descriptive comparison, removing all 19 arm features from both goals reproduced the strong Triple gain, reaching 34.20% (+31.15 points, 95% CI +26.96 to +35.34, 8/8 wins). On Scene it reached 47.37% (−2.32 points, 95% CI −8.40 to +3.77). The mean Scene score with the hand retained was 1.80 points below the full-removal score. Final Holm-adjusted secondary comparisons await the remaining tiers. [Per-task rates and training checks](results/refined_v1_tier1.md) · [Per-checkpoint evaluations](results/refined_v1_tier1_evaluations.csv)
 
+### Refined Tier 2 completion
+
+All 13 timeout replacements completed under the original seed and condition assignments. All 64 Tier 2 runs now pass the four-evaluation, checkpoint and hardware gates. The final secondary family awaits GCIVL Tier 3. [Tier 2 results](results/refined_v1_tier2.md)
+
 ## Contrastive critic (CRL)
 
 The pinned state-based CRL uses two bilinear critics. Each head embeds the full state and action as φ(s,a) and the goal as ψ(g), with raw score φ·ψ/√512. For each 1,024-example batch the matching indices form the positive diagonal. All 1,023 off-diagonal goals per anchor are negatives in a sigmoid binary cross-entropy. Their indices are unchanged when goals are masked. Goals that differ only on discarded coordinates become identical inputs to ψ, so the intervention changes which negatives the critic can distinguish. The actor uses DDPG+BC with coefficient 3.0 on all four datasets. Its Q term uses the smaller critic head at the policy action and divides by the stopped-gradient absolute mean Q. This configuration has no separate V or target critic. The optional AWR implementation has a V network. [Pinned CRL](https://github.com/seohongpark/ogbench/blob/6eda27402c69681cfe584cc9f3a3fe2a24ec9163/impls/agents/crl.py) · [Bilinear network](https://github.com/seohongpark/ogbench/blob/6eda27402c69681cfe584cc9f3a3fe2a24ec9163/impls/utils/networks.py#L327-L389)
