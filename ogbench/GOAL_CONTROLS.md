@@ -588,6 +588,41 @@ Use the standard state dataset `cube-quadruple-play-v0`. OGBench lists 5M transi
 
 **Context and descriptive comparisons.** Run the fixed-width official oracle on both learners. GCIQL HER-Task extends directly by appending the fourth cube's XYZ to the existing projection. Its 12 current and 12 goal features fit in width 55. Neither context method enters hypothesis tests. Report GCIQL both minus control together for Double and Triple (archived seeds 17–24) and Quadruple (25–32). These estimates use different seed cohorts and task sets and support no significance claim about scaling. Near-zero control success limits the observable size of losses. Report absolute success and per-task counts at floor. Timing and smoke jobs use development seed 9. Keep at most 40 MIG slices in use across these follow-ups. See the [execution log](NEXT_STATUS.md).
 
+### Cube Quadruple results on held-out tasks
+
+All 72 runs completed at 1M updates. The preregistered GCIQL comparison supports HQ. Removing arm features from both goals produced 35 successes in 6,000 endpoint episodes, compared with zero for control. The paired differences on seeds 25–32 were 0.00, +0.13, +0.93, +0.27, +0.67, +1.33, +1.07 and +0.27 percentage points. Seven seeds improved and one tied. The paired mean gain was +0.58 percentage points (95% CI +0.18 to +0.99, two-sided p = .0118). Each task contributed 1,200 episodes per condition. Success counts by task were 34, 1, 0, 0 and 0 for arm-drop-both and zero on every task for control. Almost all of the gain came from picking and placing two cubes in the four-cube scene.
+
+Success is the mean across eight seeds with sample SD in parentheses. Each seed contributes the mean at 800k, 900k and 1M. Task columns give percentages. The oracle and HER-Task use task-specific inputs and are included for context.
+
+| Learner | Goal condition | Overall % (SD) | Double pick-and-place | Quadruple pick-and-place | Pick-and-place from square | Cycle | Stack |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| GCIQL | control | 0.00 (0.00) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| GCIQL | arm-drop-value | 0.17 (0.29) | 0.83 | 0.00 | 0.00 | 0.00 | 0.00 |
+| GCIQL | arm-drop-both | 0.58 (0.49) | 2.83 | 0.08 | 0.00 | 0.00 | 0.00 |
+| GCIQL | oraclerep-fixed | 6.13 (3.73) | 25.17 | 4.17 | 1.08 | 0.08 | 0.17 |
+| GCIQL | her-task | 6.47 (3.73) | 26.33 | 4.25 | 1.58 | 0.08 | 0.08 |
+| GCIVL | control | 0.00 (0.00) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| GCIVL | arm-drop-value | 0.00 (0.00) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| GCIVL | arm-drop-both | 0.00 (0.00) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| GCIVL | oraclerep-fixed | 0.00 (0.00) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+
+| Learner | Goal condition vs. control | Mean pp [95% CI] | Strict wins | Two-sided p | Holm p |
+| --- | --- | ---: | ---: | ---: | ---: |
+| GCIQL | arm-drop-both | +0.58 [+0.18, +0.99] | 7/8 | 0.01177 | — |
+| GCIQL | arm-drop-value | +0.17 [-0.08, +0.41] | 3/8 | 0.1501 | 0.4503 |
+| GCIVL | arm-drop-value | +0.00 [+0.00, +0.00] | 0/8 | 1 | 1 |
+| GCIVL | arm-drop-both | +0.00 [+0.00, +0.00] | 0/8 | 1 | 1 |
+
+None of the three secondary contrasts passed Holm correction. For GCIVL, all eight paired differences were zero in each contrast. The [0, 0] sample intervals follow the preregistered constant-difference convention. Zero observed control success limits the ability to detect further losses. For GCIQL, the task-aware oracle reached 6.13% and HER-Task reached 6.47%.
+
+| GCIQL environment | Seeds | Control % | Arm-drop-both % | Gain (pp) |
+| --- | --- | ---: | ---: | ---: |
+| Cube Double | 17–24, archived | 38.28 | 42.93 | +4.65 |
+| Cube Triple | 17–24, archived | 3.15 | 33.97 | +30.82 |
+| Cube Quadruple | 25–32, held out | 0.00 | 0.58 | +0.58 |
+
+The largest observed gain was on Triple. Quadruple provides evidence of a small benefit on previously unused tasks. The different task sets, seed cohorts and baseline success rates preclude a scaling inference from these three numbers. [All checkpoint evaluations](results/quadruple_evaluations.csv) · [All eight seed differences per contrast and paired tests](results/quadruple_paired.csv)
+
 ### Scene diagnosis predictions and measurement plan
 
 Before diagnostic inference, we predict that removing goal-arm coordinates improves held-out temporal ordering on Triple. A decrease on Scene would support the use of goal-arm information as a temporal cue in that environment. This is a diagnostic reuse of the saved GCIQL 1M models from seeds 17–24. It contributes no new confirmation seeds. Use identical validation examples for all checkpoints, a common start within each episode, and future goals at lags 10, 50, 100, 200 and 400. Compare V with negative lag using Spearman correlation and score same-start near/far goal rankings separated by at least 50 steps (ties get half credit). Restrict the same pairs by low world distance and high arm distance and conversely. Define distances as RMS standardized coordinate differences, with per-group lower and upper quartiles on the validation pair pool, fixed without critic outputs. Report coverage and ties for each group. For restricted Spearman, pool the two endpoints of each selected pair with equal pair weight.
