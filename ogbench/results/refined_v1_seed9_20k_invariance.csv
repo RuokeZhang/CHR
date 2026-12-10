@@ -1,0 +1,9 @@
+learner,environment,seed,matches,total,first_differing_step,max_absolute_difference,platform,gpu_model,gpu_profile
+gciql,triple,9,20,20,,0,tillicum,NVIDIA H200 MIG 1g.18gb,1g.18gb
+gciql,scene,9,20,20,,0,tillicum,NVIDIA H200 MIG 1g.18gb,1g.18gb
+gciql,double,9,20,20,,0,tillicum,NVIDIA H200 MIG 1g.18gb,1g.18gb
+gciql,puzzle-4x4,9,0,20,1000,0.25224756000000004,tillicum,NVIDIA H200 MIG 1g.18gb,1g.18gb
+gcivl,triple,9,20,20,,0,tillicum,NVIDIA H200 MIG 1g.18gb,1g.18gb
+gcivl,scene,9,20,20,,0,tillicum,NVIDIA H200 MIG 1g.18gb,1g.18gb
+gcivl,double,9,20,20,,0,tillicum,NVIDIA H200 MIG 1g.18gb,1g.18gb
+gcivl,puzzle-4x4,9,20,20,,0,tillicum,NVIDIA H200 MIG 1g.18gb,1g.18gb
