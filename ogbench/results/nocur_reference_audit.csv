@@ -1,0 +1,9 @@
+condition,seed,flags_match,learner_match,entry_match,launcher_match,support_match,hardware_match,evaluation_match,flag_differences,match
+control,9,True,True,True,True,True,True,True,,True
+control,10,True,True,True,True,True,True,True,,True
+control,11,True,True,True,True,True,True,True,,True
+control,12,True,True,True,True,True,True,True,,True
+arm-drop-both,9,True,True,True,True,True,True,True,,True
+arm-drop-both,10,True,True,True,True,True,True,True,,True
+arm-drop-both,11,True,True,True,True,True,True,True,,True
+arm-drop-both,12,True,True,True,True,True,True,True,,True

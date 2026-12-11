@@ -43,3 +43,5 @@ The predictions, controls, geometry, sampling, estimators and limitations were f
 - Registered A1–A3 and the development-only current-goal screen after the CRL and M3 reports were published and before any follow-up outcome was computed. The portable bundle includes the matched four-condition fallback.
 
 - Phase A job 616744 completed on all four environments. Published episode-bootstrap intervals, official task breakdowns, coverage, ties and all three registered readings. Synthetic checks passed with `python3 -B -m unittest test_hand_followups` in the pinned runtime.
+
+- Phase B reference audit: reuse archived references. 8 elements at 190 min, USD 3.26 maximum, live balance USD 9.38, other queued wall costs USD 0.00. Submitted array 616746.
