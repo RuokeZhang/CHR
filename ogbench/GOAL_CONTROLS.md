@@ -1405,3 +1405,87 @@ The masked version supplies `critic_goals` to the same two-head call. C differen
 If both pass, the results support the proposed explanation for the small CRL success difference. If H3 fails and its full-goal critic is also undirected, the direction account does not explain learner specificity. If the control response is detectably positive yet falls short of the registered level, distinguish that case from an undirected response. Report any other combination as observed. These checkpoint comparisons do not identify why CRL Triple success is only about 6%.
 
 **Secondary descriptions.** Report per-seed A for all three CRL conditions, value-only C on Triple, A and C on Scene, and A for Triple GCIVL control and arm-drop-value on seeds 17–24. Tabulate CRL alongside the prior GCIQL confirmation (Triple 33–40 and Scene 17–24). Differences across learners are unpaired, and no cross-learner significance test is registered.
+
+### Cross-learner direction results
+
+**Both preregistered predictions were supported on CRL Triple seeds 41–48.** With full goals, every CRL control critic exceeded the 0.09 alignment benchmark. Masking the arm goals increased C by 0.0062 on average. Even the upper confidence limit (0.0177) was below the 0.0875 margin. This supplies evidence for a learner-specific explanation of the masking result. GCIQL acquired a much more directed local response after masking, while CRL already had that response with full goals. The earlier success gains were +31.15 pp for GCIQL and +0.10 pp for CRL (CRL 95% interval −0.91 to +1.11 pp). These frozen-checkpoint comparisons support an association. They do not establish mediation or explain CRL’s low absolute success (5.73% control, 5.83% arm-drop-both).
+
+| CRL Triple test | Estimate | Two-sided 95% t interval | Estimate/interval rule | One-sided p | Holm p | Reading |
+|---|---:|---:|---|---:|---:|---|
+| H3, control C | +0.1371 | [+0.1305, +0.1437] | passes | 3.09e-07 | 6.1799e-07 | supported |
+| H4, paired C(both) − C(control) | +0.0062 | [-0.0052, +0.0177] | passes | 3.2534e-07 | 6.1799e-07 | supported |
+
+The tests use eight seed estimates on identical perturbations. The p values test the registered margins of 0.09 and 0.0875. C measures the local change in the critic’s action gradient when a cube goal moves.
+
+#### Descriptive comparisons
+
+| Environment | Learner | Seeds | Control A | Both A | A gap | Control C | Both C | C gap | Both − control success (pp) |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Triple | GCIQL | 33-40 | -0.0067 | +0.1369 | +0.1436 | +0.0067 | +0.1819 | +0.1752 | +31.15 |
+| Triple | CRL | 41–48 | +0.1508 | +0.1605 | +0.0097 | +0.1371 | +0.1433 | +0.0062 | +0.10 |
+| Scene | GCIQL | 17-24 | +0.2618 | +0.3005 | +0.0387 | +0.1608 | +0.2155 | +0.0547 | -6.83 |
+| Scene | CRL | 41–48 | +0.1699 | +0.2140 | +0.0440 | +0.1116 | +0.1049 | -0.0068 | -3.27 |
+
+Success differences come from the archived task evaluations. GCIQL and CRL use different seed sets. Their comparison is unpaired. CRL Scene is descriptive.
+
+| Learner | Environment | Condition | Measure | Seed mean [95% t interval] | Nonzero anchors per seed / eligible |
+|---|---|---|---|---:|---:|
+| CRL | Triple | control | A | 0.1508 [0.1373, 0.1643] | 20687–20714 / 20726 |
+| CRL | Triple | control | C | 0.1371 [0.1305, 0.1437] | 20726–20726 / 20726 |
+| CRL | Triple | arm-drop-value | A | 0.1486 [0.1316, 0.1656] | 20702–20715 / 20726 |
+| CRL | Triple | arm-drop-value | C | 0.1430 [0.1363, 0.1497] | 20726–20726 / 20726 |
+| CRL | Triple | arm-drop-both | A | 0.1605 [0.1476, 0.1734] | 20693–20710 / 20726 |
+| CRL | Triple | arm-drop-both | C | 0.1433 [0.1364, 0.1502] | 20726–20726 / 20726 |
+| CRL | Scene | control | A | 0.1699 [0.1551, 0.1847] | 4653–4670 / 4674 |
+| CRL | Scene | control | C | 0.1116 [0.1040, 0.1193] | 4674–4674 / 4674 |
+| CRL | Scene | arm-drop-value | A | 0.1846 [0.1481, 0.2212] | 4654–4668 / 4674 |
+| CRL | Scene | arm-drop-value | C | 0.1032 [0.0951, 0.1113] | 4674–4674 / 4674 |
+| CRL | Scene | arm-drop-both | A | 0.2140 [0.1877, 0.2402] | 4661–4673 / 4674 |
+| CRL | Scene | arm-drop-both | C | 0.1049 [0.0976, 0.1121] | 4674–4674 / 4674 |
+| GCIVL | Triple | control | A | 0.0191 [0.0066, 0.0315] | 20692–20717 / 20726 |
+| GCIVL | Triple | arm-drop-value | A | 0.0759 [0.0566, 0.0952] | 20697–20718 / 20726 |
+
+Triple retained 20,726 of 24,000 candidate anchors. Scene retained 4,674 of 8,000. GCIVL supplies A only. Its value-only actor continues to receive the full goal.
+
+#### Per-seed direction measures
+
+**CRL Triple** · [Full precision and coverage](results/learner_direction_crl_triple.csv)
+
+| Seed | control (A / C) | arm-drop-value (A / C) | arm-drop-both (A / C) |
+|---:|---:|---:|---:|
+| 41 | 0.1550 / 0.1456 | 0.1224 / 0.1412 | 0.1277 / 0.1431 |
+| 42 | 0.1346 / 0.1361 | 0.1565 / 0.1424 | 0.1750 / 0.1420 |
+| 43 | 0.1529 / 0.1425 | 0.1275 / 0.1377 | 0.1615 / 0.1373 |
+| 44 | 0.1319 / 0.1264 | 0.1327 / 0.1426 | 0.1576 / 0.1432 |
+| 45 | 0.1756 / 0.1481 | 0.1403 / 0.1328 | 0.1630 / 0.1328 |
+| 46 | 0.1613 / 0.1338 | 0.1649 / 0.1392 | 0.1532 / 0.1391 |
+| 47 | 0.1328 / 0.1279 | 0.1722 / 0.1489 | 0.1724 / 0.1490 |
+| 48 | 0.1624 / 0.1364 | 0.1722 / 0.1593 | 0.1736 / 0.1601 |
+
+**CRL Scene** · [Full precision and coverage](results/learner_direction_crl_scene.csv)
+
+| Seed | control (A / C) | arm-drop-value (A / C) | arm-drop-both (A / C) |
+|---:|---:|---:|---:|
+| 41 | 0.1770 / 0.1254 | 0.1671 / 0.1153 | 0.2232 / 0.1069 |
+| 42 | 0.1887 / 0.1014 | 0.1986 / 0.1009 | 0.1736 / 0.1004 |
+| 43 | 0.1590 / 0.1081 | 0.2127 / 0.1108 | 0.2158 / 0.1163 |
+| 44 | 0.1779 / 0.1050 | 0.2633 / 0.1143 | 0.2761 / 0.1170 |
+| 45 | 0.1935 / 0.1253 | 0.1786 / 0.0885 | 0.2234 / 0.0927 |
+| 46 | 0.1666 / 0.1138 | 0.1115 / 0.0987 | 0.2194 / 0.0993 |
+| 47 | 0.1408 / 0.1079 | 0.1619 / 0.1032 | 0.1844 / 0.1074 |
+| 48 | 0.1559 / 0.1061 | 0.1834 / 0.0938 | 0.1958 / 0.0988 |
+
+**GCIVL Triple** · [Full precision and coverage](results/learner_direction_gcivl_triple.csv)
+
+| Seed | control (A) | arm-drop-value (A) |
+|---:|---:|---:|
+| 17 | 0.0225 | 0.0590 |
+| 18 | 0.0228 | 0.1239 |
+| 19 | -0.0157 | 0.0521 |
+| 20 | 0.0184 | 0.0915 |
+| 21 | 0.0235 | 0.0755 |
+| 22 | 0.0215 | 0.0765 |
+| 23 | 0.0246 | 0.0696 |
+| 24 | 0.0352 | 0.0587 |
+
+On Triple, CRL value-only masking gave C = 0.1430, close to both-path masking (0.1433). On Scene, CRL masking increased A by 0.0440 while C changed by −0.0068 and success by −3.27 pp. On GCIVL Triple, masking the value goals increased A from 0.0191 to 0.0759 with the actor still seeing the full goal. The archived GCIVL success means on those seeds were 0.75% and 5.32%, respectively. The contrast here concerns the large GCIQL masking benefit versus the small CRL difference. [Archived learner success table](results/crl_v1_tier1_learners.md)
