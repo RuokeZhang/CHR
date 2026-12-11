@@ -9,3 +9,5 @@ Times are Pacific. The CRL study uses a separate Tillicum directory, crl-v1.
 - 2026-12-09T21:38:54-08:00 All four CRL timing pilots and 16 default smokes passed. Based on the two default pilots, Tier 1 costs USD 18.46 against USD 18.29 available after the reserve and outstanding refined work. Zero CRL full jobs submitted. Run both complete CRL tiers on the rental platform when provisioned. Tier 2 has a USD 19.79 Tillicum-equivalent estimate using the slower pilot as a proxy. Rental pricing has not been estimated. [Timing](results/crl_v1_timing.csv) · [Budget](results/crl_v1_budget.csv) · [Run instructions](PORTABLE_GPU.md)
 
 - December 10, before full runs. Personal balance USD 26.42, queue empty. The account holder authorized a USD 5 reserve for this round. The three-condition Tier 1 projects USD 13.84, capped at USD 16.22. See [round budget](MECHANISM_STATUS.md).
+
+- December 10, before any CRL full job. Checked the remote receipts and queue. Only pilot and smoke receipts existed. Removed joints-drop-both and its two secondary tests; retained C1 and five secondary tests. Phase 1 mechanism preregistration is cd7a307.
