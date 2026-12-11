@@ -6,6 +6,7 @@ from statistics import mean
 import numpy as np
 from confirm_report import read_csv, read_run, receipt, require, write_once
 from crl_report import SEEDS
+from refined_report import full_job
 from scene_diagnosis import LAGS, examples, order_metrics, pair_masks
 from study_hardware import verify_default
 
@@ -34,7 +35,7 @@ def measure(env):
         targets=goals.reshape(-1,goals.shape[-1]).copy()
         if arm=="arm-drop-value": targets[:,:19]=0
         for seed in SEEDS:
-            _,folder=read_run(cell,job,seed)
+            _,folder=read_run(cell,full_job(cell,seed,job),seed)
             verify_default(folder)
             agent=restore_agent(template,str(folder),1000000)
             values=np.concatenate([np.asarray(score(agent,observations[i:i+1024],repeated_actions[i:i+1024],targets[i:i+1024]))
