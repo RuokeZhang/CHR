@@ -1374,3 +1374,34 @@ Each entry gives A / C. Full-precision measures, eligible and nonzero counts, an
 | 24 | 0.1735 / 0.1059 | 0.1832 / 0.1282 | 0.1645 / 0.0998 |
 
 Across the eight independent Triple pairs, both gaps were positive for every seed. The critic had a nonzero XY gradient change on all 20,726 eligible anchors in every primary checkpoint. On Scene, the cube-direction gaps were positive while success on the full task fell by 6.83 pp. A stronger response to one object can coexist with lower success on a multi-object task. On the four Triple development seeds, value-only masking reproduced nearly all of the critic direction gap (+0.1709 versus +0.1713 for both). It also increased the actor direction measure by 0.1070 even though the actor continued to receive the full goal.
+
+## Direction measures across learners
+
+### Preregistration
+
+Does CRL already supply a directed action gradient to a full-goal actor? In the earlier GCIQL confirmation the Triple control critic had mean cosine 0.007 and arm-drop-both had 0.182. The CRL success comparison on Triple was +0.10 percentage points [−0.91, +1.11] for arm-drop-both minus control. The proposed explanation predicts a directed CRL control critic and a small incremental direction gain from masking. Inventory commit `6a1d3d4` verified all requested files before registration.
+
+**Frozen measures.** Reuse the measurement code at `2c564941667db5b47a6d44cd8d759c41fbbc73d9` with learner-specific restoration and score availability. Reuse the Triple M1 validation anchors, the >4 cm changed-cube filter, the original seeded choice of cube and XY direction (stream ID 0) and the 5 cm goal shift. Verify the Triple schedule against the original archive. Scene uses its previously registered one-cube schedule (stream ID 2). The actor measure A averages the cosine between the change in clipped mode action XY and the shift direction. For C hold the original five-dimensional action fixed for both critic evaluations. Average the cosine between the change in the XY action gradient of the online minimum-Q score and that same shift direction. Exclude zero XY changes only from their respective cosine and report counts. Each checkpoint uses its training-time goal routing. Arm-drop-value masks the first 19 entries for the critic or value. Arm-drop-both additionally masks those entries for the actor. Current observations remain full.
+
+**Critic code check.** The pinned CRL continuous critic enables two heads and sets `value_exp=False`. Each head returns a logit. The encoder computes `v = (phi * psi / jnp.sqrt(self.latent_dim)).sum(axis=-1)`. The actor branch reads as follows. [Bilinear network, lines 351–389](https://github.com/seohongpark/ogbench/blob/6eda27402c69681cfe584cc9f3a3fe2a24ec9163/impls/utils/networks.py#L351-L389) · [Critic configuration, lines 236–243](https://github.com/seohongpark/ogbench/blob/6eda27402c69681cfe584cc9f3a3fe2a24ec9163/impls/agents/crl.py#L236-L243) · [Actor loss, lines 106–120](https://github.com/seohongpark/ogbench/blob/6eda27402c69681cfe584cc9f3a3fe2a24ec9163/impls/agents/crl.py#L106-L120)
+
+```python
+q1, q2 = self.network.select('critic')(batch['observations'], batch['actor_goals'], q_actions)
+q = jnp.minimum(q1, q2)
+
+# Normalize Q values by the absolute mean to make the loss scale invariant.
+q_loss = -q.mean() / jax.lax.stop_gradient(jnp.abs(q).mean() + 1e-6)
+```
+
+The masked version supplies `critic_goals` to the same two-head call. C differentiates the per-anchor score `q` used in this loss. The denominator rescales the batch objective and has stopped gradients. A common positive rescaling of both gradients leaves the registered direction unchanged. Recomputing a separate batch multiplier for each perturbation would change the measure. There is no log-sigmoid, exponentiation or head averaging in the actor score. The contrastive classifier uses sigmoid cross-entropy during critic fitting. GCIVL uses AWR on dataset actions and has no action-value critic, so only A is defined for GCIVL.
+
+**Primary tests.** Use CRL Triple seeds 41–48 and equal weight per seed. Report ordinary two-sided 95% Student t intervals over the eight seed values for H3 and eight paired differences for H4. Holm-adjust the two prespecified one-sided p values together at 0.05. Show the estimate-and-interval reading and the adjusted p separately. A confirmatory claim requires both the stated numerical rule and the Holm gate. Use unrounded values throughout.
+
+| Test | Estimate and interval rule | One-sided alternative |
+|---|---|---|
+| H3, directed control critic | Mean C(control) ≥ 0.09 and lower bound > 0 | Mean C(control) > 0.09 |
+| H4, small masking gain | Upper bound of paired C(both) − C(control) < 0.0875 supports H4. Lower bound ≥ 0.0875 counts against H4. Other intervals are inconclusive. | Mean paired difference < 0.0875 |
+
+If both pass, the results support the proposed explanation for the small CRL success difference. If H3 fails and its full-goal critic is also undirected, the direction account does not explain learner specificity. If the control response is detectably positive yet falls short of the registered level, distinguish that case from an undirected response. Report any other combination as observed. These checkpoint comparisons do not identify why CRL Triple success is only about 6%.
+
+**Secondary descriptions.** Report per-seed A for all three CRL conditions, value-only C on Triple, A and C on Scene, and A for Triple GCIVL control and arm-drop-value on seeds 17–24. Tabulate CRL alongside the prior GCIQL confirmation (Triple 33–40 and Scene 17–24). Differences across learners are unpaired, and no cross-learner significance test is registered.
