@@ -1257,3 +1257,120 @@ The Triple 17–24 diagnostic selected the actor direction measure after inspect
 - **Secondary.** Repeat the readings on development seeds 9–12 and adjust those two p values as a separate Holm family. Report value-only contrasts against each available condition descriptively. Primary Triple has no archived value-only checkpoints.
 - **Across environments.** Use Double, Scene and Puzzle 4×4 seeds 17–24, with paired control, arm-drop-value and arm-drop-both files for each. Double and Scene use the same physical shift and changed-cube filter, with two cubes and one cube respectively. Use seeded streams with root 20261211 and environment IDs 1 (Double), 2 (Scene) and 3 (Puzzle), preserving Triple’s original ID 0. For Puzzle, uniformly select one button whose start state equals its goal state and flip the two goal-state one-hot entries. The direction is the unit XY vector from the current hand to that button’s current MuJoCo site. Coordinates from the model are used only to score the response. Omit anchors without an eligible button or with zero XY distance to it. Use the same fixed-action C definition. Tabulate paired A and C gaps alongside the archived arm-drop-both minus control success gain on the same seeds (mean of 800k, 900k and 1M within seed). Puzzle tests button approach. The four environments are descriptive and do not establish a ranking.
 - **Interpretation.** Joint support ties the actor’s directed response to the critic’s action-gradient response. H1 alone replicates the actor pattern without critic-side support. H2 alone supports the critic pattern only. If neither is supported, the pattern from seeds 17–24 does not replicate under the registered joint study. These frozen-checkpoint comparisons do not identify what caused the policies to learn their responses.
+
+### Independent direction results
+
+H1 and H2 are supported. Masking the arm goal during training is associated with more directed responses to the cube shift in both the actor and the critic’s local action gradient.
+
+| Triple set | Measure (both minus control) | Paired mean | 95% paired t interval | Two-sided p | Holm p | Reading |
+|---|---|---:|---:|---:|---:|---|
+| Triple confirmation | A | +0.1436 | [+0.1211, +0.1662] | 1.373e-06 | 1.373e-06 | supported |
+| Triple confirmation | C | +0.1752 | [+0.1617, +0.1886] | 9.89e-09 | 1.978e-08 | supported |
+| Triple development | A | +0.1503 | [+0.0929, +0.2077] | 0.003621 | 0.003621 | supported |
+| Triple development | C | +0.1713 | [+0.1474, +0.1952] | 0.0001843 | 0.0003686 | supported |
+
+A and C are mean cosines. Positive values indicate alignment with the perturbation. The seed is the unit of inference. Development results use a separate two-test Holm family. These comparisons cannot establish a training mechanism.
+
+#### Cross-environment comparison
+
+| Environment | Seeds | Control A | Both A | A gap | Control C | Both C | C gap | Confirmed success gain (pp) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Triple confirmation | 33–40 | -0.0067 | 0.1369 | +0.1436 | 0.0067 | 0.1819 | +0.1752 | +31.15 |
+| Double | 17–24 | 0.0613 | 0.2010 | +0.1396 | 0.0144 | 0.2035 | +0.1891 | +4.65 |
+| Scene | 17–24 | 0.2618 | 0.3005 | +0.0387 | 0.1608 | 0.2155 | +0.0547 | -6.83 |
+| Puzzle 4×4 | 17–24 | 0.1658 | 0.1802 | +0.0144 | 0.0903 | 0.1087 | +0.0185 | +5.87 |
+
+The success differences use archived evaluations on the listed seed pairs. Puzzle uses the direction from the hand to a toggled button. The other environments use a translated cube goal. These four comparisons are descriptive.
+
+#### Value-only contrasts
+
+Paired mean differences on the available seed sets. The first two columns compare value-only with control. The last two compare value-only with both.
+
+| Set | A vs control | C vs control | A vs both | C vs both |
+|---|---:|---:|---:|---:|
+| Triple confirmation | — | — | — | — |
+| Triple development | +0.1070 | +0.1709 | -0.0434 | -0.0004 |
+| Double | +0.1130 | +0.1874 | -0.0266 | -0.0017 |
+| Scene | +0.0287 | +0.0519 | -0.0101 | -0.0028 |
+| Puzzle 4×4 | +0.0105 | +0.0205 | -0.0039 | +0.0021 |
+
+The eight primary Triple value-only checkpoints were unavailable.
+
+#### Anchor coverage
+
+Nonzero counts are ranges across checkpoints. Each reported cosine averages only the anchors with a defined XY direction.
+
+| Set | Eligible / total | Nonzero actor change | Nonzero critic change |
+|---|---:|---:|---:|
+| Triple confirmation | 20726 / 24000 | 20687–20715 | 20726–20726 |
+| Triple development | 20726 / 24000 | 20684–20714 | 20726–20726 |
+| Double | 6903 / 8000 | 6883–6903 | 6903–6903 |
+| Scene | 4674 / 8000 | 4653–4672 | 4674–4674 |
+| Puzzle 4×4 | 8000 / 8000 | 7976–8000 | 8000–8000 |
+
+#### Per-seed direction measures
+
+Each entry gives A / C. Full-precision measures, eligible and nonzero counts, and checkpoint hashes are in the linked seed tables.
+
+**Triple confirmation** · [Seed measurements](results/directed_response_triple.csv)
+
+| Seed | Control A / C | Value-only A / C | Both A / C |
+|---:|---:|---:|---:|
+| 33 | -0.0207 / -0.0012 | — | 0.1261 / 0.1875 |
+| 34 | -0.0250 / -0.0088 | — | 0.1711 / 0.1710 |
+| 35 | -0.0220 / -0.0040 | — | 0.1393 / 0.1913 |
+| 36 | 0.0018 / 0.0107 | — | 0.1425 / 0.1913 |
+| 37 | 0.0055 / 0.0256 | — | 0.1230 / 0.1708 |
+| 38 | -0.0049 / 0.0230 | — | 0.1306 / 0.1825 |
+| 39 | -0.0157 / -0.0040 | — | 0.1277 / 0.1756 |
+| 40 | 0.0272 / 0.0120 | — | 0.1351 / 0.1846 |
+
+**Triple development** · [Seed measurements](results/directed_response_triple.csv)
+
+| Seed | Control A / C | Value-only A / C | Both A / C |
+|---:|---:|---:|---:|
+| 9 | 0.0343 / 0.0250 | 0.0840 / 0.1739 | 0.1512 / 0.1740 |
+| 10 | -0.0107 / 0.0008 | 0.0576 / 0.1788 | 0.1240 / 0.1771 |
+| 11 | 0.0026 / 0.0095 | 0.1344 / 0.1917 | 0.1515 / 0.1913 |
+| 12 | -0.0595 / -0.0030 | 0.1184 / 0.1715 | 0.1412 / 0.1751 |
+
+**Double** · [Seed measurements](results/directed_response_double.csv)
+
+| Seed | Control A / C | Value-only A / C | Both A / C |
+|---:|---:|---:|---:|
+| 17 | 0.0605 / 0.0263 | 0.1634 / 0.2164 | 0.1888 / 0.2162 |
+| 18 | 0.0446 / 0.0308 | 0.1642 / 0.1982 | 0.1643 / 0.1998 |
+| 19 | 0.0862 / 0.0156 | 0.1536 / 0.1980 | 0.2275 / 0.2041 |
+| 20 | 0.0635 / 0.0154 | 0.1881 / 0.2139 | 0.2211 / 0.2144 |
+| 21 | 0.0738 / 0.0263 | 0.1393 / 0.1971 | 0.1717 / 0.2047 |
+| 22 | 0.0591 / 0.0251 | 0.2005 / 0.2062 | 0.2391 / 0.2004 |
+| 23 | 0.0691 / -0.0121 | 0.1824 / 0.2021 | 0.2236 / 0.2042 |
+| 24 | 0.0339 / -0.0120 | 0.2033 / 0.1829 | 0.1715 / 0.1844 |
+
+**Scene** · [Seed measurements](results/directed_response_scene.csv)
+
+| Seed | Control A / C | Value-only A / C | Both A / C |
+|---:|---:|---:|---:|
+| 17 | 0.2478 / 0.1483 | 0.3126 / 0.2296 | 0.2649 / 0.2325 |
+| 18 | 0.2773 / 0.1681 | 0.3193 / 0.2028 | 0.2992 / 0.2020 |
+| 19 | 0.2896 / 0.1738 | 0.3062 / 0.2252 | 0.2913 / 0.2114 |
+| 20 | 0.2863 / 0.1594 | 0.2703 / 0.2194 | 0.3315 / 0.2356 |
+| 21 | 0.2559 / 0.1751 | 0.2678 / 0.2051 | 0.2795 / 0.2128 |
+| 22 | 0.2565 / 0.1590 | 0.2876 / 0.2321 | 0.3211 / 0.2218 |
+| 23 | 0.2435 / 0.1417 | 0.2917 / 0.1895 | 0.3118 / 0.1978 |
+| 24 | 0.2371 / 0.1609 | 0.2680 / 0.1978 | 0.3048 / 0.2101 |
+
+**Puzzle 4×4** · [Seed measurements](results/directed_response_puzzle-4x4.csv)
+
+| Seed | Control A / C | Value-only A / C | Both A / C |
+|---:|---:|---:|---:|
+| 17 | 0.1627 / 0.0808 | 0.1778 / 0.1119 | 0.1937 / 0.1142 |
+| 18 | 0.1681 / 0.0718 | 0.1834 / 0.1099 | 0.1961 / 0.1066 |
+| 19 | 0.1638 / 0.0866 | 0.1970 / 0.1018 | 0.1753 / 0.1027 |
+| 20 | 0.1740 / 0.1021 | 0.1494 / 0.1132 | 0.1695 / 0.1110 |
+| 21 | 0.1501 / 0.0830 | 0.1639 / 0.1048 | 0.1833 / 0.1163 |
+| 22 | 0.1547 / 0.0969 | 0.1826 / 0.1082 | 0.1806 / 0.1053 |
+| 23 | 0.1797 / 0.0951 | 0.1735 / 0.1083 | 0.1789 / 0.1138 |
+| 24 | 0.1735 / 0.1059 | 0.1832 / 0.1282 | 0.1645 / 0.0998 |
+
+Across the eight independent Triple pairs, both gaps were positive for every seed. The critic had a nonzero XY gradient change on all 20,726 eligible anchors in every primary checkpoint. On Scene, the cube-direction gaps were positive while success on the full task fell by 6.83 pp. A stronger response to one object can coexist with lower success on a multi-object task. On the four Triple development seeds, value-only masking reproduced nearly all of the critic direction gap (+0.1709 versus +0.1713 for both). It also increased the actor direction measure by 0.1070 even though the actor continued to receive the full goal.
