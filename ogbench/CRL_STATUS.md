@@ -20,3 +20,5 @@ Times are Pacific. The CRL study uses a separate Tillicum directory, crl-v1.
 - December 11, Pacific. Five of eight original Scene arm-drop-both elements completed. Seeds 43, 45 and 47 reached the 1M training log and timed out before writing the 1M evaluation and checkpoint. Job 615633 restarts only these three seeds from initialization, with the original hardware, settings and evaluation. Each has a 220-minute limit. The new wall cost is USD 1.42, with USD 5.65 projected to remain after existing liabilities and this array. Dependencies protect the 40-slice ceiling. The tier collector resolves each seed's replacement receipt and waits for the final checkpoint and all scheduled evaluations. [Submission receipt](results/crl_dec11_timeout_submissions.csv)
 
 - 2026-12-11T01:21-08:00 Published the previously registered frozen-CRL ordering diagnostics for both environments.
+
+- 2026-12-11T03:36-08:00 C1 mean +0.10 pp [-0.91, +1.11]. All 48 runs passed the completion and single-hardware gates.

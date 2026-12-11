@@ -1,0 +1,2 @@
+learner,environment,condition,reference,control_success,floor,mean_pp,low_pp,high_pp,wins,p,seed_41_pp,seed_42_pp,seed_43_pp,seed_44_pp,seed_45_pp,seed_46_pp,seed_47_pp,seed_48_pp
+crl,triple,arm-drop-both,control,0.05733333333333333,False,0.10000000000000003,-0.907198290240917,1.1071982902409172,3,0.8211049061535293,-0.933333333333,-0.533333333333,-0.666666666667,0.8,0.0,0.666666666667,2.533333333333,-1.066666666667
