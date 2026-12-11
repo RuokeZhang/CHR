@@ -1,9 +1,9 @@
 """Geometry of frozen confirmation policies and their critics, in world metres."""
 import argparse
-import csv
 import hashlib
 import json
 from pathlib import Path
+from unittest.mock import PropertyMock, patch
 
 import jax
 import jax.numpy as jnp
@@ -138,6 +138,17 @@ def offline(env):
     write_once(Path(f"results/mechanism_{env}_offline.csv"), rows)
 
 
+def paired_reset(simulator, task, reset_seed):
+    np.random.seed(reset_seed)
+    # The official goal initializer samples two settling actions. Upstream creates
+    # a fresh unseeded Box on every access, even after env.reset(seed=...).
+    raw = simulator.unwrapped
+    space = raw.action_space
+    space.seed(reset_seed)
+    with patch.object(type(raw), "action_space", new_callable=PropertyMock, return_value=space):
+        return simulator.reset(seed=reset_seed, options={"task_id":task,"render_goal":False})
+
+
 def rollout(index):
     import ogbench
     env, learner, arm = CELLS[index//8]
@@ -149,8 +160,7 @@ def rollout(index):
     for task in range(1,6):
         for episode in range(20):
             reset_seed = 1000000 + 10000*seed + 100*task + episode
-            np.random.seed(reset_seed)
-            observation, info = simulator.reset(seed=reset_seed, options={"task_id":task,"render_goal":False})
+            observation, info = paired_reset(simulator, task, reset_seed)
             goal = info["goal"].copy()
             goal_xyz = positions(goal, env)
             goals.append(goal_xyz)

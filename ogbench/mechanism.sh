@@ -10,6 +10,7 @@ set -euo pipefail
 export PYTHONPATH="$PWD/upstream/impls:$PWD/upstream:$PWD/support:$PWD/extra"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 export XLA_PYTHON_CLIENT_PREALLOCATE=false MUJOCO_GL=egl PYTHONDONTWRITEBYTECODE=1
+export OGBENCH_DATA_DIR="$PWD/data"
 if [[ "$1" == rollout ]]; then
     export JAX_PLATFORMS=cpu
     exec /gpfs/projects/stf/cutecat/cooking/env/bin/python3 -Bu mechanism.py rollout "$SLURM_ARRAY_TASK_ID"
