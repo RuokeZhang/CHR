@@ -7,7 +7,7 @@ import tarfile
 from portable_setup import check_file, ARCHIVE_SHA
 
 ROOT=Path(__file__).resolve().parent
-FILES=("PORTABLE_GPU.md","portable-requirements.txt","portable_setup.py","portable_run.py","portable_collect.py",
+FILES=("nocur_screen.py","PORTABLE_GPU.md","portable-requirements.txt","portable_setup.py","portable_run.py","portable_collect.py",
        "test_portable.py","cubes.sh","arm_shuffle.patch","gcivl_goal.patch","crl_goal.patch","study_hardware.py",
        "test_crl_goals.sh","test_gcivl_goals.sh","confirm_report.py","refined_report.py","crl_report.py",
        "test_crl_report.py","test_refined_report.py","scene_diagnosis.py","crl_ordering.py",

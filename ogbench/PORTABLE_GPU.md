@@ -62,3 +62,13 @@ JAX_PLATFORMS=cpu python3 "$BUNDLE/crl_ordering.py" scene
 ```
 
 For independent reproduction of the mask check, run `bash test_crl_goals.sh` from a prepared work directory with a data symlink and the environment above. The script also exercises GCIQL and GCIVL. The bundled analysis tests use synthetic fixtures and do not consume GPU credit.
+
+## Triple current-goal development screen
+
+After preparing the pinned bundle, use one dedicated Linux GPU and a fresh work directory. Run the two original conditions and their current-goal ablations on the same device. The standalone entry point uses seeds 9–12, all four evaluations and a complete four-condition report. It runs serially on the visible GPU. Set the platform identifier and GPU profile to the actual deployment values.
+
+```bash
+CUDA_VISIBLE_DEVICES=0 python3 -B "$BUNDLE/nocur_screen.py" portable --work "$BUNDLE/work-nocur" --data-dir "$DATA" --platform "$STUDY_PLATFORM" --gpu-profile "$GPU_PROFILE"
+```
+
+The report, per-seed task scores and decision are written under `work-nocur/results`. The Tillicum archival controls are valid comparators only after checking that the platform and flags match.
