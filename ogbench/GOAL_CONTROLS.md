@@ -896,6 +896,10 @@ At 1M, place the controllable and uncontrollable z-to-cube gradient-norm ratios 
 
 Run only after the earlier CRL, M3, goal-hand and current-state-goal work is reported or has received its registered budget disposition. Check the live ledger, unsettled charges, queued liabilities and wall costs for the complete study before reserving compute. Preserve USD 5. If the study does not fit, archive the portable configuration without renting hardware. These four development seeds do not provide independent confirmation for a paper claim.
 
+### Distractor study outcomes
+
+The validate stage did not fit the USD 5 reserve. Live USD 7.28, unsettled-charge cap USD 7.28, other queued wall costs USD 0.00, remaining study allowance USD 4.00, projected remainder USD 3.28. No additional Slurm allocation was requested. The portable run is ready. The primary and gradient predictions remain untested.
+
 ### CRL temporal ordering
 
 The two-head mean raw contrastive score was evaluated on the archived actions at identical held-out starts. The table gives the eight-seed means over all eligible pairs. The complete tables include restricted pair sets, coverage and ties.

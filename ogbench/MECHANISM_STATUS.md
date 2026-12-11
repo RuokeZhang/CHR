@@ -49,3 +49,5 @@ The predictions, controls, geometry, sampling, estimators and limitations were f
 - Phase B array 616746 is complete. The registered development-only reading was partial. Per-seed and per-task results are archived. No confirmation runs were launched.
 
 - 2026-12-11T05:43-08:00 Earlier work has its published results or budget disposition. Verified the distractor study inside the combined portable archive. <!-- distractor-bundle -->
+
+- 2026-12-11T05:43-08:00 The validate stage did not fit the USD 5 reserve. Live USD 7.28, unsettled-charge cap USD 7.28, other queued wall costs USD 0.00, remaining study allowance USD 4.00, projected remainder USD 3.28. No additional Slurm allocation was requested. The portable run is ready. The primary and gradient predictions remain untested. <!-- distractor-validate-budget -->

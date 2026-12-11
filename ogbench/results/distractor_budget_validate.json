@@ -1,0 +1,17 @@
+{
+  "after_wall_usd": 3.279575000000002,
+  "fits": false,
+  "ledger_adjusted_cap_usd": 7.284848250000003,
+  "live_usd": 7.280000000000001,
+  "queued_wall_usd": 0,
+  "rate_usd_per_slice_hour": 0.12869999999999998,
+  "reference_max_seconds": 9407,
+  "remaining_wall_usd": 4.000424999999999,
+  "reserve_usd": 5,
+  "stage": "validate",
+  "wall_minutes": {
+    "report": 45,
+    "train": 225,
+    "validate": 20
+  }
+}
