@@ -11,3 +11,6 @@ Times are Pacific. The CRL study uses a separate Tillicum directory, crl-v1.
 - December 10, before full runs. Personal balance USD 26.42, queue empty. The account holder authorized a USD 5 reserve for this round. The three-condition Tier 1 projects USD 13.84, capped at USD 16.22. See [round budget](MECHANISM_STATUS.md).
 
 - December 10, before any CRL full job. Checked the remote receipts and queue. Only pilot and smoke receipts existed. Removed joints-drop-both and its two secondary tests; retained C1 and five secondary tests. Phase 1 mechanism preregistration is cd7a307.
+
+- December 10, Phase 3. Revalidated default-compiled CRL smokes 604792, 604794, 604795, 604797, 604798 and 604799. Six tests passed with `python3 -B -m unittest test_crl_report test_refined_report test_portable` from ogbench. Tier 1 arrays 613061–613066 cover Triple then Scene, in control, value-only and both-path order, eight seeds each. M3 follows in 613069. The registered ordering analyses use 613071 and 613072. Budgeting all jobs to their limits leaves USD 7.65 before rounding. [Submission ledger](results/crl_v1_tier1_submission.csv)
+- Updated the portable three-condition launcher and collector bundle. SHA-256 `8b52ccd556ae1baab72ece8dacf1c28297dd79dc489d371ec631546b4ad9c6bf`.

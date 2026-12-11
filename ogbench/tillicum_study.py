@@ -13,7 +13,7 @@ from study_hardware import verify_default
 
 ENVS=("triple","scene","double","puzzle-4x4")
 ARMS={"refined":("control","arm-drop-both","joints-drop-value","joints-drop-both"),
-      "crl":("control","arm-drop-value","arm-drop-both","joints-drop-both")}
+      "crl":("control","arm-drop-value","arm-drop-both")}
 
 
 def queue():
@@ -41,7 +41,12 @@ def costs(study,env):
     return seconds,5*math.ceil(1.15*seconds/300)
 
 
-def submit_tier(study,tier):
+def submit_tier(study,tier,mechanism_round=False):
+    reserve = RESERVE
+    if mechanism_round:
+        require((study,tier)==("crl",1) and Path("receipts/dec10-amendment").read_text().strip()=="a1ab853", "round authorization")
+        reserve = 5
+
     require(Path.cwd().name==f"{study}-default-v1",Path.cwd())
     require(Path("receipts/prereg-commit").read_text().strip(),"preregistration")
     require(study=="refined" or tier==1,"Tillicum tier assignment")
@@ -60,8 +65,8 @@ def submit_tier(study,tier):
         _,folder=read_run(cell,job,9,smoke=True)
         verify_default(folder)
     pricing={env:costs(study,env) for env in envs}
-    expected=sum(32*pricing[e][0]*RATE/3600 for e in envs)
-    maximum=sum(32*pricing[e][1]*RATE/60 for e in envs)
+    expected=sum((8*len(ARMS[study]))*pricing[e][0]*RATE/3600 for e in envs)
+    maximum=sum((8*len(ARMS[study]))*pricing[e][1]*RATE/60 for e in envs)
     todo=[c for c in cells if not receipt(c,"full").exists()]
     for cell in cells:
         if cell not in todo: require(receipt(cell,"full").read_text().strip().isdigit(),cell)
@@ -71,16 +76,20 @@ def submit_tier(study,tier):
     room=headroom()
     remaining=sum(8*pricing[c[1]][1]*RATE/60 for c in todo)
     print(f"{study} tier {tier}, expected USD {expected:.2f}, wall-limit USD {maximum:.2f}, "
-          f"headroom USD {room:.2f}, other queued liabilities USD {held:.2f}, reserve USD 20",flush=True)
-    require(room-held-remaining >= RESERVE,"tier does not fit current reservations")
+          f"headroom USD {room:.2f}, other queued liabilities USD {held:.2f}, reserve USD {reserve:.2f}",flush=True)
+    require(room-held-remaining >= reserve,"tier does not fit current reservations")
     records=[dict(study=study,tier=tier,environment=e,expected_seconds=pricing[e][0],wall_minutes=pricing[e][1],
-                  expected_usd=32*RATE*pricing[e][0]/3600,capacity_usd=32*RATE*pricing[e][1]/60,
+                  expected_usd=(8*len(ARMS[study]))*RATE*pricing[e][0]/3600,capacity_usd=(8*len(ARMS[study]))*RATE*pricing[e][1]/60,
                   headroom_usd=room,prior_reservations_usd=held) for e in envs]
     if not Path(f"results/{study}_v1_tier{tier}_submission.csv").exists():
         write_once(Path(f"results/{study}_v1_tier{tier}_submission.csv"),records)
     # Five lanes of eight. The first wave waits for any pre-existing allocation.
     blockers={job for job,_ in existing}
     for i,cell in enumerate(todo):
+        if mechanism_round:
+            liability = sum(wall_hours(limit)*RATE for _,limit in queue())
+            unsubmitted = sum(8*pricing[item[1]][1]*RATE/60 for item in todo[i:])
+            require(headroom()-liability-unsubmitted >= reserve, "live budget before submission")
         env,arm=cell[1:]
         if i>=5: predecessors={receipt(todo[i-5],"full").read_text().strip()}
         else: predecessors=blockers
@@ -106,5 +115,6 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("study",choices=ARMS)
     parser.add_argument("tier",type=int,choices=(1,2))
+    parser.add_argument("--mechanism-round",action="store_true")
     args=parser.parse_args()
-    submit_tier(args.study,args.tier)
+    submit_tier(args.study,args.tier,args.mechanism_round)

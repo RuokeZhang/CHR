@@ -16,3 +16,8 @@ The combined wall allowance is USD 18.78 and leaves approximately USD 7.64. Chec
 ## Preregistration
 
 The predictions, controls, geometry, sampling, estimators and limitations were frozen before checkpoint inference. See [Why GCIQL is most affected](GOAL_CONTROLS.md#why-gciql-is-most-affected).
+
+## Submitted work
+
+- M1/M2 were submitted first. Jobs 613037 (Triple) and 613038 (Scene) read the archived confirmation checkpoints.
+- After submission of the six CRL arrays, M3 job 613069 was accepted for 56 checkpoint evaluations on seeds 17–24. Each element runs 100 episodes. Full XYZ traces are retained under mechanism-v1/traces. Its dependencies wait for the CRL arrays, with a maximum of 40 concurrent slices. The ledger at M3 submission showed USD 26.42 with USD 16.30 reserved against active or pending work.

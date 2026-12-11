@@ -26,7 +26,7 @@ The data verifier checks the SHA-256 of all eight official compressed play NPZs 
 
 ## Run an assigned tier
 
-Use a dedicated work directory per study. Refined Tier 3 covers 128 GCIVL runs on seeds 33–40. CRL Tier 2 covers 64 runs on Double and Puzzle on seeds 41–48. CRL Tier 1 covers 64 runs on Triple and Scene and belongs here only if Tillicum leaves it to the rental platform. Preserve the site identifier and device type over the life of a tier.
+Use a dedicated work directory per study. Refined Tier 3 covers 128 GCIVL runs on seeds 33–40. CRL Tier 2 covers 48 runs on Double and Puzzle on seeds 41–48. CRL Tier 1 covers 48 runs on Triple and Scene on Tillicum. Preserve the site identifier and device type over the life of a tier.
 
 ```bash
 python3 portable_run.py refined 3 --work "$BUNDLE/refined-runs" --data-dir "$DATA" --platform rental-site-A --gpus 0 --jobs-per-gpu 2 --cpu-workers 2 --cpus-per-job 2 --dry-run

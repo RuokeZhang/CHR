@@ -12,12 +12,12 @@ import refined_report
 class CRLTests(unittest.TestCase):
     def test_floor_and_family(self):
         scores={c:[[.02] for s in crl.SEEDS] for cells in crl.TIERS.values() for c in cells}
-        self.assertEqual(len(crl.family(scores)),7)
-        self.assertEqual(len(set(crl.SECONDARY)),7)
+        self.assertEqual(len(crl.family(scores)),5)
+        self.assertEqual(len(set(crl.SECONDARY)),5)
         self.assertFalse(crl.contrast(scores,"triple","arm-drop-both","control")["floor"])
         scores["crl","triple","control"]=[[.019]]*8
         self.assertTrue(crl.contrast(scores,"triple","arm-drop-both","control")["floor"])
-        self.assertEqual([len(v)*8 for v in crl.TIERS.values()],[64,64])
+        self.assertEqual([len(v)*8 for v in crl.TIERS.values()],[48,48])
         self.assertEqual(list(crl.SEEDS),list(range(41,49)))
 
     def test_incomplete_tier(self):

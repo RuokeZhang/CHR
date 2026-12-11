@@ -53,7 +53,7 @@ class PortableTests(unittest.TestCase):
                 with redirect_stdout(io.StringIO()):export_tier("crl",1,work,out)
                 scores,tiers=validated_scores("crl",[out])
                 self.assertEqual(tiers,{1})
-                self.assertEqual(len(scores),8)
+                self.assertEqual(len(scores),6)
                 (out/"crl_v1_tier1_evaluations.csv").write_text("truncated")
                 with self.assertRaises(ValueError):validated_scores("crl",[out])
             finally:

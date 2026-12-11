@@ -9,11 +9,11 @@ from refined_report import collect, differences_table
 
 SEEDS=range(41,49)
 ENVS=("triple","scene","double","puzzle-4x4")
-ARMS=("control","arm-drop-value","arm-drop-both","joints-drop-both")
+ARMS=("control","arm-drop-value","arm-drop-both")
 TIERS={level:[("crl",env,arm) for env in envs for arm in ARMS]
        for level,envs in ((1,ENVS[:2]),(2,ENVS[2:]))}
-SECONDARY=[("triple","arm-drop-value","control"),("triple","joints-drop-both","control"),
-           ("scene","joints-drop-both","control"),("scene","arm-drop-both","control"),
+SECONDARY=[("triple","arm-drop-value","control"),
+           ("scene","arm-drop-both","control"),
            ("double","arm-drop-both","control"),("puzzle-4x4","arm-drop-both","control"),
            ("triple","arm-drop-both","arm-drop-value")]
 
@@ -44,8 +44,9 @@ def critic_records(folders,environments):
 
 
 def family(scores):
-    rows=[contrast(scores,*key) for key in SECONDARY]
-    for row,p in zip(rows,holm([r["p"] for r in rows])):
+    rows=[contrast(scores,*key) for key in SECONDARY if ("crl",key[0],key[1]) in scores]
+    probabilities = [r["p"] for r in rows] + [1.] * (len(SECONDARY)-len(rows))
+    for row,p in zip(rows,holm(probabilities)):
         row["holm_p"]=p
     return rows
 
@@ -65,6 +66,10 @@ def report(tier):
         decision="uninformative at the control floor" if primary["floor"] else (
             "supported" if primary["low_pp"]>0 else "adverse" if primary["high_pp"]<0 else "inconclusive")
         print("\nC1 is "+decision+".")
+    secondary = family(scores)
+    write_once(Path(f"{prefix}_secondary.csv"),secondary)
+    print("\nInterim Holm across five planned tests, with missing tests assigned p=1 only for adjustment.\n")
+    differences_table(secondary)
     print("\n| Environment | Condition | Overall % (SD) | T1 | T2 | T3 | T4 | T5 | Control floor |")
     print("| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |")
     for cell,data in scores.items():
