@@ -45,3 +45,5 @@ The predictions, controls, geometry, sampling, estimators and limitations were f
 - Phase A job 616744 completed on all four environments. Published episode-bootstrap intervals, official task breakdowns, coverage, ties and all three registered readings. Synthetic checks passed with `python3 -B -m unittest test_hand_followups` in the pinned runtime.
 
 - Phase B reference audit: reuse archived references. 8 elements at 190 min, USD 3.26 maximum, live balance USD 9.38, other queued wall costs USD 0.00. Submitted array 616746.
+
+- Phase B array 616746 is complete. The registered development-only reading was partial. Per-seed and per-task results are archived. No confirmation runs were launched.
