@@ -825,6 +825,23 @@ Use archived 1M checkpoints and seeds 17–24. For offline metrics reuse the fix
 
 Show each estimate, uncertainty and direction even when predictions disagree across measures. Intervals covering zero leave the direction uncertain. M2 and M3 are correlational. The shared-action M1 comparison intervenes on the critic used to score identical inputs and actions, but does not identify the cause of a difference in policy success. No fitted model is updated in this mechanism study.
 
+### M1 and M2 results on frozen checkpoints
+
+The hand-direction analysis retained all 24,000 Triple validation state–goal pairs and all 8,000 Scene pairs. At least one unfinished cube provided a direction on 20,726 Triple and 4,674 Scene pairs. Intervals below are paired over eight training seeds.
+
+| M1 at each policy's action | Full critic | Arm-drop-value critic | Full minus masked, 95% CI |
+| --- | ---: | ---: | ---: |
+| Triple, toward goal effector | 0.2732 | 0.2183 | +0.0549 [+0.0450, +0.0648] |
+| Triple, toward nearest unfinished cube | 0.0983 | 0.1446 | −0.0463 [−0.0516, −0.0410] |
+| Scene, toward goal effector | 0.2097 | 0.1484 | +0.0614 [+0.0516, +0.0711] |
+| Scene, toward nearest unfinished cube | 0.1019 | 0.1203 | −0.0184 [−0.0318, −0.0051] |
+
+**M1 held on Triple.** At identical control-policy actions, the hand contrast was +0.0578 [+0.0473, +0.0683] on Triple and +0.0648 [+0.0552, +0.0744] on Scene. Masking also increased alignment toward unfinished cubes in both environments. This local critic effect generalizes to Scene even though the success effect differs between environments.
+
+**M2 was partially supported.** On Triple the partial correlations were 0.0648 (GCIQL control), 0.0534 (GCIQL arm-drop-value), 0.0452 (GCIVL control) and −0.0222 (GCIVL arm-drop-value). GCIQL control exceeded GCIVL control by +0.0197 [+0.0080, +0.0313]. The within-GCIQL comparison was +0.0114 [−0.0070, +0.0298], leaving the predicted masking effect unresolved. GCIVL's own control-minus-mask difference was +0.0674 [+0.0619, +0.0730]. A direct actor gradient and a learned association between advantage and hand progress measure distinct parts of the proposed explanation.
+
+[Seed estimates and intervals](results/mechanism_offline_estimates.csv) · [Paired contrasts](results/mechanism_offline_contrasts.csv) · [Triple coverage](results/mechanism_triple_offline.csv) · [Scene coverage](results/mechanism_scene_offline.csv)
+
 ### CRL amendment before any full run
 
 No CRL full results or full submissions exist at amendment. The GCIQL refined joint-only hypothesis failed, and removing joint coordinates retains explicit effector and gripper pose information. Remove joints-drop-both and its two comparisons to control on Triple and Scene. Both tiers now have three conditions (control, arm-drop-value and arm-drop-both), eight paired seeds and 48 runs each. C1, its 2% floor, the endpoint and per-task evaluation remain as preregistered. Keep five secondary contrasts: Triple value minus control, Scene/Double/Puzzle both minus control, and Triple both minus value. Apply Holm jointly to the five. For Tier 1 report conservative interim adjusted values by assigning the two unobserved tests p=1 for adjustment only; leave their actual estimates and p-values missing. Final family inference awaits Tier 2. The USD 5 reserve applies solely to this authorized round. The earlier four-condition budget and portable archive describe the pre-amendment design.

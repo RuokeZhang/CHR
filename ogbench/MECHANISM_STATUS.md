@@ -21,3 +21,5 @@ The predictions, controls, geometry, sampling, estimators and limitations were f
 
 - M1/M2 were submitted first. Jobs 613037 (Triple) and 613038 (Scene) read the archived confirmation checkpoints.
 - After submission of the six CRL arrays, M3 job 613069 was accepted for 56 checkpoint evaluations on seeds 17–24. Each element runs 100 episodes. Full XYZ traces are retained under mechanism-v1/traces. Its dependencies wait for the CRL arrays, with a maximum of 40 concurrent slices. The ledger at M3 submission showed USD 26.42 with USD 16.30 reserved against active or pending work.
+
+- M1 and M2 completed in 213 s (Triple) and 152 s (Scene), approximately USD 0.013 combined. All 48 checkpoint/condition/seed combinations were available. M1 held at own and common actions. The M2 cross-learner difference held and the within-GCIQL interval included zero. [Complete paired contrasts](results/mechanism_offline_contrasts.csv).
