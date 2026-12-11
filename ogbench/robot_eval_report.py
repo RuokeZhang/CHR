@@ -116,7 +116,7 @@ def summarize():
     lines=["### Frozen-checkpoint results","",
            f'**Primary Triple reading: {main["reading"]}.** Across eight paired seeds, E1 minus E0 was {main["mean_pp"]:+.2f} pp '
            f'(95% t interval [{main["low_pp"]:+.2f}, {main["high_pp"]:+.2f}]). The rule was applied before rounding.',
-           "",f'All {len(records):,} control episodes completed. The masked-actor gate compared '
+           "",f'All {len(records):,} episodes from full-goal control checkpoints completed. The masked-actor gate compared '
            f'{sum(int(r["official_steps"]) for r in gate):,} aligned actions across five paired episodes and found zero mismatches.',
            "", "| Environment | Actor goal | Success % | Final cubes | Summed cube progress, m | Minimum hand distance, m | Final hand distance, m |",
            "| --- | --- | ---: | ---: | ---: | ---: | ---: |"]
@@ -142,7 +142,7 @@ def summarize():
     for r in distances:
         selected=f'{r["mean_selected_m"]:.5f}' if r["mean_selected_m"]!="" else "—"
         lines.append(f'| {r["environment"]} | {r["task"]} | {r["mean_reset_hand_m"]:.4f} | {r["mean_reset_joint_rms_rad"]:.4f} | {selected} |')
-    lines+=["","[Paired contrasts](results/robot_eval_contrasts.csv) · [Seed metrics](results/robot_eval_seeds.csv) · [Task metrics](results/robot_eval_tasks.csv) · [Reset and selected distances](results/robot_eval_distances.csv) · [All episodes and E2 frames](results/robot_eval_episodes.csv.gz) · [Action invariance](results/robot_eval_invariance.csv)"]
+    lines+=["","[Paired contrasts](robot_eval_contrasts.csv) · [Seed metrics](robot_eval_seeds.csv) · [Task metrics](robot_eval_tasks.csv) · [Reset and selected distances](robot_eval_distances.csv) · [All episodes and E2 frames](robot_eval_episodes.csv.gz) · [Action invariance](robot_eval_invariance.csv)"]
     (RESULTS/"robot_eval_report.md").write_text("\n".join(lines)+"\n")
 
 

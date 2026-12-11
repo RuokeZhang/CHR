@@ -1,0 +1,4 @@
+environment,condition,reference,mean_pp,low_pp,high_pp,wins,ties,reading
+triple,E1,E0,1.6,0.7427509094182159,2.4572490905817843,7,1,not supported
+triple,E2,E0,7.3,5.240506716621014,9.359493283378985,8,0,descriptive
+scene,E1,E0,-0.25,-2.7264127534384195,2.2264127534384195,3,0,descriptive
