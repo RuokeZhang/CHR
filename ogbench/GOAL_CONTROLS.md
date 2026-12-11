@@ -842,6 +842,28 @@ The hand-direction analysis retained all 24,000 Triple validation state–goal p
 
 [Seed estimates and intervals](results/mechanism_offline_estimates.csv) · [Paired contrasts](results/mechanism_offline_contrasts.csv) · [Triple coverage](results/mechanism_triple_offline.csv) · [Scene coverage](results/mechanism_scene_offline.csv)
 
+### M3 rollout results
+
+All 5,600 episodes used paired reset seeds, 20 per official task and training seed. Values below are paired differences over seeds 17–24 with 95% t intervals. Distances and summed cube progress are in metres. Near-hand occupancy is a fraction of steps. Final cubes is a count. The cross-learner row subtracts the GCIVL control-minus-value contrast from the GCIQL contrast.
+
+The largest absolute coordinate discrepancy at reset across matched conditions was 0 m for the initial geometry and 0 m for the goals.
+
+| Environment | Paired contrast | Near hand with unfinished cube | Final cubes | Cube progress (m) | Minimum hand distance (m) | Final hand distance (m) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| triple | gciql control minus arm-drop-value | +0.0015 [-0.0003, +0.0033] | -0.5587 [-0.7431, -0.3744] | -0.1668 [-0.2385, -0.0951] | -0.0044 [-0.0101, +0.0013] | -0.0223 [-0.0333, -0.0112] |
+| triple | gciql control minus arm-drop-both | +0.0014 [-0.0002, +0.0031] | -1.0750 [-1.1869, -0.9631] | -0.2973 [-0.3516, -0.2430] | -0.0038 [-0.0120, +0.0044] | -0.0173 [-0.0243, -0.0103] |
+| triple | gcivl control minus arm-drop-value | -0.0003 [-0.0009, +0.0003] | -0.1125 [-0.1766, -0.0484] | -0.0319 [-0.0533, -0.0105] | +0.0011 [-0.0163, +0.0186] | -0.0115 [-0.0252, +0.0022] |
+| scene | gciql control minus arm-drop-value | +0.0002 [-0.0009, +0.0014] | +0.0650 [+0.0455, +0.0845] | +0.0150 [-0.0058, +0.0358] | -0.0017 [-0.0067, +0.0033] | -0.0082 [-0.0137, -0.0027] |
+| triple | gciql minus gcivl control-minus-value contrasts | +0.0018 [-0.0002, +0.0039] | -0.4462 [-0.6556, -0.2369] | -0.1349 [-0.2140, -0.0558] | -0.0055 [-0.0216, +0.0107] | -0.0108 [-0.0258, +0.0043] |
+
+**M3 predictions on Triple.** Each direction is assessed separately using its paired interval.
+
+- gciql control minus arm-drop-value. Near-goal-hand occupancy: inconclusive. Final cube count: supported. Summed cube progress: supported.
+- gciql control minus arm-drop-both. Near-goal-hand occupancy: inconclusive. Final cube count: supported. Summed cube progress: supported.
+- gciql minus gcivl control-minus-value contrasts. Near-goal-hand occupancy: inconclusive. Final cube count: supported. Summed cube progress: supported.
+
+Scene cube metrics measure only one part of its task. Rollout associations alone do not identify the training mechanism. [Condition means and seed intervals](results/mechanism_m3_estimates.csv) · [Task-level metrics](results/mechanism_m3_tasks.csv) · [Episode-level metrics](results/mechanism_m3_episodes.csv) · [Trace checksums](results/mechanism_m3_manifest.csv)
+
 ### CRL amendment before any full run
 
 No CRL full results or full submissions exist at amendment. The GCIQL refined joint-only hypothesis failed, and removing joint coordinates retains explicit effector and gripper pose information. Remove joints-drop-both and its two comparisons to control on Triple and Scene. Both tiers now have three conditions (control, arm-drop-value and arm-drop-both), eight paired seeds and 48 runs each. C1, its 2% floor, the endpoint and per-task evaluation remain as preregistered. Keep five secondary contrasts: Triple value minus control, Scene/Double/Puzzle both minus control, and Triple both minus value. Apply Holm jointly to the five. For Tier 1 report conservative interim adjusted values by assigning the two unobserved tests p=1 for adjustment only; leave their actual estimates and p-values missing. Final family inference awaits Tier 2. The USD 5 reserve applies solely to this authorized round. The earlier four-condition budget and portable archive describe the pre-amendment design.
