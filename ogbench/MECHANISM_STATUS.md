@@ -51,3 +51,5 @@ The predictions, controls, geometry, sampling, estimators and limitations were f
 - 2026-12-11T05:43-08:00 Earlier work has its published results or budget disposition. Verified the distractor study inside the combined portable archive. <!-- distractor-bundle -->
 
 - 2026-12-11T05:43-08:00 The validate stage did not fit the USD 5 reserve. Live USD 7.28, unsettled-charge cap USD 7.28, other queued wall costs USD 0.00, remaining study allowance USD 4.00, projected remainder USD 3.28. No additional Slurm allocation was requested. The portable run is ready. The primary and gradient predictions remain untested. <!-- distractor-validate-budget -->
+
+- December 11. Corrected the current-goal screen after measuring 20,552/102,400 versus 75/102,400 value successes with the pinned sampler on CPU. Both measurements used RNG seed 9. Archived screen endpoints and registered decision are preserved with the corrected interpretation. Reproduce from the prepared diagnostic directory with its pinned environment using `python3 -B current_goal_frequency.py`.
