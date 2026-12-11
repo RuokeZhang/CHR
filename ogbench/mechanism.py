@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 from unittest.mock import PropertyMock, patch
 
@@ -150,6 +151,7 @@ def paired_reset(simulator, task, reset_seed):
 
 
 def rollout(index):
+    os.environ.setdefault("OGBENCH_DATA_DIR", str(Path("data").resolve()))
     import ogbench
     env, learner, arm = CELLS[index//8]
     seed = 17 + index%8
