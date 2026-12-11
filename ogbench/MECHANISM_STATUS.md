@@ -1,0 +1,14 @@
+# Frozen-checkpoint mechanism study
+
+## Budget before analysis
+
+On December 10 the personal Tillicum ledger showed USD 250.00 allocated and USD 223.58 consumed. The available balance was USD 26.42 with an empty user queue. The account holder approved a USD 5 reserve for this round alone. The normal H200 1g.18gb MIG rate is USD 0.1287 per slice-hour.
+
+| Item in submission order | Reference for expected runtime | Expected cost (USD) | Wall allowance and maximum cost (USD) |
+| --- | --- | ---: | --- |
+| M1/M2, Triple and Scene | Previous forward-only jobs 603122/603123 took 27/30 s. Allow 5 min each for additional models and gradients | 0.02 | 2 × 20 min, 0.09 |
+| CRL Tier 1 | Default pilots 604748/604749 project 8,650/7,485 s per seed on Triple/Scene | 13.84 | 24 × 170 min + 24 × 145 min, 16.22 |
+| M3, 5,600 episodes | Pilot evaluation times 987/712 s per 250 episodes, scaled to 4,000 Triple and 1,600 Scene episodes | 0.73 | 56 × 20 min, 2.41 |
+| CRL ordering, archived protocol | Previous 27/30 s ordering jobs, allow 5 min per environment | 0.02 | 2 × 15 min, 0.07 |
+
+The combined wall allowance is USD 18.78 and leaves approximately USD 7.64. Check the live balance and pending liabilities again at submission. The limits include setup time. No machine rental. The maximum concurrent allocation across the account is 40 slices.
