@@ -63,3 +63,5 @@ The predictions, controls, geometry, sampling, estimators and limitations were f
 - Reproduce the independent paired-success, interval and M3-overlap checks from the repository root with `python3 -B ogbench/test_robot_eval_archive.py`. This audit reads the published episode archive and uses the Python standard library.
 
 - December 11. Registered the frozen-actor sensitivity analysis before sampling perturbations, running resets or loading any checkpoint for this study. The scope is 24 archived GCIQL Cube Triple actors, two input sets, paired 5 cm perturbations and a validation-goal replacement reference. The USD 5 reserve applies.
+
+- December 11. After preregistration `0e5ca74` was published, submitted offline job 617787. It generates both input schedules before loading the first checkpoint, verifies the pinned hand and cube scaling against the encoder source and uses the archived actor mask for arm-drop-both. The queue was empty at submission. A 25-minute limit at USD 0.1287 per slice-hour costs at most USD 0.054, leaving more than USD 6.63 at the wall limit. [Budget receipt](results/actor_sensitivity_budget.csv)
