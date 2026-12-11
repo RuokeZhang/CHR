@@ -865,3 +865,16 @@ At evaluation reset z to zero. Update from the executed action or an independent
 **Checkpoint mechanism.** At 1M use the fixed M1 validation anchors (up to 16 per episode, seed 9 and lags 10/50/100/200/400). At each policy's clipped mode action, hold the action fixed and differentiate the smaller online Q head with respect to its masked goal. For each seed calculate mean Euclidean gradient norm on z (46–48) divided by mean norm on the nine cube XYZ inputs (19–21, 28–30, 37–39). Report both norms, ratios and their paired difference. Prediction: the ratio is larger for controllable. A positive paired interval supports the direction, a negative interval opposes it and an interval spanning zero is inconclusive. The ratio is in network-input units. For controllable, also report the mean cosine of the translation action gradient with the raw action direction needed to move z to the target in one step, scale × (goal_z − 0.95 current_z), excluding zero-norm vectors and reporting coverage.
 
 Run only after the earlier CRL, M3, goal-hand and current-state-goal work is reported or has received its registered budget disposition. Check the live ledger, unsettled charges, queued liabilities and wall costs for the complete study before reserving compute. Preserve USD 5. If the study does not fit, archive the portable configuration without renting hardware. These four development seeds do not provide independent confirmation for a paper claim.
+
+### CRL temporal ordering
+
+The two-head mean raw contrastive score was evaluated on the archived actions at identical held-out starts. The table gives the eight-seed means over all eligible pairs. The complete tables include restricted pair sets, coverage and ties.
+
+| Environment | Condition | GCIQL rank accuracy | CRL rank accuracy | GCIQL Spearman | CRL Spearman |
+| --- | --- | ---: | ---: | ---: | ---: |
+| triple | control | 0.922 | 0.936 | 0.871 | 0.815 |
+| triple | arm-drop-value | 0.931 | 0.929 | 0.880 | 0.796 |
+| scene | control | 0.925 | 0.903 | 0.878 | 0.780 |
+| scene | arm-drop-value | 0.912 | 0.885 | 0.848 | 0.731 |
+
+[Triple subsets](results/crl_v1_triple_ordering_comparison.csv) · [Scene subsets](results/crl_v1_scene_ordering_comparison.csv)
