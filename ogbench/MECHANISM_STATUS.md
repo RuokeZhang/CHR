@@ -35,3 +35,5 @@ The predictions, controls, geometry, sampling, estimators and limitations were f
 - December 11, Pacific. M3 array 613069 started its first rollout. Three newly timed-out Scene CRL elements have replacement array 615633. The result collector now waits for all eight replacements across the two retry waves. Later budget gates include this three-element array in settled charges. The hand/current-goal follow-ups and distractor study retain their existing launch order.
 
 - 2026-12-11T01:26-08:00 All 56 checkpoint evaluations and 5,600 episodes passed geometry and completeness checks. Published all prespecified directions, including uncertain and opposite effects.
+
+- December 11, 01:46 Pacific. Verified empty distractor receipts and results, no distractor jobs in Slurm accounting or the live queue, and an unreleased priority gate. Registered the secondary attraction/dilution reading and side-by-side checkpoint ratios before submission. Added one sentence on the occupancy and cube-progress findings to the M3 report.

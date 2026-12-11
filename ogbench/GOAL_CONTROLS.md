@@ -862,6 +862,8 @@ The largest absolute coordinate discrepancy at reset across matched conditions w
 - gciql control minus arm-drop-both. Near-goal-hand occupancy: inconclusive. Final cube count: supported. Summed cube progress: supported.
 - gciql minus gcivl control-minus-value contrasts. Near-goal-hand occupancy: inconclusive. Final cube count: supported. Summed cube progress: supported.
 
+On Triple, near-goal-hand occupancy did not support the attraction prediction, and the performance gap appeared as reduced cube progress, with GCIQL control moving the cubes a summed 29.7 cm less toward their goals and placing 1.075 fewer cubes per episode than arm-drop-both.
+
 Scene cube metrics measure only one part of its task. Rollout associations alone do not identify the training mechanism. [Condition means and seed intervals](results/mechanism_m3_estimates.csv) · [Task-level metrics](results/mechanism_m3_tasks.csv) · [Episode-level metrics](results/mechanism_m3_episodes.csv) · [Trace checksums](results/mechanism_m3_manifest.csv)
 
 ### CRL amendment before any full run
@@ -885,6 +887,12 @@ At evaluation reset z to zero. Update from the executed action or an independent
 **Primary reading.** D is controllable minus uncontrollable success in percentage points, calculated from unrounded episode counts. Supported if D ≤ −5 pp, not supported if D ≥ −2 pp, otherwise inconclusive. Report both means, seed and task rates, all four paired differences, and a two-sided paired 95% t interval (df 3). Compare uncontrollable descriptively with the separately trained width-46 arm-drop-both reference (28.90%).
 
 **Checkpoint mechanism.** At 1M use the fixed M1 validation anchors (up to 16 per episode, seed 9 and lags 10/50/100/200/400). At each policy's clipped mode action, hold the action fixed and differentiate the smaller online Q head with respect to its masked goal. For each seed calculate mean Euclidean gradient norm on z (46–48) divided by mean norm on the nine cube XYZ inputs (19–21, 28–30, 37–39). Report both norms, ratios and their paired difference. Prediction: the ratio is larger for controllable. A positive paired interval supports the direction, a negative interval opposes it and an interval spanning zero is inconclusive. The ratio is in network-input units. For controllable, also report the mean cosine of the translation action gradient with the raw action direction needed to move z to the target in one step, scale × (goal_z − 0.95 current_z), excluding zero-norm vectors and reporting coverage.
+
+### Interpretation amendment before any distractor submission (December 11)
+
+M3 motivates testing whether irrelevant goal inputs dilute the critic’s action gradient toward object progress. Use the unrounded four-seed mean success percentages for the two width-49 conditions. If controllable scores below uncontrollable and uncontrollable is within 5 percentage points of 28.90% (23.90% through 33.90%, inclusive), the pattern favours attraction by controllable features. If both conditions score strictly below 23.90%, the pattern favours dilution. Other outcomes leave these accounts unresolved. This reading is secondary and descriptive because the 28.90% arm-drop-both reference used a separate array and width-46 inputs. The primary contrast uses its original registered thresholds.
+
+At 1M, place the controllable and uncontrollable z-to-cube gradient-norm ratios side by side for each seed and for their four-seed means. Describe whether the uncontrollable gradient is near zero relative to the cube gradient using its magnitude across seeds. A ratio of one denotes equal gradient norms. Report this descriptive assessment alongside the registered paired ratio contrast.
 
 Run only after the earlier CRL, M3, goal-hand and current-state-goal work is reported or has received its registered budget disposition. Check the live ledger, unsettled charges, queued liabilities and wall costs for the complete study before reserving compute. Preserve USD 5. If the study does not fit, archive the portable configuration without renting hardware. These four development seeds do not provide independent confirmation for a paper claim.
 
