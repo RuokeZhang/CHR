@@ -9,7 +9,7 @@ import os
 
 import numpy as np
 
-from distractor_study import anchors, interval, verdict
+from distractor_study import SEEDS, anchors, descriptive_reading, gradient_summary, interval, verdict
 from goal_distractors import CONDITIONS, EvalDistractor, donors, episode_layout, split_features, validation
 
 
@@ -23,6 +23,28 @@ def synthetic(lengths):
 
 
 class Distractors(unittest.TestCase):
+    def test_descriptive_reference_boundaries(self):
+        cases = [
+            ("20", "23.90", "favours attraction by controllable features"),
+            ("33.89", "33.90", "favours attraction by controllable features"),
+            ("23.899", "23.898", "favours dilution"),
+            ("23.90", "23.899", "leaves attraction and dilution unresolved"),
+            ("27", "27", "leaves attraction and dilution unresolved"),
+            ("28", "33.901", "leaves attraction and dilution unresolved"),
+        ]
+        for controllable, uncontrollable, expected in cases:
+            with self.subTest(controllable=controllable, uncontrollable=uncontrollable):
+                self.assertEqual(descriptive_reading(Fraction(controllable), Fraction(uncontrollable)), expected)
+
+    def test_gradient_summary_pairs_seed_ratios(self):
+        ratios = {("controllable", seed): 0.5 for seed in SEEDS}
+        ratios.update({("uncontrollable", seed): (seed - 9)/100 for seed in SEEDS})
+        summary = gradient_summary(ratios)
+        self.assertEqual(summary["ratio_by_seed"]["12"], {"controllable": 0.5, "uncontrollable": 0.03})
+        self.assertEqual(summary["mean_ratio"], {"controllable": 0.5, "uncontrollable": 0.015})
+        self.assertIn("1.5%", summary["uncontrollable_near_zero_description"])
+        self.assertIn("0% to 3%", summary["uncontrollable_near_zero_description"])
+
     def test_donors_recurrence_and_reset(self):
         for lengths in ([11]*4+[6], [11,7,4,3], [11,11,6,6]):
             actions,final = synthetic(lengths)

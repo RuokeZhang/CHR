@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent
 SEEDS = range(9, 13)
 CELL = ("gciql", "triple", "arm-drop-both")
 RUN = "90000912"
-REFERENCE = 28.90
+REFERENCE = Fraction("28.90")
 
 
 def immutable(path, data):
@@ -163,6 +163,25 @@ def verdict(difference):
     return "supported" if difference<=-5 else "not supported" if difference>=-2 else "inconclusive"
 
 
+def descriptive_reading(controllable, uncontrollable):
+    if controllable < uncontrollable and abs(uncontrollable - REFERENCE) <= 5:
+        return "favours attraction by controllable features"
+    if max(controllable, uncontrollable) < REFERENCE - 5:
+        return "favours dilution"
+    return "leaves attraction and dilution unresolved"
+
+
+def gradient_summary(ratios):
+    by_seed = {str(seed): {condition: float(ratios[condition, seed]) for condition in CONDITIONS}
+               for seed in SEEDS}
+    means = {condition: mean(row[condition] for row in by_seed.values()) for condition in CONDITIONS}
+    percentages = [100 * row["uncontrollable"] for row in by_seed.values()]
+    proximity = (f"Relative to a cube gradient of 100%, the uncontrollable z gradient averaged "
+                 f"{100 * means['uncontrollable']:.4g}% across seeds "
+                 f"(seed range {min(percentages):.4g}% to {max(percentages):.4g}%).")
+    return dict(ratio_by_seed=by_seed, mean_ratio=means, uncontrollable_near_zero_description=proximity)
+
+
 def report(work, data, job):
     with np.load(data/"cube-triple-play-v0-val.npz") as archive:
         original,actions,final = archive["observations"],archive["actions"],archive["terminals"]
@@ -199,11 +218,13 @@ def report(work, data, job):
     differences = [scores[CONDITIONS[0],s]-scores[CONDITIONS[1],s] for s in SEEDS]
     mechanism = [ratios[CONDITIONS[0],s]-ratios[CONDITIONS[1],s] for s in SEEDS]
     ci = interval(mechanism)
-    averages = {c:float(mean(scores[c,s] for s in SEEDS)) for c in CONDITIONS}
+    averages = {c:mean(scores[c,s] for s in SEEDS) for c in CONDITIONS}
     difference = mean(differences)
-    decision = dict(means_pct=averages, difference_pp=float(difference), interval95_pp=interval(differences),
+    decision = dict(means_pct={c:float(v) for c,v in averages.items()}, difference_pp=float(difference), interval95_pp=interval(differences),
                     paired_differences_pp=list(map(float,differences)),reading=verdict(difference),
-                    uncontrollable_minus_separate_reference_pp=averages["uncontrollable"]-REFERENCE,
+                    uncontrollable_minus_separate_reference_pp=float(averages["uncontrollable"]-REFERENCE),
+                    descriptive_reference_reading=descriptive_reading(averages["controllable"], averages["uncontrollable"]),
+                    **gradient_summary(ratios),
                     ratio_difference=mean(mechanism),ratio_interval95=ci,
                     ratio_reading="supported" if ci[0]>0 else "opposite direction" if ci[1]<0 else "inconclusive")
     write_once(work/"results/distractor_seed_tasks.csv",rows)
