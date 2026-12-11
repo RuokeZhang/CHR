@@ -72,3 +72,7 @@ CUDA_VISIBLE_DEVICES=0 python3 -B "$BUNDLE/nocur_screen.py" portable --work "$BU
 ```
 
 The report, per-seed task scores and decision are written under `work-nocur/results`. The Tillicum archival controls are valid comparators only after checking that the platform and flags match.
+
+## Cube Triple distractors
+
+The base archive includes both width-49 variants, validation, checkpoint analysis and [the standalone run instructions](DISTRACTORS.md).

@@ -47,3 +47,5 @@ The predictions, controls, geometry, sampling, estimators and limitations were f
 - Phase B reference audit: reuse archived references. 8 elements at 190 min, USD 3.26 maximum, live balance USD 9.38, other queued wall costs USD 0.00. Submitted array 616746.
 
 - Phase B array 616746 is complete. The registered development-only reading was partial. Per-seed and per-task results are archived. No confirmation runs were launched.
+
+- 2026-12-11T05:43-08:00 Earlier work has its published results or budget disposition. Verified the distractor study inside the combined portable archive. <!-- distractor-bundle -->
