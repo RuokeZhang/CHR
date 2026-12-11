@@ -12,3 +12,7 @@ On December 10 the personal Tillicum ledger showed USD 250.00 allocated and USD 
 | CRL ordering, archived protocol | Previous 27/30 s ordering jobs, allow 5 min per environment | 0.02 | 2 × 15 min, 0.07 |
 
 The combined wall allowance is USD 18.78 and leaves approximately USD 7.64. Check the live balance and pending liabilities again at submission. The limits include setup time. No machine rental. The maximum concurrent allocation across the account is 40 slices.
+
+## Preregistration
+
+The predictions, controls, geometry, sampling, estimators and limitations were frozen before checkpoint inference. See [Why GCIQL is most affected](GOAL_CONTROLS.md#why-gciql-is-most-affected).
