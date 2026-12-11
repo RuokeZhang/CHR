@@ -1,4 +1,4 @@
-"""Evaluate registered action and critic direction measures on frozen GCIQL checkpoints."""
+"""Evaluate registered action and critic direction measures on frozen goal-conditioned checkpoints."""
 import argparse
 import csv
 import importlib.util
@@ -8,7 +8,7 @@ from pathlib import Path
 import jax
 import numpy as np
 import ogbench
-from agents import gciql
+from agents import crl, gciql, gcivl
 from utils.flax_utils import restore_agent
 
 import actor_sensitivity
@@ -87,13 +87,18 @@ def restore(row, width, archive):
     check_file(checkpoint, row["sha256"])
     condition = row["condition"]
     flags = json.loads((checkpoint.parent / "flags.json").read_text())
-    require(flags["agent"]["actor_loss"] == "ddpgbc" and flags["agent"]["agent_name"] == "gciql", checkpoint)
+    learner = row.get("learner", "gciql")
+    module, agent_class = {"gciql": (gciql, gciql.GCIQLAgent), "crl": (crl, crl.CRLAgent),
+                           "gcivl": (gcivl, gcivl.GCIVLAgent)}[learner]
+    require(flags["agent"]["agent_name"] == learner, checkpoint)
+    if learner != "gcivl":
+        require(flags["agent"]["actor_loss"] == "ddpgbc", checkpoint)
     require(flags["seed"] == int(row["seed"]) and flags["env_name"] == mechanism.DATA[row["environment"]], flags["env_name"])
-    config = gciql.get_config()
+    config = module.get_config()
     for field, value in flags["agent"].items():
         config[field] = tuple(value) if isinstance(value, list) else value
-    template = gciql.GCIQLAgent.create(flags["seed"], np.zeros((1, width), np.float32),
-                                       np.zeros((1, 5), np.float32), config)
+    template = agent_class.create(flags["seed"], np.zeros((1, width), np.float32),
+                                  np.zeros((1, 5), np.float32), config)
     agent = restore_agent(template, str(checkpoint.parent), 1000000)
     folder = checkpoint.parents[3]
     if condition == "control":
@@ -117,12 +122,15 @@ def cosine(original, perturbed, directions):
     return float(np.mean(projection / length[valid])), int(valid.sum())
 
 
-def evaluate(environment, archive):
+def evaluate(environment, archive, learner="gciql"):
     require(jax.default_backend() == "gpu", "expected allocated GPU")
     observations, base, shifted, directions, total, original_inputs = make_pairs(environment)
     np.testing.assert_allclose(np.linalg.norm(directions, axis=1), 1., rtol=0, atol=1e-10)
-    with (RESULTS / "directed_response_inventory.csv").open() as stream:
-        inventory = [r for r in csv.DictReader(stream) if r["environment"] == environment and r["status"] == "verified"]
+    inventory_file = "directed_response_inventory.csv" if learner == "gciql" else "learner_direction_inventory.csv"
+    with (RESULTS / inventory_file).open() as stream:
+        inventory = [r for r in csv.DictReader(stream) if r["environment"] == environment
+                     and r.get("learner", "gciql") == learner and r["status"] == "verified"]
+    require(inventory, (learner, environment))
     rows = []
     for row in inventory:
         agent, routing = restore(row, observations.shape[1], archive)
@@ -139,16 +147,21 @@ def evaluate(environment, archive):
         else:
             changed_action = mechanism.batched(mechanism.mode, agent, observations, actor_shift)
             actor, actor_valid = cosine(fixed_action, changed_action, directions)
-        gradients = [mechanism.batched(mechanism.slopes, agent, observations, goal, fixed_action) for goal in critic_goals]
-        critic, critic_valid = cosine(*gradients, directions)
+        critic, critic_valid = "", ""
+        if learner != "gcivl":
+            gradients = [mechanism.batched(mechanism.slopes, agent, observations, goal, fixed_action) for goal in critic_goals]
+            critic, critic_valid = cosine(*gradients, directions)
         rows.append(dict(environment=environment, seed=row["seed"], condition=row["condition"], sha256=row["sha256"],
                          total=total, eligible=len(observations), A=actor, A_nonzero=actor_valid, C=critic, C_nonzero=critic_valid))
-    write_once(RESULTS / f"directed_response_{environment}.csv", rows)
+    filename = (f"directed_response_{environment}.csv" if learner == "gciql"
+                else f"learner_direction_{learner}_{environment}.csv")
+    write_once(RESULTS / filename, rows)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("environment", choices=ENVIRONMENTS)
     parser.add_argument("--archive", type=Path, default=Path(".."))
+    parser.add_argument("--learner", choices=("gciql", "crl", "gcivl"), default="gciql")
     args = parser.parse_args()
-    evaluate(args.environment, args.archive)
+    evaluate(args.environment, args.archive, args.learner)
