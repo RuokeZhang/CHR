@@ -1,0 +1,13 @@
+input_set,group,total,retained
+validation,all,24000,20726
+validation,10,4800,2191
+validation,50,4800,4265
+validation,100,4800,4712
+validation,200,4800,4760
+validation,400,4800,4798
+official,all,100,100
+official,1,20,20
+official,2,20,20
+official,3,20,20
+official,4,20,20
+official,5,20,20
